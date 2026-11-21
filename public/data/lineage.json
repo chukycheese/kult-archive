@@ -1,0 +1,91 @@
+{
+  "updated": "2026-11-21",
+  "streams": [
+    { "id": "mystic", "name": "1930년대 신비주의", "color": "#8FA6B8", "desc": "원산 입신·새주파·새예루살렘 순례 등 '한국이 재림의 땅'이라는 직통 계시와 성적 타락론이 퍼진 뿌리." },
+    { "id": "unification", "name": "통일교 계열", "color": "#C48A5A", "desc": "김백문의 '창조·타락·복귀' 원리를 이어받은 문선명 계열. JMS의 『30개론』도 이 구조를 토대로 한다." },
+    { "id": "jeondogwan", "name": "전도관·장막성전 계열", "color": "#B5797C", "desc": "박태선 전도관 → 유재열 장막성전 → 이만희 신천지로 이어지는 '비유 풀이'와 14만 4천 조직의 계보." },
+    { "id": "guwonpa", "name": "구원파 계열", "color": "#7FA08B", "desc": "1960년대 대구에서 갈라진 '깨달음 구원' 3파. 교리·조직이 아니라 구원론이 문제로 지목된 흐름." },
+    { "id": "mother", "name": "'어머니 하나님' 계열", "color": "#9B8AC4", "desc": "안상홍이 안식교에서 나와 세운 하나님의교회 → 장길자 '어머니 하나님' 체제." },
+    { "id": "new", "name": "1980년대 이후 신흥", "color": "#C2AE6B", "desc": "교주 신격화 + 성·돈 착취 구조가 형사 사건으로 이어진 단체들, 그리고 2000년대 이후의 선교·정치 결합형." },
+    { "id": "distinct", "name": "교단별 규정이 갈리는 전통 교단", "color": "#7C8A99", "desc": "여호와의 증인·안식교. 교리 차이가 '이단' 규정으로 이어지지만, 교주 신격화·성범죄·재산 착취형 단체와는 성격이 다르므로 구별해 표시한다." }
+  ],
+  "nodes": [
+    { "id": "baekbaek", "label": "백백교", "sub": "1910년대", "year": "1910s", "col": 0, "row": 0, "stream": "mystic", "kind": "note", "desc": "1910년대 전후 활동한 초기 종교 집단. 이후 계보 연구에서 '한국 사이비 종교사의 출발점'으로 반복 인용된다." },
+    { "id": "isunhwa", "label": "이순화 · 정도교", "sub": "1917", "year": "1917", "col": 0, "row": 1, "stream": "mystic", "kind": "group", "desc": "1917년 자칭 재림주로 등장한 인물과 그 집단. 변상욱 대기자는 '한국 최초의 자칭 재림주 이순화'를 계보 강의의 출발점으로 삼는다." },
+    { "id": "yumyeonghwa", "label": "유명화 · 원산 입신", "sub": "1927", "year": "1927", "col": 0, "row": 2, "stream": "mystic", "kind": "person", "desc": "1927년 함경도 원산에서 \"예수가 자기 몸에 들어왔다\"고 주장하며 부흥집회를 열었다. 평양신학교 출신 백남주 등이 모여들면서 '원산파'가 형성됐다." },
+    { "id": "kimseongdo", "label": "김성도 · 새주파", "sub": "성주교회 1935", "year": "1935", "col": 0, "row": 3, "stream": "mystic", "kind": "person", "desc": "1923년 입신 체험으로 예수와 대화했다고 주장해 추종자들에게 '새주(新主)'로 불렸다. 1935년 평북 철산에서 백남주와 함께 성주교회(새주교회)를 세웠고, 성주교회는 \"한국 교회 신령적·신비적·성애적 종파운동의 원조\"로 평가된다." },
+    { "id": "baeknamju", "label": "백남주 · 원산 예수교회", "sub": "원산파", "year": "1920s", "col": 0, "row": 4, "stream": "mystic", "kind": "person", "desc": "평양신학교 출신으로 원산파에 합류했다. 김성도의 새주파로 함께 옮겨 갔고, 김백문이 그의 제자 겸 총무로 따라다녔다." },
+    { "id": "hwanggukju", "label": "황국주 · 새예루살렘 순례", "sub": "1931", "year": "1931", "col": 0, "row": 5, "stream": "mystic", "kind": "person", "desc": "1931년 추종자 수십 명과 간도 용정에서 서울까지 '새예루살렘 순례'를 했다. 1933년 조선예수교장로회 총회가 한준명·유명화 등과 함께 그를 이단으로 정죄했다." },
+    { "id": "hanjunmyeong", "label": "한준명 · 예수교회", "sub": "1933 정죄", "year": "1933", "col": 0, "row": 6, "stream": "mystic", "kind": "person", "desc": "1933년 총회에서 황국주·유명화 등과 함께 이단으로 정죄된 인물." },
+
+    { "id": "kimbangmoon", "label": "김백문 · 이스라엘 수도원", "sub": "1944 · 파주 섭절리", "year": "1944", "col": 1, "row": 3, "stream": "mystic", "kind": "person", "desc": "1934년 신령파 기도꾼 김남조를 만나 회령·청진·나남의 신령파와 교분을 가졌고, 백남주를 따라 총무를 지냈다. 1944년 '야소교 이스라엘 수도원'을 열고 1946년 3월 2일을 '개천의 날'로 삼았다. 『기독교 근본원리』(1958)의 '창조·타락·복귀' 3대 원리가 통일교 『원리강론』과 전도관 교리의 골격이 됐다." },
+    { "id": "jeongdeukeun", "label": "정득은 · 삼각산 기도원", "sub": "'대성모'", "year": "1940s", "col": 1, "row": 5, "stream": "mystic", "kind": "person", "info": "삼각산 기도원 계열", "desc": "삼각산 기도원에서 '대성모'로 불린 인물. 1940년대 신령파 계보의 한 갈래로 기록된다." },
+    { "id": "kimnamjo", "label": "김남조 · 신령파 기도꾼", "sub": "1934", "year": "1934", "col": 1, "row": 0, "stream": "mystic", "kind": "person", "desc": "김백문이 1934년 만난 신령파 기도꾼. 함경도 회령·청진·나남의 신령파와 이어지는 접점이었다." },
+
+    { "id": "moonsunmyung", "label": "문선명 · 통일교", "sub": "1954", "year": "1954", "col": 2, "row": 0, "stream": "unification", "kind": "group", "org": "ffwpu", "desc": "해방 직후 상도동 이스라엘 수도원 지교회에 드나들며 교리 공부를 했고, 1945년 김백문에게 약 6개월 교육을 받았다는 기록이 있다. 1954년 '세계기독교통일신령협회'를 창립했고, 1997년 '세계평화통일가정연합'으로 개칭했다." },
+    { "id": "parktaeseon", "label": "박태선 · 전도관", "sub": "1955", "year": "1955", "col": 2, "row": 2, "stream": "jeondogwan", "kind": "group", "org": "cheonbu", "desc": "이스라엘 수도원에서 수련했다는 기록이 있다. 1955년 '한국예수교 전도관부흥협회'를 세우고 1960년대 말 전국 600여 교회·교인 120만 명으로 추정될 만큼 확장했다. 1980년 교명을 '천부교'로 바꾸고 스스로 '하나님'이라 선언했다." },
+    { "id": "naunmong", "label": "나운몽 · 용문산기도원", "sub": "1950s", "year": "1955", "col": 2, "row": 4, "stream": "jeondogwan", "kind": "person", "desc": "1950년대 용문산 기도원 계열. 전도관과 함께 신령파 계보의 3세대 갈래로 정리된다." },
+    { "id": "anseok", "label": "안상홍", "sub": "1964 · 부산", "year": "1964", "col": 2, "row": 6, "stream": "mother", "kind": "person", "org": "wmscog", "desc": "1948년 안식교에서 침례를 받고 1962년 출교된 뒤, 1964년 4월 부산에서 '하나님의교회 예수증인회'를 창립했다. 1985년 사망한 뒤 장길자를 '어머니 하나님'으로 신격화하는 체제로 바뀌었다." },
+    { "id": "yuijaeyeol", "label": "유재열 · 장막성전", "sub": "1966 · 과천", "year": "1966", "col": 2, "row": 8, "stream": "jeondogwan", "kind": "group", "desc": "1966년 과천 청계산 자락(현 서울대공원 자리)에 장막성전을 세웠다. 당시 17~18세로 한국 소종파 사상 최연소 교주였고, \"3년 반 뒤 제3차 세계대전, 14만 4천 명 구원\"을 주장했으나 1969년 11월 1일 예언은 불발됐다." },
+    { "id": "gilgisu", "label": "길기수 · 딕 욕", "sub": "1960s 대구", "year": "1960", "col": 2, "row": 11, "stream": "guwonpa", "kind": "person", "desc": "네덜란드 선교사 길기수(Case Glass)와 미국인 독립선교사 딕 욕(Dick York). 1960년대 대구에서 활동하며 구원파 3파의 뿌리가 됐다." },
+
+    { "id": "jms", "label": "JMS · 정명석", "sub": "1980", "year": "1980", "col": 3, "row": 0, "stream": "unification", "kind": "group", "org": "jms", "desc": "1980년 서울 남가좌동 '애천교회'를 개척하고 1981년 MS선교회를 세웠다. 『30개론』은 통일교 『원리강론』을 토대로 구약–신약–성약 3시대 구분, 성적 타락 규정을 이어받았다." },
+    { "id": "saengryeong", "label": "생령교회 · 전진화", "sub": "통일교 분파", "year": "1960s", "col": 3, "row": 1, "stream": "unification", "kind": "group", "desc": "통일교 계열에서 갈라진 분파. 신천지 초기 교리서 『신탄』이 이 계열(김건남·김병희)의 영향을 받은 것으로 정리된다." },
+    { "id": "scj", "label": "신천지 · 이만희", "sub": "1984", "year": "1984", "col": 3, "row": 2, "stream": "jeondogwan", "kind": "group", "org": "scj", "desc": "박태선 전도관 → 유재열 장막성전(1967년 입교, 집사) → 목영덕 계열 → 백만봉 '솔로몬 재창조교회'(1978, 12사도 중 한 명)를 거쳐 1980년 3월 14일 안양에서 첫 예배를 드렸고, 1984년 3월 14일을 창립일로 삼았다." },
+    { "id": "yeongsaeng", "label": "영생교 · 조희성", "sub": "1981", "year": "1981", "col": 3, "row": 3, "stream": "jeondogwan", "kind": "group", "org": "yeongsaeng", "desc": "박태선 천부교 전도사 출신으로 1981년 '승리재단'을 세웠다. 자신을 하나님·구세주·정도령·생미륵불로 칭하게 하며 불로불사를 주장했다." },
+    { "id": "eden", "label": "에덴성회 · 이영수", "sub": "'제2감람나무'", "year": "1980s", "col": 3, "row": 4, "stream": "jeondogwan", "kind": "group", "desc": "전도관에서 갈라져 나온 소종파 중 하나로, 이영수가 '제2감람나무'를 자칭한 계열." },
+    { "id": "bundpa", "label": "전도관 분파 20여 개", "sub": "호생기도원·구인회·김풍일·백만봉 등", "year": "1980s", "col": 3, "row": 5, "stream": "jeondogwan", "kind": "note", "desc": "전도관에서 갈라져 나온 소종파가 20여 개로 집계된다. 신천지·장막성전·호생기도원·천국복음전도회·영생교·실로성전·에덴성회·백마십자군 등이 포함된다." },
+    { "id": "wmscog", "label": "하나님의교회 · 장길자", "sub": "1985~", "year": "1985", "col": 3, "row": 6, "stream": "mother", "kind": "group", "org": "wmscog", "desc": "안상홍 사망 후 장길자를 '어머니 하나님'으로 신격화하고 '안상홍증인회'로 개칭했다. 현재 총회장은 김주철이며 본산은 경기 성남 분당(이매동)." },
+    { "id": "manmin", "label": "만민중앙교회 · 이재록", "sub": "1982", "year": "1982", "col": 3, "row": 7, "stream": "new", "kind": "group", "org": "manmin", "desc": "1982년 7월 13명과 개척해 한때 신도 10만~13만 명으로 추정된 대형 교회. 이재록은 2019년 성폭행으로 징역 16년이 확정됐다." },
+    { "id": "agadongsan", "label": "아가동산 · 김기순", "sub": "1982", "year": "1982", "col": 3, "row": 8, "stream": "new", "kind": "group", "org": "agadongsan", "desc": "1982년 경기 이천 대월면에 협동농장 '아가동산'을 설립하고 1989년 스스로 교주가 됐다. 신도들은 김기순을 재림예수로 믿고 '아가야'라 불렀다." },
+    { "id": "odaeyang", "label": "오대양 · 박순자", "sub": "1984", "year": "1984", "col": 3, "row": 9, "stream": "new", "kind": "group", "org": "odaeyang", "desc": "1984년 공예품 제조업체 오대양을 세우고 종말론을 내세웠다. 처음에는 구원파(기독교복음침례회) 소속이었다가 독자 교단화했다." },
+    { "id": "darakbang", "label": "다락방 · 류광수", "sub": "1980s 후반", "year": "1988", "col": 3, "row": 10, "stream": "new", "kind": "group", "org": "darakbang", "desc": "1980년대 후반 '다락방 전도훈련'으로 확산했다. 1991년 예장합동 부산노회에서 면직된 뒤 독자 교단(전도총회)을 구성했다." },
+    { "id": "grace", "label": "은혜로교회 · 신옥주", "sub": "2014~", "year": "2014", "col": 3, "row": 12, "stream": "new", "kind": "group", "org": "grace", "desc": "2014년 무렵부터 \"전 세계에 닥칠 기근·환난을 피할 수 있는 유일한 낙토는 피지\"라고 설교하며 신도 400여 명을 남태평양 피지로 이주시킨 뒤 '타작마당' 명목으로 폭행·감금했다." },
+
+    { "id": "gwonshinchan", "label": "권신찬 · 유병언", "sub": "기독교복음침례회 1962", "year": "1962", "col": 3, "row": 11, "stream": "guwonpa", "kind": "group", "org": "gbcc", "desc": "1962년 대구에서 시작해 1981년 11월 '기독교복음침례회'가 됐다. 장인·사위 사이인 두 사람이 세운 구원파 3파의 한 갈래." },
+    { "id": "iyohan", "label": "이요한 · 생명의말씀선교회", "sub": "1983 분파", "year": "1983", "col": 4, "row": 12, "stream": "guwonpa", "kind": "group", "org": "lwm", "desc": "권신찬을 추종하다 1983년 \"기업이 곧 교회\"라는 유병언파를 비판하며 '복음수호파'로 분리했다." },
+    { "id": "parkoksu", "label": "박옥수 · 기쁜소식 / IYF", "sub": "독자 노선", "year": "1970s", "col": 4, "row": 13, "stream": "guwonpa", "kind": "group", "org": "gnl", "desc": "딕 욕의 선교학교를 인수·운영하며 독자 노선을 걸었다. 전국 200~300여 지부와 IYF·링컨학교·그라시아합창단 등 위장·연계 단체를 운영한다." },
+
+    { "id": "intercop", "label": "인터콥 · 최바울", "sub": "2000s", "year": "2000", "col": 4, "row": 0, "stream": "new", "kind": "group", "org": "intercop", "desc": "국내 최대 규모 선교사 파송(약 1,500명)을 표방한 선교단체. 2022년 예장합신이 이단으로 규정했고, 2026년 8월 배임·횡령 혐의로 불구속 기소돼 재판 중이다." },
+    { "id": "sarangjeil", "label": "사랑제일교회 · 전광훈", "sub": "2000s", "year": "2000", "col": 4, "row": 1, "stream": "new", "kind": "group", "org": "sarangjeil", "desc": "서울 광화문 인근 교회 담임으로 2019년 이후 대규모 집회와 정치적 발언을 이어왔다. 예장통합 111회(2026)가 '이단성을 지니고 있는 것으로 판단된다'고 결의했다." },
+    { "id": "jeonneung", "label": "전능신교 · 동방번개", "sub": "중국 발흥", "year": "1990s", "col": 4, "row": 2, "stream": "new", "kind": "group", "org": "jeonneung", "desc": "중국 헤이룽장에서 발흥해 신도 200~300만 명으로 추정되는 단체. 2017년 탁지일 교수는 \"한국을 헤드쿼터로 옮기려는 움직임, 국내 1,000여 명이 횡성·서울 등지 생활\"이라고 밝혔다." },
+
+    { "id": "jw", "label": "여호와의 증인", "sub": "19세기 미국 · 구별 표시", "year": "1800s", "col": -1, "row": 5, "stream": "distinct", "kind": "group", "org": "jw", "desc": "19세기 미국 찰스 테이즈 러셀이 세운 전통 교단. 삼위일체·육체적 부활을 부정하고 14만 4천 명이 하늘에서 왕 노릇한다고 본다. 국내에서는 '기독교진리교회'·'왕국회관' 명칭으로 활동한다." },
+    { "id": "sda", "label": "안식교", "sub": "1863 · 구별 표시", "year": "1863", "col": -1, "row": 3, "stream": "distinct", "kind": "group", "org": "sda", "desc": "1863년 미국에서 조직된 전통 교단. 토요일 안식일 준수와 엘렌 G. 화이트를 예언자로 인정한다. 교단별 규정이 갈리는 대표 사례이며, 안상홍이 이 교단 출신이다." },
+
+    { "id": "damission", "label": "다미선교회 · 1992 휴거", "sub": "시한부 종말론", "year": "1992", "col": 3, "row": 14, "stream": "new", "kind": "note", "desc": "1992년 10월 28일 자정 휴거를 예언했고 불발 후 자살 2명·직장 사직 7명·학업중단·가출 21명·재산헌납 6명 등 피해 24건 39명이 집계됐다." },
+    { "id": "choetaemin", "label": "최태민 · 영세교", "sub": "1970s~2016 국정농단", "year": "1970s", "col": 3, "row": 15, "stream": "new", "kind": "note", "desc": "2016년 국정농단 사건에서 재조명된 인물. 탁지일 교수는 세월호(구원파)·국정농단(최태민)·신천지(2020)를 '이단이 정치·사회적 부작용으로 터진 사례'로 함께 설명한다." }
+  ],
+  "links": [
+    { "from": "yumyeonghwa", "to": "baeknamju", "type": "direct", "label": "원산파 형성" },
+    { "from": "kimseongdo", "to": "baeknamju", "type": "direct", "label": "성주교회 공동 창립" },
+    { "from": "kimseongdo", "to": "kimbangmoon", "type": "direct", "label": "제자·총무" },
+    { "from": "baeknamju", "to": "kimbangmoon", "type": "direct", "label": "총무로 수행" },
+    { "from": "hwanggukju", "to": "kimbangmoon", "type": "influence", "label": "영향(사료에 따라 다름)" },
+    { "from": "hanjunmyeong", "to": "kimbangmoon", "type": "influence", "label": "영향" },
+    { "from": "kimnamjo", "to": "kimbangmoon", "type": "direct", "label": "신령파 접점 1934" },
+    { "from": "kimbangmoon", "to": "moonsunmyung", "type": "direct", "label": "약 6개월 교육" },
+    { "from": "kimbangmoon", "to": "parktaeseon", "type": "influence", "label": "수련 기록" },
+    { "from": "kimbangmoon", "to": "jeongdeukeun", "type": "influence", "label": "신령파 계보" },
+    { "from": "moonsunmyung", "to": "jms", "type": "direct", "label": "원리강론 → 30개론" },
+    { "from": "moonsunmyung", "to": "saengryeong", "type": "influence", "label": "분파" },
+    { "from": "parktaeseon", "to": "yuijaeyeol", "type": "direct", "label": "전도관 → 장막성전" },
+    { "from": "parktaeseon", "to": "naunmong", "type": "influence", "label": "동시대 흐름" },
+    { "from": "parktaeseon", "to": "yeongsaeng", "type": "direct", "label": "전도사 출신" },
+    { "from": "parktaeseon", "to": "eden", "type": "direct", "label": "분파" },
+    { "from": "parktaeseon", "to": "bundpa", "type": "direct", "label": "분파 20여 개" },
+    { "from": "yuijaeyeol", "to": "scj", "type": "direct", "label": "조직·비유 풀이 계승" },
+    { "from": "anseok", "to": "wmscog", "type": "direct", "label": "창립 → 장길자 체제" },
+    { "from": "sda", "to": "anseok", "type": "direct", "label": "출교 후 창립" },
+    { "from": "gilgisu", "to": "gwonshinchan", "type": "direct", "label": "대구 선교 영향" },
+    { "from": "gwonshinchan", "to": "iyohan", "type": "direct", "label": "1983 분파" },
+    { "from": "gilgisu", "to": "parkoksu", "type": "direct", "label": "선교학교 인수" },
+    { "from": "gwonshinchan", "to": "odaeyang", "type": "influence", "label": "구원파 소속 → 독자 교단" },
+    { "from": "scj", "to": "damission", "type": "influence", "label": "동시대 시한부 종말론" }
+  ],
+  "notes": [
+    "계보는 '혈통'이 아니라 '교리·조직의 계승 관계'다. 개별 인물 간 직접 사사 관계는 사료에 따라 엇갈리므로, 점선은 '영향을 주었다' 수준으로 읽어야 한다.",
+    "김성도·백남주·황국주 → 김백문 → 문선명·박태선의 계보는 여러 연구에서 반복 인용되지만, 황국주와 김백문의 직접 접점, 박태선의 이스라엘 수도원 수련 여부는 사료에 따라 서술이 다르다.",
+    "출처: 탁명환·탁지일 계열 현대종교 연구, 국제종교연구소 『한국의 종교단체 실태조사연구』(2000), 이진구·차옥숭·최중현 등 학계 연구."
+  ]
+}

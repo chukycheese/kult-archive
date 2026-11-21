@@ -1,0 +1,208 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import vm from "node:vm";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const CORE_SRC = await readFile(join(ROOT, "public/core.js"), "utf8");
+const sandbox = { module: { exports: {} }, exports: {}, globalThis: {}, console };
+vm.createContext(sandbox);
+vm.runInContext(CORE_SRC, sandbox);
+const C = sandbox.module.exports;
+
+const read = async (rel) => JSON.parse(await readFile(join(ROOT, rel), "utf8"));
+const orgs = await read("public/data/orgs.json");
+const lineage = await read("public/data/lineage.json");
+const rulings = await read("public/data/rulings.json");
+const tactics = await read("public/data/tactics.json");
+
+const byId = Object.fromEntries([...orgs.orgs, ...orgs.appendix].map((o) => [o.id, o]));
+
+/* ---------- 초성 · 검색 ---------- */
+test("초성 변환", () => {
+  assert.equal(C.chosung("신천지"), "ㅅㅊㅈ");
+  assert.equal(C.chosung("하나님의교회"), "ㅎㄴㄴㅇㄱㅎ");
+  assert.equal(C.chosung("JMS 정명석"), "JMS ㅈㅁㅅ");
+});
+
+test("초성 질의 판별", () => {
+  assert.equal(C.isChosungQuery("ㅅㅊㅈ"), true);
+  assert.equal(C.isChosungQuery("ㅅㅊㅈ ㅇㅁㅎ"), true);
+  assert.equal(C.isChosungQuery("신천지"), false);
+  assert.equal(C.isChosungQuery("scj"), false);
+  assert.equal(C.isChosungQuery(""), false);
+});
+
+test("검색: 이름·별칭·교리·초성", () => {
+  const scj = byId.scj;
+  assert.equal(C.matchesQuery(scj, "신천지"), true);
+  assert.equal(C.matchesQuery(scj, "ㅅㅊㅈ"), true);
+  assert.equal(C.matchesQuery(scj, "HWPL"), true);
+  assert.equal(C.matchesQuery(scj, "요한계시록"), true);
+  assert.equal(C.matchesQuery(scj, "마인크래프트"), false);
+  assert.equal(C.matchesQuery(byId.jms, "정명석"), true);
+  assert.equal(C.matchesQuery(byId.jms, "ㅈㅁㅅ"), true);
+  assert.equal(C.matchesQuery(byId.intercop, "최바울"), true);
+});
+
+test("검색: 여러 단어 AND", () => {
+  assert.equal(C.matchesQuery(byId.gnl, "박옥수 IYF"), true);
+  assert.equal(C.matchesQuery(byId.gnl, "박옥수 신천지"), false);
+});
+
+/* ---------- 필터 ---------- */
+test("흐름 필터", () => {
+  const list = C.filterItems(orgs.orgs, { stream: "guwonpa" });
+  const ids = list.map((o) => o.id).sort();
+  assert.deepEqual(ids, ["gbcc", "gnl", "lwm"]);
+});
+
+test("교단 규정 필터", () => {
+  const ids = C.filterItems(orgs.orgs, { level: "이단" }).map((o) => o.id);
+  for (const id of ["scj", "jms", "wmscog", "ffwpu", "gbcc", "jw", "sda", "darakbang", "intercop"]) {
+    assert.ok(ids.includes(id), id + "가 이단 필터에 없음");
+  }
+  assert.ok(!ids.includes("sarangjeil"), "전광훈은 '이단성'이므로 제외되어야 함");
+  const mid = C.filterItems(orgs.orgs, { level: "이단성" }).map((o) => o.id);
+  assert.ok(mid.includes("sarangjeil"));
+  assert.equal(C.topLevel(byId.grace), "이단", "은혜로교회는 합신 이단 결의가 있어 이단");
+});
+
+test("법원 기록 필터", () => {
+  const pending = C.filterItems(orgs.orgs, { court: "pending" }).map((o) => o.id);
+  for (const id of ["scj", "ffwpu", "intercop", "darakbang"]) assert.ok(pending.includes(id), id);
+  const final = C.filterItems(orgs.orgs, { court: "final" }).map((o) => o.id);
+  for (const id of ["jms", "grace", "manmin", "agadongsan"]) assert.ok(final.includes(id), id);
+  const clear = C.filterItems(orgs.orgs, { court: "clear" }).map((o) => o.id);
+  assert.ok(clear.includes("cheonbu"));
+  assert.ok(!clear.includes("jms"));
+});
+
+test("필터 결합", () => {
+  const list = C.filterItems(orgs.orgs, { stream: "guwonpa", court: "clear", q: "구원" });
+  assert.ok(list.length >= 2);
+  assert.ok(list.every((o) => o.stream === "guwonpa"));
+});
+
+/* ---------- 수위·상태 ---------- */
+test("최고 규정 수위", () => {
+  assert.equal(C.topLevel(byId.scj), "이단");
+  assert.equal(C.topLevel(byId.sarangjeil), "이단성");
+  assert.equal(C.topLevel(byId.manmin), "이단");
+  assert.equal(C.topLevel(byId.agadongsan), "미규정");
+});
+
+test("법원 상태 요약", () => {
+  assert.equal(C.courtState(byId.jms).label, "재판 중");
+  assert.equal(C.courtState(byId.jms).hasFinal, true);
+  assert.equal(C.courtState(byId.intercop).hasPending, true);
+  assert.equal(C.courtState(byId.cheonbu).hasFinal, false);
+});
+
+test("날짜 표기·정렬", () => {
+  assert.equal(C.formatDate("2026-06-29"), "2026. 6. 29.");
+  assert.equal(C.formatDate("2026-10-00"), "2026년");
+  assert.equal(C.formatDate("1992"), "1992년");
+  const sorted = C.sortByDateDesc([{ date: "2020-01-01" }, { date: "2026-10-19" }, { date: "1998-06-23" }]);
+  assert.deepEqual(sorted.map((x) => x.date), ["2026-10-19", "2020-01-01", "1998-06-23"]);
+});
+
+/* ---------- 계보 레이아웃 ---------- */
+test("계보 레이아웃: 노드·링크 좌표", () => {
+  const layout = C.layoutLineage(lineage);
+  assert.equal(layout.nodes.length, lineage.nodes.length);
+  assert.equal(layout.links.length, lineage.links.length);
+  assert.ok(layout.width > 1000 && layout.width < 1800, "width " + layout.width);
+  assert.ok(layout.height > 800 && layout.height < 1800, "height " + layout.height);
+  for (const p of layout.nodes) {
+    assert.ok(p.x >= 0 && p.x + p.w <= layout.width, p.id + " x");
+    assert.ok(p.y >= 0 && p.y + p.h <= layout.height, p.id + " y");
+  }
+  assert.ok(layout.links.every((l) => /^M[\d.]+,[\d.]+ C/.test(l.d)));
+});
+
+test("계보 레이아웃: 겹치는 노드 없음", () => {
+  const layout = C.layoutLineage(lineage);
+  const seen = new Set();
+  for (const p of layout.nodes) {
+    const key = p.x + ":" + p.y;
+    assert.ok(!seen.has(key), p.id + " 좌표 중복");
+    seen.add(key);
+  }
+});
+
+test("계보 노드가 단체와 연결됨", () => {
+  for (const n of lineage.nodes) {
+    if (n.org) assert.ok(byId[n.org], n.id + " → " + n.org);
+  }
+  const linked = new Set(lineage.nodes.filter((n) => n.org).map((n) => n.org));
+  assert.ok(linked.size >= 15, "연결 단체 " + linked.size);
+});
+
+/* ---------- 매트릭스 ---------- */
+test("교단 매트릭스", () => {
+  const bodies = ["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총"];
+  const m = C.buildMatrix(orgs.orgs, bodies);
+  assert.equal(m.bodies.length, 7);
+  const scj = m.rows.find((r) => r.item.id === "scj");
+  assert.equal(scj.cells["예장합동"].level, "이단");
+  assert.equal(scj.cells["예장합동"].year, 1995);
+  assert.equal(scj.cells["기감"].year, 2014);
+  assert.equal(scj.cells["한기총"], undefined);
+  const sda = m.rows.find((r) => r.item.id === "sda");
+  assert.equal(sda.cells["기감"].level, "이단");
+});
+
+/* ---------- 데이터 규모 ---------- */
+test("데이터 규모", () => {
+  assert.equal(orgs.orgs.length, 18);
+  assert.ok(orgs.appendix.length >= 5);
+  assert.ok(C.countRulings(orgs.orgs) >= 45, String(C.countRulings(orgs.orgs)));
+  assert.ok(C.countCases(orgs.orgs) >= 40, String(C.countCases(orgs.orgs)));
+  assert.ok(C.allSources(orgs.orgs).length >= 60, String(C.allSources(orgs.orgs).length));
+  assert.equal(tactics.funnel.length, 4);
+  assert.ok(tactics.routes.length >= 8);
+  assert.ok(tactics.checklist.length >= 10);
+});
+
+test("판결 타임라인 데이터", () => {
+  assert.ok(rulings.criminalFinal.length >= 10);
+  assert.ok(rulings.pending.length >= 4);
+  assert.ok(rulings.civil.length >= 5);
+  assert.ok(rulings.milestones.length >= 10);
+  for (const it of rulings.criminalFinal) {
+    assert.ok(it.org === null || byId[it.org], it.name);
+    assert.match(it.date, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
+
+test("모든 단체에 출처 2건 이상", () => {
+  for (const o of orgs.orgs) {
+    assert.ok(o.sources.length >= 2, o.id + " sources " + o.sources.length);
+    for (const s of o.sources) assert.match(s.url, /^https?:\/\//);
+  }
+});
+
+test("개인정보 문자열이 공개 자산에 없음", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const walk = async (dir) => {
+    const out = [];
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) out.push(...await walk(p));
+      else out.push(p);
+    }
+    return out;
+  };
+  const forbidden = ["Kyoyoung", "kyoyoung", "chukycheese", "수지", "용인", "yongin", "@gmail"];
+  const phoneRe = /01[016789][-.\s]\d{3,4}[-.\s]\d{4}/;
+  for (const f of await walk(join(ROOT, "public"))) {
+    if (!/\.(html|js|css|json|svg|txt)$/.test(f)) continue;
+    const text = await readFile(f, "utf8");
+    for (const needle of forbidden) assert.ok(!text.includes(needle), `${f} contains ${needle}`);
+    assert.ok(!phoneRe.test(text), `${f} contains phone number`);
+  }
+});

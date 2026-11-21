@@ -1,0 +1,258 @@
+/* kult-archive — 공용 로직 (브라우저 + Node 테스트 공용) */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.ArchiveCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  var LEVEL_ORDER = ["이단", "이단성", "예의주시", "참여자제", "미규정"];
+  var CHO = ["ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  var CHO_SET = {};
+  CHO.forEach(function (c) { CHO_SET[c] = true; });
+
+  function chosung(text) {
+    var out = "";
+    for (var i = 0; i < text.length; i++) {
+      var code = text.charCodeAt(i);
+      if (code >= 0xac00 && code <= 0xd7a3) {
+        out += CHO[Math.floor((code - 0xac00) / 588)];
+      } else {
+        out += text.charAt(i);
+      }
+    }
+    return out;
+  }
+
+  function isChosungQuery(q) {
+    var s = String(q || "").replace(/\s+/g, "");
+    if (!s) return false;
+    for (var i = 0; i < s.length; i++) {
+      if (!CHO_SET[s.charAt(i)]) return false;
+    }
+    return true;
+  }
+
+  function norm(value) {
+    return String(value == null ? "" : value).toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  function searchHaystack(item) {
+    var parts = [item.name, item.short, item.founder, item.hq, item.summary];
+    if (Array.isArray(item.aliases)) parts = parts.concat(item.aliases);
+    if (Array.isArray(item.doctrine)) parts = parts.concat(item.doctrine);
+    if (Array.isArray(item.denomRulings)) {
+      item.denomRulings.forEach(function (r) { parts.push(r.body, r.level, r.note); });
+    }
+    if (Array.isArray(item.experts)) {
+      item.experts.forEach(function (e) { parts.push(e.who, e.text); });
+    }
+    if (Array.isArray(item.cases)) {
+      item.cases.forEach(function (c) { parts.push(c.title, c.result); });
+    }
+    if (item.streamName) parts.push(item.streamName);
+    return parts.filter(Boolean).join(" ");
+  }
+
+  function matchesQuery(item, rawQuery) {
+    var query = norm(rawQuery);
+    if (!query) return true;
+    var hay = norm(searchHaystack(item));
+    var choHay = chosung(hay);
+    var terms = query.split(" ");
+    return terms.every(function (term) {
+      if (!term) return true;
+      if (isChosungQuery(term)) return choHay.indexOf(term) !== -1;
+      if (hay.indexOf(term) !== -1) return true;
+      return chosung(term) !== term && choHay.indexOf(chosung(term)) !== -1;
+    });
+  }
+
+  function levelRank(level) {
+    var i = LEVEL_ORDER.indexOf(level);
+    return i === -1 ? LEVEL_ORDER.length : i;
+  }
+
+  function topLevel(item) {
+    var rulings = Array.isArray(item.denomRulings) ? item.denomRulings : [];
+    if (!rulings.length) return "미규정";
+    var best = "미규정";
+    rulings.forEach(function (r) {
+      if (levelRank(r.level) < levelRank(best)) best = r.level;
+    });
+    return best;
+  }
+
+  function courtState(item) {
+    var cases = Array.isArray(item.cases) ? item.cases : [];
+    var hasFinal = cases.some(function (c) { return c.state === "확정" || c.state === "해산확정"; });
+    var hasPending = cases.some(function (c) { return c.state === "진행중" || c.state === "1심" || c.state === "기소"; });
+    var hasAcquittal = cases.some(function (c) { return c.state === "무죄"; });
+    var label = hasPending ? "재판 중" : hasFinal ? "확정 판결" : hasAcquittal ? "무죄·미규명" : "형사 기록 없음";
+    return { hasFinal: hasFinal, hasPending: hasPending, hasAcquittal: hasAcquittal, label: label };
+  }
+
+  function filterItems(items, options) {
+    var opts = options || {};
+    return items.filter(function (item) {
+      if (opts.stream && opts.stream !== "all" && item.stream !== opts.stream) return false;
+      if (opts.level && opts.level !== "all" && topLevel(item) !== opts.level) return false;
+      if (opts.court && opts.court !== "all") {
+        var st = courtState(item);
+        if (opts.court === "final" && !st.hasFinal) return false;
+        if (opts.court === "pending" && !st.hasPending) return false;
+        if (opts.court === "clear" && (st.hasFinal || st.hasPending)) return false;
+      }
+      if (opts.q && !matchesQuery(item, opts.q)) return false;
+      return true;
+    });
+  }
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  function formatDate(value) {
+    if (!value) return "";
+    var m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) {
+      if (m[2] === "00" || m[3] === "00") return m[1] + "년";
+      return m[1] + ". " + Number(m[2]) + ". " + Number(m[3]) + ".";
+    }
+    var y = String(value).match(/^(\d{4})$/);
+    if (y) return y[1] + "년";
+    return String(value);
+  }
+
+  function sortByDateDesc(list) {
+    return list.slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
+  }
+
+  /* ---------- 계보도 레이아웃 ---------- */
+  function layoutLineage(lineage) {
+    var NODE_W = 180, NODE_H = 56, COL_GAP = 206, ROW_GAP = 76, PAD_X = 24, TOP = 84;
+    var nodes = (lineage && lineage.nodes) || [];
+    var cols = [];
+    nodes.forEach(function (n) { if (cols.indexOf(n.col) === -1) cols.push(n.col); });
+    cols.sort(function (a, b) { return a - b; });
+    var colIndex = {};
+    cols.forEach(function (c, i) { colIndex[c] = i; });
+    var maxRow = 0;
+    nodes.forEach(function (n) { if (n.row > maxRow) maxRow = n.row; });
+    var width = PAD_X * 2 + (cols.length - 1) * COL_GAP + NODE_W;
+    var height = TOP + maxRow * ROW_GAP + NODE_H + 16;
+
+    var placed = nodes.map(function (n) {
+      return {
+        id: n.id,
+        node: n,
+        x: PAD_X + colIndex[n.col] * COL_GAP,
+        y: TOP + n.row * ROW_GAP,
+        w: NODE_W,
+        h: NODE_H
+      };
+    });
+    var byId = {};
+    placed.forEach(function (p) { byId[p.id] = p; });
+
+    var links = ((lineage && lineage.links) || [])
+      .map(function (l) {
+        var a = byId[l.from], b = byId[l.to];
+        if (!a || !b) return null;
+        return { link: l, from: a, to: b, d: linkPath(a, b) };
+      })
+      .filter(Boolean);
+
+    var headers = cols.map(function (c, i) {
+      return { col: c, x: PAD_X + i * COL_GAP, label: colLabel(c) };
+    });
+
+    return { width: width, height: height, nodes: placed, links: links, headers: headers, byId: byId };
+  }
+
+  function linkPath(a, b) {
+    var ay = a.y + a.h / 2, by = b.y + b.h / 2;
+    if (Math.abs(a.x - b.x) < 12) {
+      // 같은 열: 열 왼쪽으로 빠져나와 세로로 잇는다
+      var out = 22 + Math.abs(by - ay) * 0.06;
+      return "M" + a.x + "," + ay + " C" + (a.x - out) + "," + ay + " " + (b.x - out) + "," + by + " " + b.x + "," + by;
+    }
+    var ax = a.x + a.w, bx = b.x;
+    if (bx < ax) {
+      // 뒤로 가는 연결: 위쪽으로 크게 우회
+      var lift = Math.min(a.y, b.y) - 40;
+      return "M" + a.x + "," + ay + " C" + (a.x - 80) + "," + lift + " " + (b.x + b.w + 80) + "," + lift + " " + (b.x + b.w) + "," + by;
+    }
+    var dx = Math.max(8, (bx - ax) * 0.5);
+    return "M" + ax + "," + ay + " C" + (ax + dx) + "," + ay + " " + (bx - dx) + "," + by + " " + bx + "," + by;
+  }
+
+  function colLabel(col) {
+    var map = {
+      "-1": "배경 · 19세기",
+      "0": "1세대 · 1910~30년대",
+      "1": "2세대 · 1940년대",
+      "2": "3세대 · 1950~60년대",
+      "3": "1980~90년대 · 이후",
+      "4": "2000년대 이후"
+    };
+    return map[String(col)] || "";
+  }
+
+  /* ---------- 교단 매트릭스 ---------- */
+  function buildMatrix(items, bodies) {
+    var rows = items.map(function (item) {
+      var map = {};
+      (item.denomRulings || []).forEach(function (r) {
+        var prev = map[r.body];
+        if (!prev || levelRank(r.level) < levelRank(prev.level)) map[r.body] = r;
+      });
+      return { item: item, cells: map };
+    });
+    return { bodies: bodies.slice(), rows: rows };
+  }
+
+  function countRulings(items) {
+    var n = 0;
+    items.forEach(function (i) { n += (i.denomRulings || []).length; });
+    return n;
+  }
+
+  function countCases(items) {
+    var n = 0;
+    items.forEach(function (i) { n += (i.cases || []).length; });
+    return n;
+  }
+
+  function allSources(items) {
+    var seen = {};
+    var out = [];
+    items.forEach(function (i) {
+      (i.sources || []).forEach(function (s) {
+        if (!s.url || seen[s.url]) return;
+        seen[s.url] = true;
+        out.push(s);
+      });
+    });
+    return out;
+  }
+
+  return {
+    LEVEL_ORDER: LEVEL_ORDER,
+    chosung: chosung,
+    isChosungQuery: isChosungQuery,
+    matchesQuery: matchesQuery,
+    topLevel: topLevel,
+    levelRank: levelRank,
+    courtState: courtState,
+    filterItems: filterItems,
+    formatDate: formatDate,
+    sortByDateDesc: sortByDateDesc,
+    layoutLineage: layoutLineage,
+    colLabel: colLabel,
+    buildMatrix: buildMatrix,
+    countRulings: countRulings,
+    countCases: countCases,
+    allSources: allSources
+  };
+});
