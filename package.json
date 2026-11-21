@@ -1,5 +1,5 @@
 {
-  "name": "korea-cult-archive",
+  "name": "kult-archive",
   "version": "1.0.0",
   "private": true,
   "description": "국내 사이비·이단 계보와 공적 기록 아카이브 — 정적 웹 (Cloudflare Workers Static Assets)",
