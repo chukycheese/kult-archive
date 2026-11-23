@@ -75,8 +75,14 @@ if (orgs) {
       if ((o.denomRulings || []).length) fail(`비기독교 단체에 교단 결의 ${tag}`, "이단 배지와 혼동");
       if (!Array.isArray(o.badges) || o.badges.length === 0) fail(`비기독교 단체 배지 없음 ${tag}`, "badges");
       for (const b of o.badges || []) if (!BADGES.has(b)) fail(`배지 값 ${tag}`, b);
+      for (const r of o.churchRulings || []) {
+        if (!r.body || !r.level) fail(`교계 규정 필드 ${tag}`, JSON.stringify(r));
+        if (r.year !== null && !Number.isInteger(r.year)) fail(`교계 규정 연도 ${tag}`, r.year);
+      }
     } else if (o.badges) {
       fail(`기독교계 단체에 신흥종교 배지 ${tag}`, JSON.stringify(o.badges));
+    } else if (o.churchRulings) {
+      fail(`기독교계 단체에 교계 규정 ${tag}`, "denomRulings를 써야 함");
     }
     if (!o.summary || o.summary.length < 20) fail(`요약 부족 ${tag}`, String(o.summary || "").length);
     if (streams.size && !streams.has(o.stream)) fail(`알 수 없는 흐름 ${tag}`, o.stream);

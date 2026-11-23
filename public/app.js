@@ -204,14 +204,14 @@
     var level = C.topLevel(item);
     var s = streamOf(item.stream);
     var rulings = (item.denomRulings || []).length;
-    var courtFlag = st.hasPending
+    var courtFlag = isNonChristian(item) ? "" : st.hasPending
       ? '<span class="flag pending">재판 중</span>'
       : st.hasFinal ? '<span class="flag final">확정 판결</span>' : "";
     var rulingFoot = isNonChristian(item) ? "교단 결의 —" : "교단 결의 " + rulings;
     return '<article class="card" tabindex="0" role="button" data-org="' + esc(item.id) + '" aria-label="' + esc(item.short || item.name) + " 상세 보기" + '" style="--s-color:' + s.color + '">' +
       '<div class="card-top"><span class="chip">' + esc(s.name) + "</span>" + badgeSet(item) + "</div>" +
       "<h3>" + esc(item.short || item.name) +
-      '<span class="full">' + esc(item.name) + "</span></h3>" +
+      (item.name && item.name !== (item.short || item.name) ? '<span class="full">' + esc(item.name) + "</span>" : "") + "</h3>" +
       '<p class="card-meta">' + esc([item.founded, item.founder].filter(Boolean).join(" · ")) + "</p>" +
       '<p class="card-desc">' + esc(item.summary) + "</p>" +
       '<div class="card-foot"><span>' + rulingFoot + "</span><span>기록 " + (item.cases || []).length + '</span><span title="출처 원문 링크">출처 ' + (item.sources || []).length + "</span>" + courtFlag + "</div>" +
@@ -415,9 +415,10 @@
       ["창시자", item.founder],
       ["설립", item.founded],
       ["본산·거점", item.hq],
-      ["교단 규정", nonChristian ? "해당 없음 (기독교 교단 규정 대상 아님)"
+      ["교단 규정", nonChristian
+        ? (item.churchRulings && item.churchRulings.length ? "교계 규정 " + item.churchRulings.length + "건 (아래 참조)" : "기독교 교단 결의 없음")
         : item.denomRulings.length ? level + " (" + item.denomRulings.length + "건 결의)" : "확인된 결의 없음"],
-      ["법원 기록", st.label],
+      ["법원 기록", nonChristian ? ((item.cases || []).length ? (item.cases || []).length + "건 (아래 '사건·판결' 참조)" : "형사·민사 기록 없음") : st.label],
       ["위장·연계 명칭", (item.aliases || []).join(", ")],
       ["구분 배지", (item.badges || []).join(" · ")]
     ];
@@ -438,6 +439,13 @@
           return "<li><span class=\"when\">" + esc(dateShort(c.date)) + "</span>" + esc(c.title) +
             (c.court ? ' <span class="court">· ' + esc(c.court) + "</span>" : "") + stateLabel +
             '<span style="display:block;color:var(--muted);font-size:12px;margin-top:2px">' + esc(c.result) + "</span></li>";
+        }).join("") + "</ul>";
+    }
+    if (item.churchRulings && item.churchRulings.length) {
+      html += "<h3>교계 규정 <span class=\"n\">기독교 교단의 판단</span></h3><ul>" +
+        item.churchRulings.map(function (r) {
+          return "<li>" + esc(r.body) + " · " + esc(r.level) + (r.year ? " (" + r.year + ")" : "") +
+            (r.note ? '<span style="color:var(--muted);font-size:11.5px"> — ' + esc(r.note) + "</span>" : "") + "</li>";
         }).join("") + "</ul>";
     }
     if (item.denomRulings && item.denomRulings.length && !nonChristian) {
