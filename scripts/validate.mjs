@@ -53,14 +53,16 @@ const appJs = await readFile(join(PUBLIC, "app.js"), "utf8").catch(() => "");
 if (orgs) {
   const list = orgs.orgs || [];
   const appendix = orgs.appendix || [];
-  list.length >= 18 ? ok(`단체 ${list.length}건 (>=18)`) : fail("단체 수", `${list.length}건`);
-  checks.push({ name: `부록 ${appendix.length}건`, pass: appendix.length >= 1 });
+  list.length >= 20 ? ok(`단체 ${list.length}건 (>=20)`) : fail("단체 수", `${list.length}건`);
+  appendix.length === 4 ? ok(`부록 ${appendix.length}건 (국내 사례·인물)`) : fail("부록 수", `${appendix.length}건`);
 
   const ids = new Set();
   const streams = new Set((lineage?.streams || []).map((s) => s.id));
   const levels = new Set((rulings?.levels || []).map((l) => l.id));
   const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총"]);
   const states = new Set(["확정", "1심", "진행중", "기소", "무죄", "불기소", "민사", "해산확정", "미규명", "수사"]);
+  const traditions = new Set(["기독교", "비기독교"]);
+  const BADGES = new Set(["신흥종교", "사회적 논란", "분열·내부 갈등"]);
   const orgIds = new Set();
 
   for (const o of [...list, ...appendix]) {
@@ -68,6 +70,14 @@ if (orgs) {
     if (!o.id) fail("단체 id 누락", o.name);
     if (ids.has(o.id)) fail("단체 id 중복", o.id);
     ids.add(o.id);
+    if (!traditions.has(o.tradition)) fail(`계통 값 ${tag}`, String(o.tradition));
+    if (o.tradition === "비기독교") {
+      if ((o.denomRulings || []).length) fail(`비기독교 단체에 교단 결의 ${tag}`, "이단 배지와 혼동");
+      if (!Array.isArray(o.badges) || o.badges.length === 0) fail(`비기독교 단체 배지 없음 ${tag}`, "badges");
+      for (const b of o.badges || []) if (!BADGES.has(b)) fail(`배지 값 ${tag}`, b);
+    } else if (o.badges) {
+      fail(`기독교계 단체에 신흥종교 배지 ${tag}`, JSON.stringify(o.badges));
+    }
     if (!o.summary || o.summary.length < 20) fail(`요약 부족 ${tag}`, String(o.summary || "").length);
     if (streams.size && !streams.has(o.stream)) fail(`알 수 없는 흐름 ${tag}`, o.stream);
     if (!Array.isArray(o.sources) || o.sources.length === 0) fail(`출처 없음 ${tag}`, "sources");
@@ -115,9 +125,18 @@ if (orgs) {
     checks.push({ name: `계보 노드 ${lineage.nodes.length} · 링크 ${lineage.links.length}`, pass: lineage.nodes.length >= 25 && lineage.links.length >= 20 });
     checks.push({ name: `계보 흐름 ${lineage.streams.length}개`, pass: lineage.streams.length >= 5 });
     const linkedOrgs = new Set(lineage.nodes.filter((n) => n.org).map((n) => n.org));
-    list.length - linkedOrgs.size <= 2
+    list.length - linkedOrgs.size === 0
       ? ok(`계보-단체 연결 ${linkedOrgs.size}/${list.length}`)
       : fail("계보-단체 연결", `${linkedOrgs.size}/${list.length}`);
+    const foreign = lineage.streams.find((s) => s.id === "foreign");
+    if (!foreign) fail("외국계 흐름", "foreign 없음");
+    else if (foreign.name === "외국계") ok("외국계 흐름 라벨");
+    else fail("외국계 흐름 라벨", foreign.name);
+    const nonChristianOrgs = list.filter((o) => o.tradition === "비기독교");
+    const nonChristianNodes = lineage.nodes.filter((n) => ["jeungsan", "gi"].includes(n.stream) || (n.stream === "foreign" && nonChristianOrgs.some((o) => o.id === n.org)));
+    nonChristianOrgs.length >= 5 && nonChristianNodes.length >= nonChristianOrgs.length - 1
+      ? ok(`비기독교 흐름 노드 ${nonChristianNodes.length}`)
+      : fail("비기독교 흐름 노드", `${nonChristianNodes.length}`);
   }
 
   /* ---------- 3. 판결 데이터 ---------- */

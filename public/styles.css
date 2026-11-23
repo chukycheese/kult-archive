@@ -251,6 +251,10 @@ main { max-width: 1180px; margin: 0 auto; }
 .badge.mid { color: var(--amber); border-color: rgba(216, 172, 100, .45); background: rgba(216, 172, 100, .08); }
 .badge.low { color: var(--sage); border-color: rgba(134, 171, 150, .45); background: rgba(134, 171, 150, .08); }
 .badge.none { color: var(--slate); border-color: var(--line); background: var(--bg-soft); }
+.badge.neutral { color: var(--brass); border-color: rgba(200, 164, 92, .45); background: rgba(200, 164, 92, .08); font-weight: 600; }
+.badge-set { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.matrix-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
+.matrix-note p { margin: 0; }
 .card-grid.compact .card { padding: 13px 14px 11px; }
 .card-grid.compact .card h3 { font-size: 15.5px; }
 .empty { color: var(--muted); font-size: 13.5px; padding: 26px 0; }

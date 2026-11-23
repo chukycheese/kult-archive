@@ -92,11 +92,17 @@
     return { hasFinal: hasFinal, hasPending: hasPending, hasAcquittal: hasAcquittal, label: label };
   }
 
+  function traditionOf(item) {
+    return item && item.tradition ? item.tradition : "기독교";
+  }
+
   function filterItems(items, options) {
     var opts = options || {};
     return items.filter(function (item) {
       if (opts.stream && opts.stream !== "all" && item.stream !== opts.stream) return false;
-      if (opts.level && opts.level !== "all" && topLevel(item) !== opts.level) return false;
+      if (opts.tradition && opts.tradition !== "all" && traditionOf(item) !== opts.tradition) return false;
+      // 교단 규정 수위는 기독교계 교단의 결의에만 적용된다. 비기독교 신흥종교는 이 필터에서 제외한다.
+      if (opts.level && opts.level !== "all" && (traditionOf(item) !== "기독교" || topLevel(item) !== opts.level)) return false;
       if (opts.court && opts.court !== "all") {
         var st = courtState(item);
         if (opts.court === "final" && !st.hasFinal) return false;
@@ -189,12 +195,14 @@
 
   function colLabel(col) {
     var map = {
+      "-2": "해외 기원 (19~20세기)",
       "-1": "배경 · 19세기",
       "0": "1세대 · 1910~30년대",
       "1": "2세대 · 1940년대",
       "2": "3세대 · 1950~60년대",
       "3": "1980~90년대 · 이후",
-      "4": "2000년대 이후"
+      "4": "2000년대 이후",
+      "5": "비기독교 신흥종교"
     };
     return map[String(col)] || "";
   }
@@ -243,6 +251,7 @@
     isChosungQuery: isChosungQuery,
     matchesQuery: matchesQuery,
     topLevel: topLevel,
+    traditionOf: traditionOf,
     levelRank: levelRank,
     courtState: courtState,
     filterItems: filterItems,

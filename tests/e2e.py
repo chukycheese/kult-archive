@@ -18,9 +18,10 @@ SHOTS = ROOT / "screenshots"
 SHOTS.mkdir(exist_ok=True)
 
 # 이 환경의 chromium 공유 라이브러리 경로 (없으면 무시)
-LIBS = Path("/workspace/.libs/root/usr/lib/x86_64-linux-gnu")
-if LIBS.exists():
-    os.environ["LD_LIBRARY_PATH"] = str(LIBS) + ":" + os.environ.get("LD_LIBRARY_PATH", "")
+LIBS = [Path("/workspace/.libs/root/usr/lib/x86_64-linux-gnu"), Path("/workspace/.libs/root/lib/x86_64-linux-gnu")]
+_extra = [str(p) for p in LIBS if p.exists()]
+if _extra:
+    os.environ["LD_LIBRARY_PATH"] = ":".join(_extra + [os.environ.get("LD_LIBRARY_PATH", "")])
 
 from playwright.sync_api import sync_playwright
 
@@ -149,7 +150,7 @@ def run_desktop(browser, errors):
     # ---- 단체 아카이브 ----
     open_view(page, "archive")
     total = page.inner_text("#result-count")
-    check("전체 단체 카드 18", total.strip() == "18", total)
+    check("전체 단체 카드 25", total.strip() == "25", total)
 
     page.fill("#q", "신천지")
     page.wait_for_timeout(300)
@@ -165,12 +166,33 @@ def run_desktop(browser, errors):
 
     page.eval_on_selector("#q-clear", "e => e.click()")
     page.wait_for_timeout(250)
-    check("검색 지우기 → 18건", page.inner_text("#result-count").strip() == "18")
+    check("검색 지우기 → 25건", page.inner_text("#result-count").strip() == "25")
 
     page.select_option("#f-stream", "guwonpa")
     page.wait_for_timeout(200)
     check("흐름 필터 구원파 → 3건", page.inner_text("#result-count").strip() == "3", page.inner_text("#result-count"))
+    page.select_option("#f-stream", "foreign")
+    page.wait_for_timeout(200)
+    fg = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
+    check("흐름 필터 외국계 → 6건", sorted(fg) == sorted(["jeonneung", "jw", "mormon", "sda", "sgi", "tenrikyo"]), str(fg))
     page.select_option("#f-stream", "all")
+    page.select_option("#f-tradition", "비기독교")
+    page.wait_for_timeout(200)
+    nc = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
+    check("계통 필터 비기독교 → 5건", sorted(nc) == sorted(["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo"]), str(nc))
+    badges = page.eval_on_selector_all("#org-grid .badge", "els => els.map(e => e.textContent.trim())")
+    check("비기독교 카드에 이단 배지 없음", "이단" not in badges, str(badges))
+    check("비기독교 카드에 신흥종교 배지", "신흥종교" in badges, str(badges))
+    page.eval_on_selector('#org-grid .card[data-org="sgi"]', "e => e.click()")
+    page.wait_for_timeout(250)
+    sbody = page.inner_text("#detail-body")
+    check("비기독교 상세: 교리·주장 제목", "교리·주장" in sbody, sbody[:80])
+    check("비기독교 상세: 교단 규정 해당 없음", "해당 없음" in sbody)
+    check("비기독교 상세: '교단 결의' 판단 절 없음", "신학적 판단" not in sbody)
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+    page.select_option("#f-tradition", "all")
+    page.wait_for_timeout(150)
     page.select_option("#f-level", "이단")
     page.wait_for_timeout(200)
     n3 = int(page.inner_text("#result-count").strip())
@@ -200,6 +222,8 @@ def run_desktop(browser, errors):
     check("매트릭스 행 렌더", rows >= 20, str(rows))
     cells = page.eval_on_selector_all("#matrix td.cell", "els => els.length")
     check("매트릭스 셀 렌더", cells >= 100, str(cells))
+    note = page.inner_text("#matrix-note")
+    check("매트릭스 제외 안내", "비기독교 신흥종교" in note and "한국SGI" in note, note[:80])
     groups = page.eval_on_selector_all(".ruling-group", "els => els.length")
     check("판결 그룹 3", groups == 3, str(groups))
     page.eval_on_selector('[data-court="pending"]', "e => e.click()")

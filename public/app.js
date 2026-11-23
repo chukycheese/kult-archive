@@ -10,6 +10,7 @@
     view: "lineage",
     q: "",
     stream: "all",
+    tradition: "all",
     level: "all",
     court: "all",
     courtFilter: "all",
@@ -18,6 +19,7 @@
   };
 
   var LEVEL_TONE = { "이단": "high", "이단성": "mid", "예의주시": "low", "참여자제": "low", "미규정": "none" };
+  var TRADITION_LABEL = { "기독교": "기독교계", "비기독교": "비기독교 신흥종교" };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -40,6 +42,17 @@
   function levelBadge(level) {
     var tone = LEVEL_TONE[level] || "none";
     return '<span class="badge ' + tone + '">' + esc(level) + "</span>";
+  }
+  function isNonChristian(item) { return C.traditionOf(item) !== "기독교"; }
+  /* 교단 '이단' 배지는 기독교계 교단 결의에만 쓴다. 비기독교 신흥종교는 자체 배지로 표시한다. */
+  function badgeSet(item) {
+    var html;
+    if (isNonChristian(item) && Array.isArray(item.badges) && item.badges.length) {
+      html = item.badges.map(function (b) { return '<span class="badge neutral">' + esc(b) + "</span>"; }).join("");
+    } else {
+      html = levelBadge(C.topLevel(item));
+    }
+    return '<span class="badge-set">' + html + "</span>";
   }
   function dateShort(s) { return C.formatDate(s); }
 
@@ -80,6 +93,11 @@
     C.allSources(items).forEach(function (s) { if (s.url) seen[s.url] = 1; });
     (state.data.tactics.sources || []).forEach(function (s) { if (s.url) seen[s.url] = 1; });
     $("#stat-sources").textContent = String(Object.keys(seen).length);
+    var nonChristian = state.data.orgs.filter(isNonChristian).length;
+    var sub = $("#archive-sub");
+    if (sub) sub.textContent = state.data.orgs.length + "개 단체(기독교계 " + (state.data.orgs.length - nonChristian) + " · 비기독교 " + nonChristian + ") + 부록 " + state.data.appendix.length;
+    var lsub = $("#lineage-sub");
+    if (lsub) lsub.textContent = state.data.streams.length + "개 흐름 · " + state.data.lineage.nodes.length + "개 노드";
   }
 
   /* ---------- 계보도 ---------- */
@@ -189,13 +207,14 @@
     var courtFlag = st.hasPending
       ? '<span class="flag pending">재판 중</span>'
       : st.hasFinal ? '<span class="flag final">확정 판결</span>' : "";
+    var rulingFoot = isNonChristian(item) ? "교단 결의 —" : "교단 결의 " + rulings;
     return '<article class="card" tabindex="0" role="button" data-org="' + esc(item.id) + '" aria-label="' + esc(item.short || item.name) + " 상세 보기" + '" style="--s-color:' + s.color + '">' +
-      '<div class="card-top"><span class="chip">' + esc(s.name) + "</span>" + levelBadge(level) + "</div>" +
+      '<div class="card-top"><span class="chip">' + esc(s.name) + "</span>" + badgeSet(item) + "</div>" +
       "<h3>" + esc(item.short || item.name) +
       '<span class="full">' + esc(item.name) + "</span></h3>" +
       '<p class="card-meta">' + esc([item.founded, item.founder].filter(Boolean).join(" · ")) + "</p>" +
       '<p class="card-desc">' + esc(item.summary) + "</p>" +
-      '<div class="card-foot"><span>교단 결의 ' + rulings + "</span><span>기록 " + (item.cases || []).length + '</span><span title="출처 원문 링크">출처 ' + (item.sources || []).length + "</span>" + courtFlag + "</div>" +
+      '<div class="card-foot"><span>' + rulingFoot + "</span><span>기록 " + (item.cases || []).length + '</span><span title="출처 원문 링크">출처 ' + (item.sources || []).length + "</span>" + courtFlag + "</div>" +
       "</article>";
   }
 
@@ -208,14 +227,15 @@
 
   function renderArchive() {
     var items = C.filterItems(state.data.orgs, {
-      q: state.q, stream: state.stream, level: state.level, court: state.court
+      q: state.q, stream: state.stream, tradition: state.tradition, level: state.level, court: state.court
     });
     $("#result-count").textContent = String(items.length);
     $("#org-grid").innerHTML = items.map(cardHtml).join("");
     $("#org-empty").hidden = items.length !== 0;
 
     var appendix = state.data.appendix.filter(function (a) {
-      return C.matchesQuery(a, state.q) && (state.stream === "all" || a.stream === state.stream);
+      return C.matchesQuery(a, state.q) && (state.stream === "all" || a.stream === state.stream) &&
+        (state.tradition === "all" || state.tradition === "기독교");
     });
     var box = $("#appendix-grid");
     box.innerHTML = appendix.map(cardHtml).join("");
@@ -232,7 +252,7 @@
     }).join("");
 
     var bodies = state.data.bodies;
-    var items = allItems().slice().sort(function (a, b) {
+    var items = allItems().filter(function (i) { return !isNonChristian(i); }).sort(function (a, b) {
       var sa = state.data.streams.findIndex(function (s) { return s.id === a.stream; });
       var sb = state.data.streams.findIndex(function (s) { return s.id === b.stream; });
       return sa - sb || String(a.name).localeCompare(String(b.name), "ko");
@@ -255,6 +275,16 @@
         '<span class="sub">' + esc(streamOf(row.item.stream).name) + "</span></button></th>" + cells + "</tr>";
     }).join("");
     $("#matrix").innerHTML = '<caption class="sr-only">단체별 교단 규정 비교 — ‘—’는 확인된 결의를 찾지 못했다는 뜻</caption>' + head + "<tbody>" + body + "</tbody>";
+
+    var outside = allItems().filter(isNonChristian);
+    var noteBox = $("#matrix-note");
+    if (noteBox) {
+      noteBox.innerHTML = outside.length
+        ? '<p>비기독교 신흥종교 ' + outside.length + "곳(" + outside.map(function (o) {
+            return '<button type="button" class="linkish" data-org="' + esc(o.id) + '">' + esc(o.short || o.name) + "</button>";
+          }).join("·") + ")은 기독교 교단의 교리 판단 대상이 아니므로 이 표에서 제외했다. 교계·사회 논란과 판결 기록은 각 단체 카드에 적었다.</p>"
+        : "";
+    }
 
     $("#ruling-notes").innerHTML = "<h3>읽는 법</h3><ul>" +
       rulings.reading.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
@@ -378,19 +408,23 @@
     if (!item) return;
     var st = C.courtState(item);
     var level = C.topLevel(item);
+    var nonChristian = isNonChristian(item);
     var pairs = [
       ["흐름", streamOf(item.stream).name],
+      ["계통", TRADITION_LABEL[C.traditionOf(item)] || "기독교계"],
       ["창시자", item.founder],
       ["설립", item.founded],
       ["본산·거점", item.hq],
-      ["교단 규정", item.denomRulings.length ? level + " (" + item.denomRulings.length + "건 결의)" : "확인된 결의 없음"],
+      ["교단 규정", nonChristian ? "해당 없음 (기독교 교단 규정 대상 아님)"
+        : item.denomRulings.length ? level + " (" + item.denomRulings.length + "건 결의)" : "확인된 결의 없음"],
       ["법원 기록", st.label],
-      ["위장·연계 명칭", (item.aliases || []).join(", ")]
+      ["위장·연계 명칭", (item.aliases || []).join(", ")],
+      ["구분 배지", (item.badges || []).join(" · ")]
     ];
     var html = '<p class="lede-line">' + esc(item.summary) + "</p>" + factsHtml(pairs);
 
     if (item.doctrine && item.doctrine.length) {
-      html += "<h3>교리 문제 <span class=\"n\">지적된 지점</span></h3><ul>" +
+      html += "<h3>" + (nonChristian ? "교리·주장 <span class=\"n\">핵심 내용</span>" : "교리 문제 <span class=\"n\">지적된 지점</span>") + "</h3><ul>" +
         item.doctrine.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
     }
     if (item.cases && item.cases.length) {
@@ -406,7 +440,7 @@
             '<span style="display:block;color:var(--muted);font-size:12px;margin-top:2px">' + esc(c.result) + "</span></li>";
         }).join("") + "</ul>";
     }
-    if (item.denomRulings && item.denomRulings.length) {
+    if (item.denomRulings && item.denomRulings.length && !nonChristian) {
       html += "<h3>교단 결의 <span class=\"n\">신학적 판단</span></h3><ul>" +
         item.denomRulings.map(function (r) {
           return "<li>" + esc(r.body) + " · " + esc(r.level) + (r.year ? " (" + r.year + ")" : "") +
@@ -541,12 +575,13 @@
       q.value = ""; state.q = ""; $("#q-clear").hidden = true; renderArchive(); q.focus();
     });
     $("#f-stream").addEventListener("change", function (e) { state.stream = e.target.value; renderArchive(); });
+    $("#f-tradition").addEventListener("change", function (e) { state.tradition = e.target.value; renderArchive(); });
     $("#f-level").addEventListener("change", function (e) { state.level = e.target.value; renderArchive(); });
     $("#f-court").addEventListener("change", function (e) { state.court = e.target.value; renderArchive(); });
     $("#reset-filters").addEventListener("click", function () {
-      state.q = ""; state.stream = "all"; state.level = "all"; state.court = "all";
+      state.q = ""; state.stream = "all"; state.tradition = "all"; state.level = "all"; state.court = "all";
       q.value = ""; $("#q-clear").hidden = true;
-      $("#f-stream").value = "all"; $("#f-level").value = "all"; $("#f-court").value = "all";
+      $("#f-stream").value = "all"; $("#f-tradition").value = "all"; $("#f-level").value = "all"; $("#f-court").value = "all";
       renderArchive();
     });
 

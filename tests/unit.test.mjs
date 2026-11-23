@@ -156,10 +156,39 @@ test("교단 매트릭스", () => {
   assert.equal(sda.cells["기감"].level, "이단");
 });
 
+/* ---------- 계통(기독교/비기독교) ---------- */
+test("계통 구분", () => {
+  assert.equal(C.traditionOf(byId.scj), "기독교");
+  assert.equal(C.traditionOf(byId.sgi), "비기독교");
+  assert.equal(C.traditionOf(byId.tenrikyo), "비기독교");
+  assert.equal(C.traditionOf(byId.daesoon), "비기독교");
+  assert.equal(C.traditionOf(byId.jeungsando), "비기독교");
+  assert.equal(C.traditionOf(byId.danworld), "비기독교");
+  const ids = C.filterItems(orgs.orgs, { tradition: "비기독교" }).map((o) => o.id).sort();
+  assert.deepEqual(ids, ["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo"]);
+  assert.ok(!C.filterItems(orgs.orgs, { tradition: "기독교" }).some((o) => o.tradition !== "기독교"));
+});
+
+test("비기독교 단체는 교단 규정 필터에서 제외", () => {
+  const unset = C.filterItems(orgs.orgs, { level: "미규정" }).map((o) => o.id);
+  assert.ok(!unset.includes("sgi"));
+  assert.ok(!unset.includes("danworld"));
+  for (const o of orgs.orgs.filter((x) => x.tradition === "비기독교")) {
+    assert.equal(o.denomRulings.length, 0, o.id + " 교단 결의");
+    assert.ok(o.badges.length >= 1, o.id + " 배지");
+    assert.equal(C.topLevel(o), "미규정");
+  }
+});
+
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 18);
-  assert.ok(orgs.appendix.length >= 5);
+  assert.equal(orgs.orgs.length, 25);
+  assert.equal(orgs.appendix.length, 4);
+  assert.ok(!orgs.appendix.some((a) => a.id === "mormon" || a.id === "jeonneung"), "부록 중복");
+  assert.ok(byId.mormon && byId.jeonneung, "본문 승격");
+  assert.equal(byId.mormon.stream, "foreign");
+  assert.equal(byId.sgi.stream, "foreign");
+  assert.equal(byId.tenrikyo.stream, "foreign");
   assert.ok(C.countRulings(orgs.orgs) >= 45, String(C.countRulings(orgs.orgs)));
   assert.ok(C.countCases(orgs.orgs) >= 40, String(C.countCases(orgs.orgs)));
   assert.ok(C.allSources(orgs.orgs).length >= 60, String(C.allSources(orgs.orgs).length));
