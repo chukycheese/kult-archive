@@ -85,6 +85,17 @@ if (orgs) {
       fail(`기독교계 단체에 교계 규정 ${tag}`, "denomRulings를 써야 함");
     }
     if (!o.summary || o.summary.length < 20) fail(`요약 부족 ${tag}`, String(o.summary || "").length);
+    /* 천주교 교구 교령·공문은 개신교 교단 결의(denomRulings)와 섞지 않는다. */
+    const catholic = o.catholicRulings || [];
+    if (catholic.length) {
+      if (o.tradition !== "기독교") fail(`비기독교 단체에 천주교 교령 ${tag}`, "catholicRulings");
+      if ((o.denomRulings || []).length) fail(`천주교 교령과 개신교 결의 혼용 ${tag}`, "catholicRulings/denomRulings");
+      if (o.stream !== "catholic") fail(`천주교 교령 사례의 흐름 ${tag}`, String(o.stream));
+      for (const r of catholic) {
+        if (!r.body || !r.kind || !r.note) fail(`천주교 교령 필드 ${tag}`, JSON.stringify(r));
+        if (r.year !== null && !Number.isInteger(r.year)) fail(`천주교 교령 연도 ${tag}`, r.year);
+      }
+    }
     if (streams.size && !streams.has(o.stream)) fail(`알 수 없는 흐름 ${tag}`, o.stream);
     if (!Array.isArray(o.sources) || o.sources.length === 0) fail(`출처 없음 ${tag}`, "sources");
     for (const s of o.sources || []) {
@@ -108,6 +119,10 @@ if (orgs) {
 
   const withFinal = list.filter((o) => (o.cases || []).some((c) => c.state === "확정" || c.state === "해산확정")).length;
   const withPending = list.filter((o) => (o.cases || []).some((c) => ["진행중", "1심", "기소"].includes(c.state))).length;
+  const withCatholic = list.filter((o) => (o.catholicRulings || []).length > 0);
+  withCatholic.length >= 1 && withCatholic.every((o) => !(o.denomRulings || []).length)
+    ? ok(`천주교 교령·공문 사례 ${withCatholic.length}건 (개신교 결의와 분리)`)
+    : fail("천주교 교령·공문 사례", String(withCatholic.length));
   checks.push({ name: `확정 판결 단체 ${withFinal} / 재판 중 단체 ${withPending}`, pass: withFinal > 0 && withPending > 0 });
 
   /* ---------- 2. 계보 ---------- */

@@ -44,6 +44,9 @@
     if (Array.isArray(item.denomRulings)) {
       item.denomRulings.forEach(function (r) { parts.push(r.body, r.level, r.note); });
     }
+    if (Array.isArray(item.catholicRulings)) {
+      item.catholicRulings.forEach(function (r) { parts.push(r.body, r.kind, r.note); });
+    }
     if (Array.isArray(item.experts)) {
       item.experts.forEach(function (e) { parts.push(e.who, e.text); });
     }
@@ -66,6 +69,18 @@
       if (hay.indexOf(term) !== -1) return true;
       return chosung(term) !== term && choHay.indexOf(chosung(term)) !== -1;
     });
+  }
+
+  /* 검색 정렬: 이름·별칭에 직접 닿는 결과 → 본문 직접 일치 → 초성만 일치 순. */
+  function searchRelevance(item, rawQuery) {
+    var query = norm(rawQuery);
+    if (!query) return 0;
+    var hay = norm(searchHaystack(item));
+    var nameHay = norm([item.name, item.short].concat(item.aliases || []).join(" "));
+    var terms = query.split(" ").filter(Boolean);
+    var direct = terms.every(function (t) { return hay.indexOf(t) !== -1; });
+    if (!direct) return 1;
+    return terms.every(function (t) { return nameHay.indexOf(t) !== -1; }) ? 3 : 2;
   }
 
   function levelRank(level) {
@@ -96,13 +111,22 @@
     return item && item.tradition ? item.tradition : "기독교";
   }
 
+  /* 천주교 교구 교령·공문은 개신교 교단 결의(denomRulings)와 별도로 다룬다. */
+  function catholicRulingsOf(item) {
+    return item && Array.isArray(item.catholicRulings) ? item.catholicRulings : [];
+  }
+
+  function hasCatholicRulings(item) {
+    return catholicRulingsOf(item).length > 0;
+  }
+
   function filterItems(items, options) {
     var opts = options || {};
-    return items.filter(function (item) {
+    var list = items.filter(function (item) {
       if (opts.stream && opts.stream !== "all" && item.stream !== opts.stream) return false;
       if (opts.tradition && opts.tradition !== "all" && traditionOf(item) !== opts.tradition) return false;
-      // 교단 규정 수위는 기독교계 교단의 결의에만 적용된다. 비기독교 신흥종교는 이 필터에서 제외한다.
-      if (opts.level && opts.level !== "all" && (traditionOf(item) !== "기독교" || topLevel(item) !== opts.level)) return false;
+      // 교단 규정 수위는 기독교계 교단의 결의에만 적용된다. 비기독교 신흥종교와 천주교 교령·공문 사례는 이 필터에서 제외한다.
+      if (opts.level && opts.level !== "all" && (traditionOf(item) !== "기독교" || hasCatholicRulings(item) || topLevel(item) !== opts.level)) return false;
       if (opts.court && opts.court !== "all") {
         var st = courtState(item);
         if (opts.court === "final" && !st.hasFinal) return false;
@@ -112,6 +136,12 @@
       if (opts.q && !matchesQuery(item, opts.q)) return false;
       return true;
     });
+    if (opts.q && norm(opts.q)) {
+      list = list.map(function (item, i) { return { item: item, i: i, r: searchRelevance(item, opts.q) }; })
+        .sort(function (a, b) { return b.r - a.r || a.i - b.i; })
+        .map(function (x) { return x.item; });
+    }
+    return list;
   }
 
   function pad2(n) { return n < 10 ? "0" + n : String(n); }
@@ -250,8 +280,11 @@
     chosung: chosung,
     isChosungQuery: isChosungQuery,
     matchesQuery: matchesQuery,
+    searchRelevance: searchRelevance,
     topLevel: topLevel,
     traditionOf: traditionOf,
+    catholicRulingsOf: catholicRulingsOf,
+    hasCatholicRulings: hasCatholicRulings,
     levelRank: levelRank,
     courtState: courtState,
     filterItems: filterItems,

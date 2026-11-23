@@ -53,6 +53,53 @@ test("검색: 여러 단어 AND", () => {
   assert.equal(C.matchesQuery(byId.gnl, "박옥수 신천지"), false);
 });
 
+test("검색: 천부교의 '신앙촌' 명칭", () => {
+  const c = byId.cheonbu;
+  assert.ok(c.name.includes("신앙촌"), c.name);
+  assert.ok(c.aliases.includes("신앙촌"));
+  assert.ok(c.summary.includes("신앙촌"));
+  assert.equal(C.matchesQuery(c, "신앙촌"), true);
+  assert.equal(C.matchesQuery(c, "ㅅㅇㅊ"), true);
+  assert.equal(C.matchesQuery(c, "기장신앙촌"), true);
+  const found = C.filterItems(orgs.orgs, { q: "신앙촌" }).map((o) => o.id);
+  assert.ok(found.includes("cheonbu"), found.join(","));
+  assert.equal(found[0], "cheonbu", "직접 일치가 첫 카드");
+  const node = lineage.nodes.find((n) => n.org === "cheonbu");
+  assert.ok(node.label.includes("신앙촌"), node.label);
+});
+
+test("가톨릭 파생: 천주교 교령은 개신교 결의와 분리", () => {
+  const naju = byId.naju;
+  assert.ok(naju, "나주 사례");
+  assert.equal(naju.tradition, "기독교");
+  assert.equal(naju.stream, "catholic");
+  assert.equal(naju.denomRulings.length, 0, "개신교 교단 결의에 넣으면 안 된다");
+  assert.ok(naju.catholicRulings.length >= 2, String(naju.catholicRulings.length));
+  assert.equal(C.hasCatholicRulings(naju), true);
+  assert.equal(C.hasCatholicRulings(byId.scj), false);
+  assert.equal(C.matchesQuery(naju, "나주"), true);
+  assert.equal(C.filterItems(orgs.orgs, { q: "나주" })[0].id, "naju", "검색 정렬: 직접 일치 우선");
+  assert.equal(C.matchesQuery(naju, "ㅁㄹㅇ" ) , true);
+  assert.ok(naju.catholicRulings.some((r) => r.body === "한국천주교주교회의" && r.year === 2026));
+  assert.ok(naju.catholicRulings.some((r) => r.year === 2008 && r.body === "천주교 광주대교구"));
+  const bayside = byId.bayside;
+  assert.ok(bayside, "베이사이드 사례");
+  assert.equal(bayside.stream, "catholic");
+  assert.equal(bayside.denomRulings.length, 0);
+  assert.ok(bayside.catholicRulings.some((r) => r.year === 1986), "브루클린교구 1986 선언문");
+  assert.equal(C.matchesQuery(bayside, "미카엘회"), true);
+  assert.equal(C.matchesQuery(bayside, "베이사이드"), true);
+  for (const level of ["이단", "이단성", "미규정"]) {
+    const ids = C.filterItems(orgs.orgs, { level }).map((o) => o.id);
+    assert.ok(!ids.includes("naju"), level + " 필터에 나주가 들어감");
+    assert.ok(!ids.includes("bayside"), level + " 필터에 베이사이드가 들어감");
+  }
+  assert.ok(lineage.streams.some((s) => s.id === "catholic"));
+  for (const n of lineage.nodes.filter((x) => x.org === "naju" || x.org === "bayside")) {
+    assert.equal(n.stream, "catholic", n.id);
+  }
+});
+
 /* ---------- 필터 ---------- */
 test("흐름 필터", () => {
   const list = C.filterItems(orgs.orgs, { stream: "guwonpa" });
@@ -182,7 +229,7 @@ test("비기독교 단체는 교단 규정 필터에서 제외", () => {
 
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 25);
+  assert.equal(orgs.orgs.length, 27);
   assert.equal(orgs.appendix.length, 4);
   assert.ok(!orgs.appendix.some((a) => a.id === "mormon" || a.id === "jeonneung"), "부록 중복");
   assert.ok(byId.mormon && byId.jeonneung, "본문 승격");

@@ -44,11 +44,19 @@
     return '<span class="badge ' + tone + '">' + esc(level) + "</span>";
   }
   function isNonChristian(item) { return C.traditionOf(item) !== "기독교"; }
-  /* 교단 '이단' 배지는 기독교계 교단 결의에만 쓴다. 비기독교 신흥종교는 자체 배지로 표시한다. */
+  /* 천주교 교구 교령·공문이 있는 사례는 개신교 교단 결의와 구분해 표기한다. */
+  function isCatholicRuled(item) { return C.hasCatholicRulings(item); }
+  function traditionLabel(item) {
+    var base = TRADITION_LABEL[C.traditionOf(item)] || "기독교계";
+    return item.branch ? base + " · " + item.branch : base;
+  }
+  /* 교단 '이단' 배지는 기독교계 교단 결의에만 쓴다. 비기독교 신흥종교는 자체 배지로, 천주교 파생은 교령 배지로 표시한다. */
   function badgeSet(item) {
     var html;
     if (isNonChristian(item) && Array.isArray(item.badges) && item.badges.length) {
       html = item.badges.map(function (b) { return '<span class="badge neutral">' + esc(b) + "</span>"; }).join("");
+    } else if (isCatholicRuled(item)) {
+      html = '<span class="badge mid">천주교 교령</span>';
     } else {
       html = levelBadge(C.topLevel(item));
     }
@@ -207,7 +215,9 @@
     var courtFlag = isNonChristian(item) ? "" : st.hasPending
       ? '<span class="flag pending">재판 중</span>'
       : st.hasFinal ? '<span class="flag final">확정 판결</span>' : "";
-    var rulingFoot = isNonChristian(item) ? "교단 결의 —" : "교단 결의 " + rulings;
+    var rulingFoot = isNonChristian(item) ? "교단 결의 —"
+      : isCatholicRuled(item) ? "천주교 교령·공문 " + C.catholicRulingsOf(item).length
+      : "교단 결의 " + rulings;
     return '<article class="card" tabindex="0" role="button" data-org="' + esc(item.id) + '" aria-label="' + esc(item.short || item.name) + " 상세 보기" + '" style="--s-color:' + s.color + '">' +
       '<div class="card-top"><span class="chip">' + esc(s.name) + "</span>" + badgeSet(item) + "</div>" +
       "<h3>" + esc(item.short || item.name) +
@@ -252,7 +262,7 @@
     }).join("");
 
     var bodies = state.data.bodies;
-    var items = allItems().filter(function (i) { return !isNonChristian(i); }).sort(function (a, b) {
+    var items = allItems().filter(function (i) { return !isNonChristian(i) && !isCatholicRuled(i); }).sort(function (a, b) {
       var sa = state.data.streams.findIndex(function (s) { return s.id === a.stream; });
       var sb = state.data.streams.findIndex(function (s) { return s.id === b.stream; });
       return sa - sb || String(a.name).localeCompare(String(b.name), "ko");
@@ -277,13 +287,21 @@
     $("#matrix").innerHTML = '<caption class="sr-only">단체별 교단 규정 비교 — ‘—’는 확인된 결의를 찾지 못했다는 뜻</caption>' + head + "<tbody>" + body + "</tbody>";
 
     var outside = allItems().filter(isNonChristian);
+    var catholic = allItems().filter(function (i) { return !isNonChristian(i) && isCatholicRuled(i); });
     var noteBox = $("#matrix-note");
     if (noteBox) {
-      noteBox.innerHTML = outside.length
-        ? '<p>비기독교 신흥종교 ' + outside.length + "곳(" + outside.map(function (o) {
+      var notes = [];
+      if (outside.length) {
+        notes.push('<p>비기독교 신흥종교 ' + outside.length + "곳(" + outside.map(function (o) {
             return '<button type="button" class="linkish" data-org="' + esc(o.id) + '">' + esc(o.short || o.name) + "</button>";
-          }).join("·") + ")은 기독교 교단의 교리 판단 대상이 아니므로 이 표에서 제외했다. 교계·사회 논란과 판결 기록은 각 단체 카드에 적었다.</p>"
-        : "";
+          }).join("·") + ")은 기독교 교단의 교리 판단 대상이 아니므로 이 표에서 제외했다. 교계·사회 논란과 판결 기록은 각 단체 카드에 적었다.</p>");
+      }
+      if (catholic.length) {
+        notes.push('<p>천주교에서 갈라진 사례 ' + catholic.length + "곳(" + catholic.map(function (o) {
+            return '<button type="button" class="linkish" data-org="' + esc(o.id) + '">' + esc(o.short || o.name) + "</button>";
+          }).join("·") + ")는 개신교 교단 결의의 대상이 아니므로 이 표에서 제외했다. 판단 근거는 천주교 교구 교령·주교회의 공문으로 각 단체 카드에 적었다.</p>");
+      }
+      noteBox.innerHTML = notes.join("");
     }
 
     $("#ruling-notes").innerHTML = "<h3>읽는 법</h3><ul>" +
@@ -411,12 +429,13 @@
     var nonChristian = isNonChristian(item);
     var pairs = [
       ["흐름", streamOf(item.stream).name],
-      ["계통", TRADITION_LABEL[C.traditionOf(item)] || "기독교계"],
+      ["계통", traditionLabel(item)],
       ["창시자", item.founder],
       ["설립", item.founded],
       ["본산·거점", item.hq],
       ["교단 규정", nonChristian
         ? (item.churchRulings && item.churchRulings.length ? "교계 규정 " + item.churchRulings.length + "건 (아래 참조)" : "기독교 교단 결의 없음")
+        : isCatholicRuled(item) ? "천주교 교령·공문 " + item.catholicRulings.length + "건 (아래 참조)"
         : item.denomRulings.length ? level + " (" + item.denomRulings.length + "건 결의)" : "확인된 결의 없음"],
       ["법원 기록", nonChristian ? ((item.cases || []).length ? (item.cases || []).length + "건 (아래 '사건·판결' 참조)" : "형사·민사 기록 없음") : st.label],
       ["위장·연계 명칭", (item.aliases || []).join(", ")],
@@ -425,7 +444,7 @@
     var html = '<p class="lede-line">' + esc(item.summary) + "</p>" + factsHtml(pairs);
 
     if (item.doctrine && item.doctrine.length) {
-      html += "<h3>" + (nonChristian ? "교리·주장 <span class=\"n\">핵심 내용</span>" : "교리 문제 <span class=\"n\">지적된 지점</span>") + "</h3><ul>" +
+      html += "<h3>" + (nonChristian ? "교리·주장 <span class=\"n\">핵심 내용</span>" : isCatholicRuled(item) ? "주장·논란 <span class=\"n\">교회가 지적한 지점</span>" : "교리 문제 <span class=\"n\">지적된 지점</span>") + "</h3><ul>" +
         item.doctrine.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
     }
     if (item.cases && item.cases.length) {
@@ -439,6 +458,13 @@
           return "<li><span class=\"when\">" + esc(dateShort(c.date)) + "</span>" + esc(c.title) +
             (c.court ? ' <span class="court">· ' + esc(c.court) + "</span>" : "") + stateLabel +
             '<span style="display:block;color:var(--muted);font-size:12px;margin-top:2px">' + esc(c.result) + "</span></li>";
+        }).join("") + "</ul>";
+    }
+    if (item.catholicRulings && item.catholicRulings.length) {
+      html += "<h3>천주교 교령·공문 <span class=\"n\">천주교의 판단</span></h3><ul>" +
+        item.catholicRulings.map(function (r) {
+          return "<li>" + esc(r.body) + " · " + esc(r.kind || "교령") + (r.year ? " (" + r.year + ")" : "") +
+            (r.note ? '<span style="color:var(--muted);font-size:11.5px"> — ' + esc(r.note) + "</span>" : "") + "</li>";
         }).join("") + "</ul>";
     }
     if (item.churchRulings && item.churchRulings.length) {
