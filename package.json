@@ -10,7 +10,8 @@
     "check": "npm run validate && npm run test",
     "e2e": "python3 tests/e2e.py",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "locations:csv": "node scripts/build-locations-csv.mjs"
   },
   "license": "MIT",
   "devDependencies": {

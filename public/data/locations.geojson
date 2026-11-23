@@ -1,0 +1,711 @@
+{
+ "type": "FeatureCollection",
+ "name": "kult-archive-locations",
+ "updated": "2026-11-23",
+ "license": "CC BY 4.0 — 출처(kult-archive)를 밝히면 자유롭게 쓸 수 있습니다.",
+ "attribution": "kult-archive · https://kult-archive.inkstone.workers.dev/",
+ "scope": "언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만 수록했습니다. 개별 지부와 사적 주소는 넣지 않았습니다.",
+ "disclaimer": "좌표는 공개된 도로명주소·보도를 바탕으로 한 근사값이며, 정밀도는 각 항목의 precision에 적었습니다. 단체 명칭과 주소는 각 단체·공개 자료의 것입니다.",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.993,
+     37.4273
+    ]
+   },
+   "properties": {
+    "id": "scj-hq",
+    "name": "신천지예수교 증거장막성전 총회",
+    "orgId": "scj",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 과천시 별양상가2로 14 (제일쇼핑 4층)",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩",
+    "note": "2006년 별양동 건물 9·10층을 매입해 총회 성전으로 사용해 왔고, 2025년 4월 법원은 과천시의 용도변경 거부를 위법으로 판시했다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "찾아오시는 길 — 총회",
+      "url": "https://www.shincheonji.org/ko/info/www.shincheonji.org"
+     },
+     {
+      "outlet": "천지일보",
+      "title": "신천지 인사이드-판결(3) — 과천시 용도변경 거부는 종교자유 침해",
+      "url": "https://www.newscj.com/news/articleView.html?idxno=3304761"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.0139,
+     37.4365
+    ]
+   },
+   "properties": {
+    "id": "scj-jangmak",
+    "name": "장막성전 터 (유재열)",
+    "orgId": "scj",
+    "kind": "역사적 거점",
+    "status": "이전·철거",
+    "region": "경기",
+    "address": "경기 과천시 청계산 자락 — 현 서울대공원 일대",
+    "precision": "일대(추정)",
+    "basis": "보도 기반 일대 좌표(터 비정 불가)",
+    "note": "1966년 유재열이 세운 장막성전 자리. 신천지 계보의 출발점으로 기록되지만 정확한 터 위치는 비정되지 않았다.",
+    "sources": [
+     {
+      "outlet": "연합뉴스",
+      "title": "신천지 교단 '폭풍 성장'의 비밀 3가지",
+      "url": "https://www.yna.co.kr/view/AKR20200304205500371"
+     },
+     {
+      "outlet": "중앙일보",
+      "title": "과천 장막성전, 18세 교주 유재열, 그리고 이만희 신천지",
+      "url": "https://www.joongang.co.kr/article/23726162"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.9698,
+     37.5481
+    ]
+   },
+   "properties": {
+    "id": "ffwpu-hq",
+    "name": "세계평화통일가정연합 한국본부",
+    "orgId": "ffwpu",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 용산구 청파로 319",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "가정연합 한국협회 본부. 공식 홈페이지 하단에 같은 주소가 표기되어 있다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "협회장 인사말 — 주소 표기",
+      "url": "https://ffwpu.or.kr/about/greeting"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.547,
+     37.6838
+    ]
+   },
+   "properties": {
+    "id": "ffwpu-gung",
+    "name": "천정궁·천원궁 (가평)",
+    "orgId": "ffwpu",
+    "kind": "성지·의전",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 가평군 설악면 미사리로 324-275 일대",
+    "precision": "부지(일대)",
+    "basis": "도로명주소 지오코딩(운영사 공식 표기)",
+    "note": "장락산 중턱의 궁전·의전 시설. 천정궁 성지순례는 잠정 중단 안내가 게시되어 있다(2026-11-23 확인).",
+    "sources": [
+     {
+      "outlet": "HJ Gung 공식",
+      "title": "천정궁 — 순례 임시 중단 안내(주소 표기)",
+      "url": "https://hjgung.org/dlatlwndgks/"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.1175,
+     37.3804
+    ]
+   },
+   "properties": {
+    "id": "wmscog-hq",
+    "name": "하나님의교회 세계복음선교협회 총회",
+    "orgId": "wmscog",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 성남시 분당구 수내로 50",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "총회 사무국이 있는 건물. 대표교회는 판교 지역의 '새예루살렘 판교성전'이고, 이전 본당은 이매동이었다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "하단 주소 표기(총회·대표교회)",
+      "url": "https://watv.org/ko/"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.3694,
+     36.1245
+    ]
+   },
+   "properties": {
+    "id": "jms-wolmyeong",
+    "name": "월명동 수련원 (JMS 본부)",
+    "orgId": "jms",
+    "kind": "본부",
+    "status": "현존",
+    "region": "충남",
+    "address": "충남 금산군 진산면 월명동길 90 일대",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(보도·백과 일치)",
+    "note": "교단 내부 명칭은 '월명동 자연성전'. 정명석 생가가 성역화된 곳으로, 2023년 압수수색 대상이 됐다.",
+    "sources": [
+     {
+      "outlet": "중도일보",
+      "title": "정명석 생가 성역화 한 곳… JMS 월명동 수련원은 어떤 곳?",
+      "url": "http://www.joongdo.co.kr/web/view.php?key=20230323010007031"
+     },
+     {
+      "outlet": "쿠키뉴스",
+      "title": "적막한 JMS 월명동 수련원 [가봤더니]",
+      "url": "https://www.kukinews.com/article/view/kuk202303100159"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.3424,
+     37.0274
+    ]
+   },
+   "properties": {
+    "id": "gbcc-geumsuwon",
+    "name": "금수원 (기독교복음침례회)",
+    "orgId": "gbcc",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 안성시 보개면 서동대로 5908",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(공개 지도 등록)",
+    "note": "구원파(권신찬·유병언 계열)의 본거지로 보도된 대규모 부지. 대강당·농장·연못이 있다.",
+    "sources": [
+     {
+      "outlet": "KBS",
+      "title": "구원파 본거지 '금수원'은 어떤 곳?",
+      "url": "https://news.kbs.co.kr/news/view.do?ncd=2851552"
+     },
+     {
+      "outlet": "경향신문",
+      "title": "오대양 사건 재조명",
+      "url": "https://www.khan.co.kr/article/201708310000001"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.0278,
+     37.4768
+    ]
+   },
+   "properties": {
+    "id": "gnl-gangnam",
+    "name": "기쁜소식강남교회 (박옥수 계열)",
+    "orgId": "gnl",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 서초구 남부순환로342길 100-15",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "교단 표식은 워드마크뿐이지만, 젊은 층 접촉 창구로는 국제청소년연합(IYF) 로고가 더 자주 쓰인다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "기쁜소식선교회 — 주소 표기",
+      "url": "https://www.goodnews.or.kr/"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.9783,
+     37.3976
+    ]
+   },
+   "properties": {
+    "id": "lwm-jungang",
+    "name": "서울중앙교회 (이요한 계열)",
+    "orgId": "lwm",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 안양시 동안구 관양로305번길 37",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공개 지도 등록)",
+    "note": "등록명 '대한예수교침례회'를 박옥수 계열과 병용해, 간판만으로는 두 파를 구분할 수 없다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "생명의말씀선교회",
+      "url": "https://www.jbch.org/ko/"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.8171,
+     37.4856
+    ]
+   },
+   "properties": {
+    "id": "yeongsaeng-bucheon",
+    "name": "승리제단 (영생교 본부)",
+    "orgId": "yeongsaeng",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 부천시 소사구 안곡로205번길 37",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "공식 홈페이지 하단에 부천 소재지가 표기되어 있다. 5대 절기 행사 현수막이 식별에 더 유용할 수 있다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "승리제단 — 주소 표기",
+      "url": "https://victor.or.kr/"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.4862,
+     37.214
+    ]
+   },
+   "properties": {
+    "id": "agadongsan",
+    "name": "아가동산 (협동농장 터)",
+    "orgId": "agadongsan",
+    "kind": "역사적 거점",
+    "status": "해산·현황 미확인",
+    "region": "경기",
+    "address": "경기 이천시 대월면 도리 일대",
+    "precision": "부지",
+    "basis": "공개 지도 등록 좌표",
+    "note": "1982년 협동농장으로 출발해 1990년대 해산한 곳. 현재 시설 현황은 확인되지 않았다.",
+    "sources": [
+     {
+      "outlet": "중앙일보",
+      "title": "아가동산 김기순 대법원 확정",
+      "url": "https://www.joongang.co.kr/article/3663900"
+     },
+     {
+      "outlet": "KBS",
+      "title": "아가동산 1심 선고",
+      "url": "https://news.kbs.co.kr/news/view.do?ncd=3773988"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     129.2388,
+     35.2472
+    ]
+   },
+   "properties": {
+    "id": "cheonbu-sinangchon",
+    "name": "기장 신앙촌 (천부교)",
+    "orgId": "cheonbu",
+    "kind": "본부",
+    "status": "현존",
+    "region": "부산",
+    "address": "부산 기장군 기장읍 죽성로 197 일대",
+    "precision": "부지(일대)",
+    "basis": "도로명주소 지오코딩(백과·향토자료 일치)",
+    "note": "1969년 세운 제3신앙촌. 제1(소사)·제2(덕소) 터는 재개발됐다. 종탑에 십자가 대신 비둘기 형상이 있는 것이 현장 식별점이다.",
+    "sources": [
+     {
+      "outlet": "한국민족문화대백과",
+      "title": "신앙촌",
+      "url": "https://encykorea.aks.ac.kr/Article/E0073852"
+     },
+     {
+      "outlet": "부산역사문화대전",
+      "title": "천부교·신앙촌",
+      "url": "http://www.grandculture.net/busan/toc/GC04210744"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.9203,
+     36.4514
+    ]
+   },
+   "properties": {
+    "id": "intercop-btj",
+    "name": "BTJ열방센터 (인터콥)",
+    "orgId": "intercop",
+    "kind": "연수원·수련원",
+    "status": "현존",
+    "region": "경북",
+    "address": "경북 상주시 화서면 영남제일로 4496",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(보도 일치)",
+    "note": "인터콥이 '세계선교전초기지'로 소개한 훈련·집회 시설. 2020년 집단감염 집계로 크게 보도됐다.",
+    "sources": [
+     {
+      "outlet": "중앙일보",
+      "title": "산골에 2800명 들렀다… '제2의 신천지' BTJ열방센터 정체는",
+      "url": "https://www.joongang.co.kr/article/23966881"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.0534,
+     37.6129
+    ]
+   },
+   "properties": {
+    "id": "sarangjeil",
+    "name": "사랑제일교회",
+    "orgId": "sarangjeil",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 성북구 돌곶이로27가길 21",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "정치 집회로 알려진 곳은 광화문 일대이고, 교회 소재지는 성북구 장위동이다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "사랑제일교회 — 주소 표기",
+      "url": "https://sarangjeil.com/"
+     },
+     {
+      "outlet": "위키백과",
+      "title": "사랑제일교회",
+      "url": "https://ko.wikipedia.org/wiki/%EC%82%AC%EB%9E%91%EC%A0%9C%EC%9D%BC%EA%B5%90%ED%9A%8C"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.6847,
+     35.0524
+    ]
+   },
+   "properties": {
+    "id": "naju-mary",
+    "name": "나주 성모동산 (마리아의 구원방주)",
+    "orgId": "naju",
+    "kind": "본부",
+    "status": "현존",
+    "region": "전남",
+    "address": "전남 나주시 다시면 신광로 425",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(공개 지도 등록)",
+    "note": "1985년 성모상 피눈물 주장 이후 형성된 사적 계시 운동의 중심지. 2008년 광주대교구 교령으로 자동 파문 제재가 내려졌다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "마리아의 구원방주 — 로고 소개",
+      "url": "https://najumary.or.kr/Logo"
+     },
+     {
+      "outlet": "가톨릭신문",
+      "title": "교령의 배경과 의미 — 나주 윤율리아 교령 전문",
+      "url": "https://www.catholictimes.org/article/200802030185055"
+     },
+     {
+      "outlet": "한국천주교주교회의",
+      "title": "나주 윤 율리아 문제와 관련한 현황 공유와 주의 요청",
+      "url": "https://www.cbck.or.kr/Notice/20260030"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.1963,
+     37.0021
+    ]
+   },
+   "properties": {
+    "id": "jw-branch",
+    "name": "여호와의 증인 한국지부(베델)",
+    "orgId": "jw",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 안성시 공도읍 신두만곡로 73",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(공식 사이트·백과 일치)",
+    "note": "사단법인 워치타워성서책자협회가 운영하는 지부 사무실. 견학은 사전 예약제다.",
+    "sources": [
+     {
+      "outlet": "jw.org",
+      "title": "베델 견학: 한국의 여호와의 증인 사무실",
+      "url": "https://www.jw.org/ko/%EC%97%AC%ED%98%B8%EC%99%80%EC%9D%98-%EC%A6%9D%EC%9D%B8/%EB%B2%A0%EB%8D%B8-%EA%B2%AC%ED%95%99/%ED%95%9C%EA%B5%AD/"
+     },
+     {
+      "outlet": "한국민족문화대백과",
+      "title": "여호와의 증인 — 소재지",
+      "url": "https://encykorea.aks.ac.kr/Article/E0036547"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.1089,
+     37.6434
+    ]
+   },
+   "properties": {
+    "id": "sda-sahmyook",
+    "name": "삼육대학교 (안식교 교육·행정)",
+    "orgId": "sda",
+    "kind": "연수원·수련원",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 노원구 화랑로 815",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "안식교가 운영하는 국내 교육·행정 중심. 시조사(출판)·위생병원·SDA어학원도 함께 운영한다.",
+    "sources": [
+     {
+      "outlet": "삼육대학교 공식",
+      "title": "삼육대학교 — 주소 표기",
+      "url": "https://www.syu.ac.kr/"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.8902,
+     37.5026
+    ]
+   },
+   "properties": {
+    "id": "sgi-hq",
+    "name": "한국SGI 본부",
+    "orgId": "sgi",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 구로구 공원로 54",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공개 지도 등록)",
+    "note": "전국 380여 문화회관이 실질 거점이고, 본부는 서울 구로에 있다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "한국SGI",
+      "url": "https://ksgi.or.kr/"
+     },
+     {
+      "outlet": "한국민족문화대백과",
+      "title": "국제창가학회",
+      "url": "https://encykorea.aks.ac.kr/Article/E0047178"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.0463,
+     37.7113
+    ]
+   },
+   "properties": {
+    "id": "tenrikyo-daehan",
+    "name": "대한천리교 본부",
+    "orgId": "tenrikyo",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 의정부시 호암로 117",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(향토자료·지도 일치)",
+    "note": "천리교 한국교단 본부는 경남 창원(진해) 여좌동에 있으나, 정확한 좌표가 확인되지 않아 지도에는 올리지 않았다.",
+    "sources": [
+     {
+      "outlet": "디지털성남문화대전",
+      "title": "천리교 — 대한천리교단 본부 소재지",
+      "url": "https://www.grandculture.net/seongnam/toc/GC00102098"
+     },
+     {
+      "outlet": "한국민족문화대백과",
+      "title": "대한천리교",
+      "url": "https://encykorea.aks.ac.kr/Article/E0015199"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.6927,
+     37.277
+    ]
+   },
+   "properties": {
+    "id": "daesoon-yeoju",
+    "name": "대순진리회 여주본부도장",
+    "orgId": "daesoon",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 여주시 강천면 강천로 882",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩(공개 지도 등록)",
+    "note": "1990년대 말 종단 분규의 무대가 된 본부도장. 도기(道旗) 문장이 건물 벽면에 걸려 있다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "대순진리회 도기(道旗)",
+      "url": "https://www.djseongju.org/daesoon/djflag"
+     },
+     {
+      "outlet": "한국민족문화대백과",
+      "title": "대순진리회",
+      "url": "https://encykorea.aks.ac.kr/Article/E0014532"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.4245,
+     36.3594
+    ]
+   },
+   "properties": {
+    "id": "jeungsando-hq",
+    "name": "증산도 본부",
+    "orgId": "jeungsando",
+    "kind": "본부",
+    "status": "현존",
+    "region": "대전",
+    "address": "대전 대덕구 한밭대로 1133",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "공식 홈페이지 하단에 대전 소재지가 표기되어 있다. 별도로 '본부도장' 시설이 운영된다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "증산도 — 주소 표기",
+      "url": "https://www.jsd.or.kr/"
+     },
+     {
+      "outlet": "한국민족문화대백과",
+      "title": "증산도",
+      "url": "https://encykorea.aks.ac.kr/Article/E0054025"
+     }
+    ],
+    "updated": "2026-11-23"
+   }
+  }
+ ]
+}

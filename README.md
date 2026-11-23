@@ -1,20 +1,54 @@
 # kult-archive · 국내 사이비·이단 · 신흥종교 계보 아카이브
 
 국내 사이비종교·이단 단체, 비기독교 신흥종교, 천주교에서 갈라진 사례를 **계보와 공적 기록**으로 한 화면에서 읽는 정적 웹 아카이브입니다.
-외부 스크립트·폰트·CDN 없이 HTML/CSS/JS + JSON만으로 동작하며, Cloudflare Workers Static Assets로 그대로 배포할 수 있습니다.
+외부 스크립트·폰트·CDN·지도 라이브러리 없이 HTML/CSS/JS + JSON만으로 동작하며, Cloudflare Workers Static Assets로 그대로 배포할 수 있습니다.
 
 - 저장소: `chukycheese/kult-archive`
-- 배포 주소(예정): https://kult-archive.inkstone.workers.dev/
+- 배포 주소(Cloudflare 연결 후): https://kult-archive.inkstone.workers.dev/
 - 기록 기준일: 2026-11-23
 
-## 보기 4개
+## 보기 5개
 
 | 탭 | 내용 |
 |---|---|
 | 🌳 계보도 | 1930년대 신비주의(김성도·백남주·황국주) → 김백문 → 문선명·박태선(전도관·신앙촌) → 유재열·이만희·조희성, 구원파 3파, 안상홍→장길자까지 인터랙티브 SVG 관계도. '해외 기원'·'비기독교 신흥종교'·'가톨릭 파생' 사례는 연결선 없이 연대 위치만 표시. 노드 클릭 시 상세. |
-| 🗂️ 단체 아카이브 | 27개 단체(기독교계 22 · 비기독교 5) + 부록 4건. 흐름·계통·교단 규정·법원 기록 필터, 키워드·초성(ㅅㅊㅈ) 검색(직접 일치 우선 정렬), 카드 클릭 시 교리·판결·교단 결의·전문가 진단·출처. |
+| 🗂️ 단체 아카이브 | 27개 단체(기독교계 22 · 비기독교 5) + 부록 4건. 흐름·계통·교단 규정·법원 기록 필터, 키워드·초성(ㅅㅊㅈ) 검색(직접 일치 우선 정렬), 카드 클릭 시 교리·판결·교단 결의·전문가 진단·**표식 도식**·출처. 아래에 **표식·식별 도식 20개 단체** 갤러리. |
+| 📍 거점 지도 | **순수 SVG 대한민국 지도**(시도 윤곽 17개 + 서해·동해·남해) 위에 **공식 본부·연수원·역사적 거점 21곳**(19개 단체). 흐름·계통·거점 종류 필터가 아카이브와 연동되고, 핀/묶음 클릭 → 거점 요약 · 단체 상세 · 네이버지도/카카오맵/Google 지도. GeoJSON·CSV 내려받기. |
 | ⚖️ 교단 규정 · 판결 | 예장합동·통합·고신·합신·기성·기감·한기총 7개 교단 매트릭스(비기독교·천주교 파생 제외), 형사 확정 / 재판 중 / 민사·헌법 판결 타임라인, 연표. |
 | 🛡️ 포교 수법 · 예방 | 2025~2026 보도 기반 포교 4단계, 통제 3요소, 접근 경로 10종, 자가 점검 체크리스트, 탈퇴 이후, 도움받을 곳. |
+
+## 거점 지도 · 데이터 내보내기
+
+거점은 **언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만** 담았습니다. 개별 지부·소규모 모임 장소·사적 주소는 넣지 않았습니다.
+좌표는 공개된 도로명주소를 바탕으로 한 근사값이고, 항목마다 `precision`(건물 · 부지 · 부지(일대) · 동 · 일대(추정))으로 정밀도를 밝혔습니다.
+
+| 파일 | 내용 |
+|---|---|
+| `public/data/locations.geojson` | 표준 `FeatureCollection`(Point). `id` · `name` · `orgId` · `kind` · `status` · `region` · `address` · `precision` · `basis` · `note` · `sources[]` · `updated` |
+| `public/data/locations.csv` | 위 GeoJSON에서 생성한 표(엑셀용). `npm run locations:csv`로 다시 만든다 |
+| `public/data/orgs.json` | 단체 27 + 부록 4 (교리·판결·교단 결의·출처) |
+| `public/data/symbols.json` | 표식 도식 20개 단체 — 구조·색·현장 표기·근거 등급 |
+
+사이트 안의 **📍 거점 지도 → 데이터 내보내기**에서 파일로 받거나, 배포 후 아래 URL로 바로 가져다 쓸 수 있습니다.
+
+```
+https://kult-archive.inkstone.workers.dev/data/locations.geojson
+https://kult-archive.inkstone.workers.dev/data/locations.csv
+https://kult-archive.inkstone.workers.dev/data/orgs.json
+https://kult-archive.inkstone.workers.dev/data/symbols.json
+```
+
+GeoJSON 머리말에 `license`(CC BY 4.0) · `attribution` · `scope` · `disclaimer`를 넣었습니다. 인용할 때 `출처: kult-archive`를 밝혀 주세요.
+QGIS·Kepler.gl·Leaflet 등에 그대로 올릴 수 있고, `[lon, lat]` 순서의 WGS84 좌표입니다.
+
+## 표식 · 식별 도식
+
+`research/kult-symbols.md`(2026-11-23 조사, 20개 단체)를 바탕으로 **공식 로고·등록상표를 복제하지 않고** 표식의 기하 구조(원·선·꽃잎의 개수와 배치)만 새로 그린 SVG 도식입니다.
+
+- 등급 **A**(공식 홈페이지·디자인 가이드) · **B**(백과·논문·교구 공문·상표 공보) · **C**(형태는 확인, 의미 설명은 미확인) · **D**(자체 표식 확인 실패)
+- 색은 화면에서 본 근사값(`≈`)이고, 공식 색 규정이 확인된 곳(마리아의 구원방주 PANTONE 297C·285C·281C)만 정확한 값을 적었습니다.
+- 상표가 확인된 표식(신천지 제42-0001873호, 여호와의 증인 미국 제6006447호, 안식교)은 상표 사실을 카드에 명시하고, 도식은 구조 설명임을 라벨로 붙였습니다.
+- 카드마다 "공식 로고가 아닌 구조 도식" 문구와 **공식 로고 링크**를 함께 둡니다.
 
 ## 구조
 
@@ -23,15 +57,22 @@ kult-archive/
 ├─ public/                 # 배포되는 정적 자산 (assets 디렉터리)
 │  ├─ index.html
 │  ├─ styles.css           # 다크 잉크 테마 · 반응형
-│  ├─ core.js              # 검색·필터·레이아웃 등 순수 로직 (브라우저+Node 공용)
-│  ├─ app.js               # 렌더링·탭·다이얼로그
+│  ├─ core.js              # 검색·필터·레이아웃·투영·묶음·CSV 등 순수 로직 (브라우저+Node 공용)
+│  ├─ symbols.js           # 표식 구조 도식 20종 (직접 그린 SVG, 외부 의존 0)
+│  ├─ app.js               # 렌더링·탭·다이얼로그·지도 상호작용
 │  ├─ data/
 │  │  ├─ orgs.json         # 단체 27(기독교계 22·비기독교 5) + 부록 4
 │  │  ├─ lineage.json      # 계보 노드·링크·흐름 정의
 │  │  ├─ rulings.json      # 교단 매트릭스 정의·판결 타임라인·연표
-│  │  └─ tactics.json      # 포교 경로·체크리스트·출처
+│  │  ├─ tactics.json      # 포교 경로·체크리스트·출처
+│  │  ├─ symbols.json      # 표식 구조·색·현장 표기·근거 등급 (20개 단체)
+│  │  ├─ locations.geojson # 공식 거점 21곳 (GeoJSON 원본)
+│  │  ├─ locations.csv     # 같은 내용의 CSV (스크립트로 생성)
+│  │  └─ korea-map.json    # 시도 윤곽 SVG path + 지도 투영 변환
 │  ├─ favicon.svg · robots.txt
-├─ scripts/validate.mjs    # 데이터 무결성 + 개인정보 + 외부 의존성 검사
+├─ scripts/
+│  ├─ validate.mjs         # 데이터 무결성 + GeoJSON + 표식 + 개인정보 + 외부 의존성 검사
+│  └─ build-locations-csv.mjs
 ├─ tests/                  # Node 단위 테스트, Playwright E2E
 ├─ screenshots/            # 검증 스크린샷
 ├─ wrangler.jsonc          # name: kult-archive, assets: ./public
@@ -41,12 +82,13 @@ kult-archive/
 ## 명령
 
 ```bash
-npm run validate     # 데이터·개인정보·의존성 검증
-npm test             # 단위 테스트 (node --test)
-npm run check        # validate + test
-npm run e2e          # Playwright (데스크톱 1280×800 / 모바일 390×844) — 스크린샷 포함
-npm run dev          # wrangler dev
-npm run deploy       # wrangler deploy
+npm run validate      # 데이터·GeoJSON·표식·개인정보·의존성 검증
+npm test              # 단위 테스트 (node --test)
+npm run check         # validate + test
+npm run e2e           # Playwright (데스크톱 1280×800 / 모바일 390×844) — 스크린샷 포함
+npm run locations:csv # locations.geojson → locations.csv
+npm run dev           # wrangler dev
+npm run deploy        # wrangler deploy
 ```
 
 E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). 스크린샷은 `screenshots/`에 저장됩니다.
@@ -55,23 +97,25 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 
 | 검사 | 결과 |
 |---|---|
-| `scripts/validate.mjs` | **25/25 통과** — 단체 27·부록 4, id 중복 0, 계보 노드 46·링크 25, 계통·배지 값, 비기독교 단체 교단 결의 0, 천주교 교령 2건(개신교 결의와 분리), 외국계 라벨, 출처 URL 형식, 개인정보 문자열 0, 외부 리소스 0 |
-| `node --test` | **23/23 통과** — 초성 검색(ㅅㅊㅈ·ㅅㅇㅊ)·다중어 AND·검색 정렬, 흐름/계통/교단/법원 필터, 최고 규정 수위, 가톨릭 파생 사례 구분, 판결 타임라인, 계보 좌표·겹침, 매트릭스 |
-| Playwright 데스크톱 1280×800 | 4개 탭 가로 오버플로 0 · 뷰포트 밖 요소 0 · 콘솔 오류 0 · HTTP 오류 0 · 노드 클릭/검색/필터/상세/체크리스트 동작 |
-| Playwright 모바일 390×844 | 4개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 탭·매트릭스 가로 스크롤 · 다이얼로그 뷰포트 내 |
-| 합계 | **E2E 93/93 통과** |
+| `scripts/validate.mjs` | **47/47 통과** — 단체 27·부록 4, 계보 노드 46·링크 25, 천주교 교령 2건(개신교 결의와 분리), **거점 21건(orgId 유효·좌표 한국 범위·정밀도·출처)**, **CSV 21행 = GeoJSON 21건**, **표식 20개 단체(art 함수 19종 대조)**, **시도 윤곽 17개**, 내보내기 링크 4종, 개인정보 문자열 0, 외부 리소스 0 |
+| `node --test` | **33/33 통과** — 초성·검색·필터·계보 좌표·매트릭스 + **투영·거점 좌표 검산(과천·금산·여주·나주)·거점 필터·핀 묶음·CSV 동일성·표식 도식 SVG 유효성** |
+| Playwright 데스크톱 1280×800 | 5개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · **수도권 확대 → 핀 21개 분리 · 핀→요약→단체 상세 · 외부 지도 링크 3종 · 종류/흐름 필터 연동 · GeoJSON 200 · 표식 카드 20** |
+| Playwright 모바일 390×844 | 5개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도 핀·목록 탭→요약(패널 뷰포트 내) · 표식 카드 20 |
+| 합계 | **E2E 147/147 통과** |
 
-스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`.
+스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`.
 
 ## 데이터 규칙
 
 - **교리 판단과 법적 판단을 분리**한다. `denomRulings[].level`은 교단의 신학적 판단(`이단`/`이단성`/`예의주시`/`참여자제`), `cases[].state`는 사법 상태(`확정`/`1심`/`진행중`/`무죄`/`불기소`/`민사`/`미규명`/`수사`/`해산확정`)다.
-- **계통(`tradition`)을 구분한다.** `기독교` 단체만 교단 결의·`이단` 배지를 쓴다. `비기독교` 신흥종교(한국SGI·천리교·대순진리회·증산도·단월드)는 `badges`(`신흥종교`/`사회적 논란`/`분열·내부 갈등`)로 표시하고 `denomRulings`는 비워 둔다. 예장합신이 단월드를 `사이비종교`로 규정한 것처럼 교계 판단이 있는 경우는 `churchRulings`에 따로 적어 `이단` 배지·매트릭스와 섞지 않는다. 원불교·천도교처럼 제도권 종단으로 공인된 종교는 넣지 않는다.
-- **천주교 사례는 `catholicRulings`로 따로 적는다.** 마리아의 구원방주·베이사이드처럼 천주교 신앙에서 갈라진 사례는 `tradition: "기독교"`, `stream: "catholic"`(가톨릭 파생)으로 두되 `denomRulings`(개신교 교단 결의)에는 넣지 않고, `catholicRulings[{ body, year, kind, note }]`에 교구 교령·교구장 공지문·주교회의 공문·교황청 서신을 적는다. 카드에서는 '천주교 교령' 배지와 '천주교 교령·공문' 절로만 표시하고, 개신교 교단 매트릭스와 교단 규정 수위 필터에서는 제외한다.
+- **계통(`tradition`)을 구분한다.** `기독교` 단체만 교단 결의·`이단` 배지를 쓴다. `비기독교` 신흥종교(한국SGI·천리교·대순진리회·증산도·단월드)는 `badges`(`신흥종교`/`사회적 논란`/`분열·내부 갈등`)로 표시하고 `denomRulings`는 비워 둔다. 예장합신이 단월드를 `사이비종교`로 규정한 것처럼 교계 판단이 있는 경우는 `churchRulings`에 따로 적어 `이단` 배지·매트릭스와 섞지 않는다.
+- **천주교 사례는 `catholicRulings`로 따로 적는다.** 마리아의 구원방주·베이사이드처럼 천주교 신앙에서 갈라진 사례는 `tradition: "기독교"`, `stream: "catholic"`으로 두되 `denomRulings`에는 넣지 않고, 교구 교령·교구장 공지문·주교회의 공문·교황청 서신을 적는다.
+- **거점은 공개된 곳만, 정밀도를 밝혀서.** `locations.geojson`에는 공식 본부·연수원·역사적 거점만 넣고, 개별 지부·사적 주소는 넣지 않는다. `precision`은 `건물`/`부지`/`부지(일대)`/`동`/`일대(추정)`, `basis`에는 좌표를 어떻게 정했는지(도로명주소 지오코딩·보도 기반 일대) 적는다. 터가 비정된 곳(`scj-jangmak`)은 `일대(추정)`으로 표시한다.
+- **표식은 복제하지 않고 구조만 그린다.** 공식 로고·등록상표 이미지를 쓰지 않고, `symbols.json`의 `marks[].art`가 가리키는 기하 도식만 `symbols.js`에서 직접 그린다. 근거 등급과 공식 링크를 항상 함께 두고, 확인하지 못한 의미는 비워 둔다.
 - **확정되지 않은 사안은 확정처럼 쓰지 않는다.** 재판 중 사건은 '공소사실·1심'으로 표기한다.
-- **모든 단체에 출처를 붙인다.** 출처가 확인되지 않은 결의는 `미규정`/`미확인`으로 남긴다.
+- **모든 단체·거점에 출처를 붙인다.** 출처가 확인되지 않은 결의는 `미규정`/`미확인`으로 남긴다.
 - **당사자 반론이 있으면 함께 적는다** (`caution`).
-- 개인정보(실명·핸들·이메일·전화번호·거주 지역)는 사이트에 넣지 않는다. `validate`가 `public/` 전체를 검사한다.
+- 개인정보(실명·핸들·이메일·전화번호·거주 지역)는 사이트에 넣지 않는다. `validate`가 `public/` 전체(GeoJSON·CSV 포함)를 검사한다.
 
 ## 배포
 
@@ -92,3 +136,5 @@ npx wrangler deploy
 ## 고지
 
 이 아카이브는 연구·예방 목적의 정리이며 특정 개인을 공격할 목적이 아닙니다. '이단' 표기는 해당 교단의 신학적 판단이고, 비기독교 신흥종교에는 쓰지 않았습니다. 천주교에서 갈라진 사례는 개신교 교단의 '이단' 결의가 아니라 교구 교령·주교회의 공문을 근거로 적었습니다. 형사 사건은 확정 판결과 재판 중인 사건을 구분했습니다. 재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다. 법원은 종교·이단 비판을 표현의 자유로 폭넓게 보호하면서(대법원 2010. 9. 9. 선고 2008다84236), 개별 보도의 허위 부분에는 정정·반론·배상을 명했습니다(대법원 2017. 11. 23.).
+
+표식 도식은 공식 로고가 아니라 구조를 설명하기 위해 새로 그린 그림이며, 단체 명칭과 표식은 각 단체의 상표일 수 있습니다. 이 사이트는 식별·비평 목적으로만 이름을 사용하며 어떤 단체와도 제휴·후원 관계가 없습니다. 거점 좌표는 공개 자료를 바탕으로 한 근사값으로, 방문·출입을 권하거나 안내하려는 목적이 아닙니다.

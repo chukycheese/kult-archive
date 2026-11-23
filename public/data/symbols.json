@@ -1,0 +1,488 @@
+{
+  "updated": "2026-11-23",
+  "notice": "공식 로고·등록상표를 복제하지 않습니다. 이 도식은 표식의 기하 구조(원·선·꽃잎의 개수와 배치)만 새로 그린 참고용 그림이며, 실제 로고는 각 단체 공식 홈페이지에서 확인하세요.",
+  "grades": {
+    "A": "단체 공식 홈페이지·공식 문서·디자인 가이드에서 직접 확인",
+    "B": "백과사전·학술논문·교구 공문·상표 공보 등 공적 자료에서 확인",
+    "C": "공식 사이트 화면에서 형태·색은 확인했으나, 의미를 밝힌 공식 설명문은 확인하지 못함",
+    "D": "확인 실패 — 자체 표식이 없는 것으로 보이거나 2차 서술만 있음"
+  },
+  "scope": "2026-11-23 조사 기준 20개 단체. 표식 조사 대상이 아닌 단체(만민중앙교회·은혜로교회·아가동산·오대양·다락방·인터콥·사랑제일교회)는 수록하지 않았습니다.",
+  "symbols": [
+    {
+      "orgId": "scj",
+      "orgName": "신천지예수교 증거장막성전",
+      "grade": "A",
+      "marks": [
+        {
+          "label": "'새 예루살렘 성 마크' (신천지 보좌 마크)",
+          "art": "scjCitadel",
+          "structure": "겹원 2 + 사각 성벽 + 변마다 눈금 3개 + 중앙 사각(책) + 네 모서리 원",
+          "colors": [
+            { "name": "옅은 하늘색", "hex": "#7CC7E8", "approx": true },
+            { "name": "빨강", "hex": "#D8232A", "approx": true },
+            { "name": "파랑", "hex": "#1F6FB2", "approx": true },
+            { "name": "노랑", "hex": "#F2A900", "approx": true }
+          ]
+        }
+      ],
+      "meanings": [
+        "중앙 십자가는 '십자가 도(道)와 우물', 곧 하나님의 말씀이 나오는 길을 형상화한다.",
+        "동서남북 각 세 문, 모두 열두 문은 열두 지파의 문이다.",
+        "두 줄로 둘린 원은 각각 우주와 지구를, 원 안의 사각형은 새 예루살렘을 뜻한다.",
+        "성 안의 나무 네 그루는 달마다 열두 가지 열매를 맺는 영적 새 이스라엘 12지파다."
+      ],
+      "field": [
+        "간판은 '신천지예수교회' 또는 '신천지예수교 증거장막성전'으로 표기된다.",
+        "공식 연혁에 기성교회 간판을 '신천지예수교회'로 교체한 수치가 실려 있다 — 간판과 마크를 함께 본다."
+      ],
+      "trademark": "특허청 등록 제42-0001873호(공식 사이트 명시) — 등록 표장",
+      "official": { "label": "공식 홈페이지", "url": "https://www.shincheonji.org/ko/introduce/church" },
+      "caveat": ""
+    },
+    {
+      "orgId": "ffwpu",
+      "orgName": "세계평화통일가정연합(통일교)",
+      "grade": "A·B",
+      "marks": [
+        {
+          "label": "통일 문장 — 12방사선 바퀴 (1965)",
+          "art": "ffwpuWheel",
+          "structure": "중심 원 + 방사선 12개(그중 4개가 굵음) + 바깥 원",
+          "colors": [{ "name": "금색", "hex": "#C9A227", "approx": true }]
+        },
+        {
+          "label": "현행 가정연합 마크 — 태양 아래 가족 (2013~)",
+          "art": "ffwpuFamily",
+          "structure": "짙은 녹색 원 + 위쪽 태양 + 아래 세 세대 가족 + 가운데 하트",
+          "colors": [{ "name": "짙은 녹색", "hex": "#0E5C4B", "approx": true }]
+        }
+      ],
+      "meanings": [
+        "12선 = 12대상·12개월·12지파·12인간형, 굵은 4선 = 4위기대·사방 (CI 매뉴얼).",
+        "바깥 원은 영계와 육계의 수수작용(주고받음)을 뜻한다.",
+        "통일 문장은 2001년 천일국 깃발에, 2006년 천일국 공식 국기로 지정됐다.",
+        "현행 마크의 태양은 하나님, 아래 가족은 참사랑을 중심한 3대의 가정이다."
+      ],
+      "field": ["교단 공식 홈페이지 헤더·푸터는 2013년 이후의 가정연합 마크를 쓴다."],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://ffwpu.or.kr/" },
+      "caveat": "흔히 '12문'으로 알려졌지만 정확히는 12개의 방사선이다. '12문'은 신천지 성 마크 쪽 표현이다."
+    },
+    {
+      "orgId": "wmscog",
+      "orgName": "하나님의교회 세계복음선교협회",
+      "grade": "A(형태)·C(의미)",
+      "marks": [
+        {
+          "label": "파란 지구본 원 (WMSCOG)",
+          "art": "globeRing",
+          "structure": "원형 링 + 흰 바탕 + 링 안쪽 파란 지구본(경선·위선 격자)",
+          "colors": [{ "name": "바다색", "hex": "#1F76BC", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "간판·출판물에 '하나님의교회 세계복음선교협회' 전체 명칭을 쓰는 경우가 많다.",
+        "로고에는 십자가가 없다 — 파란 지구본과 원형 링이 전부다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://watv.org/ko/" },
+      "caveat": "'원=완전한 진리, 바다색=생명수의 말씀' 같은 설명은 2차 블로그에서 도는 내용이라 공식 확인 전이다. 공식 로고 의미 영상은 존재하나 내용을 확인하지 못했다."
+    },
+    {
+      "orgId": "jms",
+      "orgName": "기독교복음선교회(JMS)",
+      "grade": "C",
+      "marks": [
+        {
+          "label": "현행 파란 비둘기 원",
+          "art": "doveCircle",
+          "structure": "파란 원 + 흰 비둘기 날개 실루엣 + 점선(방사형 눈금) 테두리",
+          "colors": [{ "name": "파랑", "hex": "#5B9BD5", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "원 오른쪽에 회색 '기독교복음선교회' 워드마크를 붙인다.",
+        "옛 인쇄물·간판에는 'JMS' 이니셜을 독수리 머리처럼 조형한 구 로고가 남아 있을 수 있으나, 공식 자료로 확인되지 않는다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://www.cgm.or.kr/" },
+      "caveat": "'JMS'는 정식 명칭이 아니다. 교단은 공식 명칭을 기독교복음선교회(CGM)로 밝히고 있다."
+    },
+    {
+      "orgId": "gbcc",
+      "orgName": "기독교복음침례회(구원파 · 권신찬·유병언)",
+      "grade": "D",
+      "marks": [
+        {
+          "label": "자체 표식 없음",
+          "art": "none",
+          "structure": "교단 차원의 로고·문장이 확인되지 않음 — 간판과 장소로 식별",
+          "colors": []
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "경기 안성 금수원 정문 간판이 사실상의 식별 표지 역할을 했다.",
+        "유병언 계열 기업 '세모(世貌)'의 삼각형 로고는 기업 로고이지 교단 표식이 아니다 — 나란히 두면 오해된다."
+      ],
+      "trademark": "",
+      "official": { "label": "관련 보도", "url": "https://news.kbs.co.kr/news/view.do?ncd=2851552" },
+      "caveat": "'없다'는 공식 확인은 아니며, 확인된 표식이 없다는 뜻이다."
+    },
+    {
+      "orgId": "gnl",
+      "orgName": "기쁜소식선교회 · IYF",
+      "grade": "C",
+      "marks": [
+        {
+          "label": "교단 표식 — 파란 워드마크",
+          "art": "none",
+          "structure": "심볼 없이 파란 '기쁜소식선교회' 레터링만 사용",
+          "colors": [{ "name": "파랑", "hex": "#1F4E9C", "approx": true }]
+        },
+        {
+          "label": "실질 식별 표지 — IYF 마크",
+          "art": "iyf",
+          "structure": "파란 'IYF' 레터링 + 'Y'를 덮는 초록 잎(스우시)",
+          "colors": [
+            { "name": "파랑", "hex": "#1F4E9C", "approx": true },
+            { "name": "초록", "hex": "#4CAF50", "approx": true }
+          ]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "대학가 IYF 동아리, 월드캠프, 영어말하기대회 포스터가 실제 접점인 경우가 많다.",
+        "젊은 층 접촉의 창구는 교회 간판이 아니라 IYF 로고인 경우가 흔하다."
+      ],
+      "trademark": "",
+      "official": { "label": "IYF 공식", "url": "https://www.iyf.or.kr/" },
+      "caveat": ""
+    },
+    {
+      "orgId": "lwm",
+      "orgName": "생명의말씀선교회 (대한예수교침례회)",
+      "grade": "D",
+      "marks": [
+        {
+          "label": "자체 표식 확인되지 않음",
+          "art": "none",
+          "structure": "워드마크 중심 — 자체 심볼은 확인되지 않음",
+          "colors": []
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "등록명 '대한예수교침례회'를 박옥수 계열과 병용해, 간판만으로는 두 파를 구분할 수 없다.",
+        "이 교단의 식별 포인트는 로고가 아니라 '대한예수교침례회'라는 이름 자체다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://www.jbch.org/ko/" },
+      "caveat": ""
+    },
+    {
+      "orgId": "cheonbu",
+      "orgName": "천부교 (한국예수교 전도관 · 신앙촌)",
+      "grade": "B",
+      "marks": [
+        {
+          "label": "감람나무 잎을 문 비둘기",
+          "art": "doveLeaf",
+          "structure": "비둘기 실루엣 + 부리에 문 잎 1장",
+          "colors": [{ "name": "올리브 그린", "hex": "#6B8E6B", "approx": true }]
+        }
+      ],
+      "meanings": ["창교자 박태선이 제정하고 '구원의 표상'으로 의미를 부여했다."],
+      "field": [
+        "교회당 종탑에 십자가 대신 비둘기 형상이 있다 — 일반 개신교 건물과 눈으로 구분되는 지점이다.",
+        "간판·기업명에 '신앙촌'이 쓰인다."
+      ],
+      "trademark": "",
+      "official": { "label": "백과 항목", "url": "https://encykorea.aks.ac.kr/Article/E0073852" },
+      "caveat": ""
+    },
+    {
+      "orgId": "yeongsaeng",
+      "orgName": "영생교 (승리제단)",
+      "grade": "C",
+      "marks": [
+        {
+          "label": "보라색 둥근 문장",
+          "art": "purpleBloom",
+          "structure": "둥근 문장(꽃잎 5) + 오른쪽 '승리제단' 검정 글자",
+          "colors": [{ "name": "보라", "hex": "#7B3FA0", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "경기 부천(역곡) 본부. 5대 절기(이슬성신절·어버이날·성탄절·승리절·메시아절) 행사 현수막이 식별에 더 유용할 수 있다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://victor.or.kr/" },
+      "caveat": "문장의 공식 명칭과 의미는 확인되지 않았다. 꽃·새를 연상시키는 도안이라는 관찰만 확인된 사실이다."
+    },
+    {
+      "orgId": "jw",
+      "orgName": "여호와의 증인",
+      "grade": "A·B",
+      "marks": [
+        {
+          "label": "파란 사각형 'JW.ORG'",
+          "art": "jwSquare",
+          "structure": "정사각형 1 + 두 줄 텍스트 바 2개('JW' 위, '.ORG' 아래)",
+          "colors": [{ "name": "남색~파랑", "hex": "#2E5A88", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "왕국회관 간판은 'JW.ORG' 사각 로고 + 'Kingdom Hall of Jehovah's Witnesses' 조합이 표준이다.",
+        "워치타워 법인 로고와 혼동하지 말 것 — 증인 측은 왕국회관 간판에 법인 로고를 쓰지 말라는 지침을 공식 'Question Box'로 낸 바 있다."
+      ],
+      "trademark": "미국 등록상표 제6006447호(2020 등록) — 등록 표장",
+      "official": { "label": "로고 파일(위키미디어)", "url": "https://commons.wikimedia.org/wiki/File:JW_Logo.svg" },
+      "caveat": ""
+    },
+    {
+      "orgId": "sda",
+      "orgName": "제칠일안식일예수재림교회",
+      "grade": "A",
+      "marks": [
+        {
+          "label": "성경·십자가·불꽃 심볼 (1996 제정, 1997~ 사용)",
+          "art": "adventSymbol",
+          "structure": "아래 펼친 성경 2획 + 가운데 십자가 + 위로 세 줄 불꽃 3획",
+          "colors": [{ "name": "데님 블루", "hex": "#1F4E79", "approx": true }]
+        }
+      ],
+      "meanings": [
+        "성경 = 하나님의 말씀, 펼친 모습은 받아들이고 실천함을 뜻한다.",
+        "십자가 = 중심에 놓인 그리스도의 희생.",
+        "세 줄 불꽃 = 계 14장의 세 천사가 지구를 돌며 복음을 전함과 성령(삼위일체).",
+        "위쪽 선 = 부활·승천·재림의 상승."
+      ],
+      "field": [
+        "2018년부터 데님 블루가 공식 색이다. 이전의 초록·노랑 조합과 '세 천사 그림' 로고는 공식에서 밀려났다."
+      ],
+      "trademark": "공식 디자인 가이드가 등록상표임을 명시",
+      "official": { "label": "공식 디자인 가이드", "url": "https://www.adventist.design/global-elements/the-church-symbol/" },
+      "caveat": ""
+    },
+    {
+      "orgId": "mormon",
+      "orgName": "예수 그리스도 후기 성도 교회",
+      "grade": "A",
+      "marks": [
+        {
+          "label": "주춧돌·아치·그리스도상 (2020년 4월 도입)",
+          "art": "cornerstoneArch",
+          "structure": "세로 사각(주춧돌) + 아치형 틀 + 두 팔 벌린 인물 실루엣",
+          "colors": [{ "name": "흑백(단색)", "hex": "#3A3A3A", "approx": false }]
+        }
+      ],
+      "meanings": [
+        "직사각형은 '그리스도가 모퉁이의 머릿돌'(엡 2:20)이라는 뜻이다.",
+        "아치는 무덤에서 나오신 부활을 뜻한다.",
+        "그리스도상은 살아 계신 주님이 모든 이를 안으시는 모습이다."
+      ],
+      "field": [
+        "출판물·방송·행사의 식별자다. 회관 건물 자체는 이름 표기 중심이며, 일반적으로 십자가를 세우지 않는다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 발표", "url": "https://newsroom.churchofjesuschrist.org/article/new-symbol-church-of-jesus-christ" },
+      "caveat": ""
+    },
+    {
+      "orgId": "jeonneung",
+      "orgName": "전능신교 (동방번개)",
+      "grade": "A(형태)·B(설명)",
+      "marks": [
+        {
+          "label": "초승달 궤적·십자가·별",
+          "art": "crescentStar",
+          "structure": "파란 초승달 호 1 + 십자 1 + 네 갈래 작은 별 1",
+          "colors": [{ "name": "파랑", "hex": "#1B4E9B", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "한국어 공식 사이트·앱·전단에 반복적으로 등장한다.",
+        "별칭 '동방번개(Eastern Lightning)'는 마 24:27에서 따온 이름이다."
+      ],
+      "trademark": "",
+      "official": { "label": "한국 공식 사이트", "url": "https://kr.godfootsteps.org/" },
+      "caveat": "표식의 의미를 밝힌 공식 설명문은 확인하지 못했다. 중국 반사이비 매체가 '십자가·초승달·별로 구성된 무늬'라고 서술한 것이 형태 관찰과 일치한다."
+    },
+    {
+      "orgId": "sgi",
+      "orgName": "한국SGI (국제창가학회)",
+      "grade": "A",
+      "marks": [
+        {
+          "label": "팔엽연화와 태양",
+          "art": "eightPetal",
+          "structure": "여덟 장의 꽃잎(45° 간격) + 중앙 원(태양)",
+          "colors": [{ "name": "청색", "hex": "#1F4E9C", "approx": true }]
+        }
+      ],
+      "meanings": [
+        "연꽃 = 진흙 속에서도 꽃피는 희망과 자연의 진리.",
+        "여덟 꽃잎 = 인간에게 내재된 무한한 힘을 열어감.",
+        "중앙 태양 = 불성(佛性)."
+      ],
+      "field": [
+        "전국 380여 문화회관 간판·현수막에 팔엽연화 마크가 붙는다.",
+        "삼색기(청·황·적)는 별개의 상징으로 평화·영광·승리를 뜻한다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://ksgi.or.kr/sgi/koreasgi/koreasgi01.ksgi" },
+      "caveat": ""
+    },
+    {
+      "orgId": "tenrikyo",
+      "orgName": "천리교",
+      "grade": "A·B",
+      "marks": [
+        {
+          "label": "매화(梅鉢) 문장",
+          "art": "plumFive",
+          "structure": "다섯 장의 꽃잎(72° 간격) + 가운데 소원",
+          "colors": [{ "name": "자주(관용색)", "hex": "#6B4C9A", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "교회·연제(교조 탄생 140년제 등) 로고에 매화 문장이 응용된다.",
+        "교단은 자주색을 관용적으로 쓴다."
+      ],
+      "trademark": "",
+      "official": { "label": "천리고등학교 교장 설명", "url": "https://www.tenri-h.ed.jp/1bu/school-guide/school-emblem/" },
+      "caveat": "나카야마 가문의 가몬에서 왔다는 설명이 일반적이나, 교단이 채택 경위를 공식 해설한 자료는 확인하지 못했다. 공식 색 규정도 확인되지 않았다."
+    },
+    {
+      "orgId": "daesoon",
+      "orgName": "대순진리회",
+      "grade": "A·B",
+      "marks": [
+        {
+          "label": "도기(道旗)의 문장 — 공식 명칭 없음",
+          "art": "threeRings",
+          "structure": "동심원 3 + 네 방향 굵은 선 4 + 중앙 점 + 돌기 4",
+          "colors": [
+            { "name": "청", "hex": "#1F4E9C", "approx": true },
+            { "name": "적", "hex": "#C0392B", "approx": true },
+            { "name": "황", "hex": "#E0B000", "approx": true }
+          ]
+        }
+      ],
+      "meanings": [
+        "삼원(3겹 원) = 하늘·사람·땅, 곧 전 우주.",
+        "사대(네 방향 굵은 선) = 동서남북, 생장염장.",
+        "중앙 황색 = 오행의 토, 오상의 신(信).",
+        "오색(청·적·황·백·흑) = 음양·오행."
+      ],
+      "field": [
+        "배지는 금색 음각·양각이고, 여주본부도장 건물 벽면 문장은 적색 바탕에 청색(백색 테두리)으로만 표현된다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지 — 도기", "url": "https://www.djseongju.org/daesoon/djflag" },
+      "caveat": "태극 문양이 아니다. 제정 연혁은 공식 홈페이지('1972년 2월 15일부터 사용')와 2022년 학술논문('1978년 제작·게양')이 달라, '1970년대 제정'으로 적는다."
+    },
+    {
+      "orgId": "jeungsando",
+      "orgName": "증산도",
+      "grade": "C",
+      "marks": [
+        {
+          "label": "파란 원의 소용돌이",
+          "art": "spiral",
+          "structure": "파란 원 + 안쪽 흰 나선 1줄기",
+          "colors": [{ "name": "파랑", "hex": "#1F5FA8", "approx": true }]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "도장·교육문화회관 간판, 『도전』·월간개벽 표지에 쓰인다.",
+        "태극처럼 두 조각이 맞물린 형태가 아니라 단일 나선이다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://www.jsd.or.kr/" },
+      "caveat": "공식 Q&A에 '로고 의미' 질문만 있고 답변은 확인하지 못했다. 교리와의 관련을 추정해 단정하지 않는다."
+    },
+    {
+      "orgId": "danworld",
+      "orgName": "단월드",
+      "grade": "C",
+      "marks": [
+        {
+          "label": "Dahn Yoga 마크",
+          "art": "brushArc",
+          "structure": "원호 1 + 붓터치형 인물상 1 + 워드마크",
+          "colors": [
+            { "name": "파랑", "hex": "#1F4E79", "approx": true },
+            { "name": "빨강", "hex": "#E31E24", "approx": true }
+          ]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "국내에서는 '단월드' 워드마크를 쓰는 경우가 많고, 계열 브랜드(브레인HSP·일지브레인요가 등)별로 표기가 갈린다.",
+        "전국 센터 간판과 해외 'Dahn Yoga' 센터에서 같은 마크를 쓴다."
+      ],
+      "trademark": "",
+      "official": { "label": "공식 홈페이지", "url": "https://dahn.world/" },
+      "caveat": "공식 심볼 의미 설명은 확인하지 못했다."
+    },
+    {
+      "orgId": "naju",
+      "orgName": "마리아의 구원방주 (나주)",
+      "grade": "A",
+      "marks": [
+        {
+          "label": "마리아의 구원방주 로고",
+          "art": "ark",
+          "structure": "배(사다리꼴) + 깃발 2 + 뱃머리 비둘기 1 + 배를 인도하는 성모",
+          "colors": [
+            { "name": "하늘색", "hex": "#67C1FF", "pantone": "PANTONE 297C", "approx": false },
+            { "name": "파랑", "hex": "#046FD9", "pantone": "PANTONE 285C", "approx": false },
+            { "name": "남색", "hex": "#171C60", "pantone": "PANTONE 281C", "approx": false }
+          ]
+        }
+      ],
+      "meanings": [
+        "뱃머리의 큰 비둘기, 오른쪽 뒤 성작·성체가 그려진 깃발, 왼쪽 'M' 깃발, 가운데 파란 망토의 자비의 성모가 배를 인도하는 도안이다.",
+        "공식 지정 3색은 '성모님 망토색인 파란색 + 천국으로 항해하는 모습'을 표현하려고 골랐다고 밝힌다."
+      ],
+      "field": ["나주 성모님의 집(경당)과 성모동산에 설치된 표식이다."],
+      "trademark": "",
+      "official": { "label": "공식 로고 소개", "url": "https://najumary.or.kr/Logo" },
+      "caveat": ""
+    },
+    {
+      "orgId": "bayside",
+      "orgName": "베이사이드 운동 / 미카엘회",
+      "grade": "D·B",
+      "marks": [
+        {
+          "label": "자체 로고 없음 — 성물이 표지",
+          "art": "scapularRosary",
+          "structure": "스카풀라(직사각 2장) + 묵주(점 10개 고리)",
+          "colors": [
+            { "name": "갈색", "hex": "#8B5E3C", "approx": true },
+            { "name": "금색", "hex": "#C9A227", "approx": true }
+          ]
+        }
+      ],
+      "meanings": [],
+      "field": [
+        "갈색 스카풀라, 묵주, 기적의 패, '로사리오의 성모' 도상, 신문 형식 유인물로 식별된다.",
+        "한국에서는 '로사리오', '베이사이드, 미국의 루르드'라는 이름으로 유통됐다."
+      ],
+      "trademark": "",
+      "official": { "label": "대구대교구 공지", "url": "https://www.daegu-archdiocese.or.kr/page/news.html?gotopage=119&idx=2776&process=read&searchPart=&searchStr=&sections=arch&srl=arch" },
+      "caveat": "미국 뉴욕 베이사이드의 베로니카 루에켄(1923~1995)에서 시작된 사적 계시 운동이다. 브루클린 교구 1986년 선언(신빙성 없음), 대구대교구 공지, 주교회의 『올바른 성모신심』이 부정적 입장을 밝혔다."
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
@@ -48,6 +49,7 @@ const tactics = await json("public/data/tactics.json");
 const wranglerRaw = await readFile(join(ROOT, "wrangler.jsonc"), "utf8").catch(() => "");
 const indexHtml = await readFile(join(PUBLIC, "index.html"), "utf8").catch(() => "");
 const appJs = await readFile(join(PUBLIC, "app.js"), "utf8").catch(() => "");
+const ALL_ORG_IDS = new Set([...(orgs?.orgs || []), ...(orgs?.appendix || [])].map((o) => o.id));
 
 /* ---------- 1. 단체 데이터 ---------- */
 if (orgs) {
@@ -192,7 +194,149 @@ if (orgs) {
   }
 }
 
-/* ---------- 5. 배포 설정 ---------- */
+
+/* ---------- 5. 거점 지도 데이터 (GeoJSON · CSV) ---------- */
+const KIND_SET = new Set(["본부", "연수원·수련원", "성지·의전", "역사적 거점"]);
+const STATUS_SET = new Set(["현존", "이전·철거", "해산·현황 미확인"]);
+const PRECISION_SET = new Set(["건물", "부지", "부지(일대)", "동", "일대(추정)", "시군구"]);
+const REGION_SET = new Set(["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"]);
+
+let locations = null;
+const geoRaw = await readFile(join(PUBLIC, "data/locations.geojson"), "utf8").catch(() => "");
+if (!geoRaw) fail("locations.geojson", "파일 없음");
+else {
+  try { locations = JSON.parse(geoRaw); } catch (e) { fail("locations.geojson 파싱", e.message); }
+}
+if (locations) {
+  const feats = locations.features || [];
+  locations.type === "FeatureCollection" ? ok("GeoJSON FeatureCollection") : fail("GeoJSON type", String(locations.type));
+  feats.length >= 15 ? ok(`거점 ${feats.length}건 (>=15)`) : fail("거점 수", String(feats.length));
+  if (!locations.license || !locations.attribution) fail("GeoJSON 라이선스·출처 표기", "license/attribution");
+  else ok("GeoJSON 라이선스·출처 표기");
+  if (!locations.scope || !/개별 지부/.test(locations.scope)) fail("GeoJSON 수록 범위 설명", "scope");
+  else ok("GeoJSON 수록 범위(개별 지부 제외) 명시");
+
+  const ids = new Set();
+  const usedOrgs = new Set();
+  let badCoord = 0;
+  for (const f of feats) {
+    const p = f.properties || {};
+    const tag = p.id || p.name || "(id 없음)";
+    if (f.type !== "Feature") fail("Feature type", tag);
+    if (!p.id) fail("거점 id 누락", tag);
+    if (ids.has(p.id)) fail("거점 id 중복", p.id);
+    ids.add(p.id);
+    if (!ALL_ORG_IDS.has(p.orgId)) fail(`거점 orgId ${tag}`, String(p.orgId));
+    usedOrgs.add(p.orgId);
+    if (!KIND_SET.has(p.kind)) fail(`거점 종류 ${tag}`, String(p.kind));
+    if (!STATUS_SET.has(p.status)) fail(`거점 상태 ${tag}`, String(p.status));
+    if (!REGION_SET.has(p.region)) fail(`거점 지역 ${tag}`, String(p.region));
+    if (!PRECISION_SET.has(p.precision)) fail(`좌표 정밀도 ${tag}`, String(p.precision));
+    for (const key of ["name", "address", "basis", "note"]) {
+      if (!p[key] || String(p[key]).length < 4) fail(`거점 ${key} ${tag}`, String(p[key] || ""));
+    }
+    if (!Array.isArray(p.sources) || !p.sources.length) fail(`거점 출처 없음 ${tag}`, "sources");
+    for (const s of p.sources || []) {
+      if (!s.outlet || !s.title) fail(`거점 출처 필드 ${tag}`, JSON.stringify(s));
+      if (!isUrl(s.url)) fail(`거점 출처 URL ${tag}`, s.url);
+    }
+    const g = f.geometry || {};
+    const c = g.coordinates || [];
+    if (g.type !== "Point" || c.length !== 2) fail(`거점 geometry ${tag}`, JSON.stringify(g).slice(0, 60));
+    else if (!(c[0] >= 124.4 && c[0] <= 131.1 && c[1] >= 33.0 && c[1] <= 38.7)) {
+      badCoord++;
+    }
+  }
+  badCoord === 0 ? ok("거점 좌표 한국 범위(124.4~131.1E, 33.0~38.7N)") : fail("거점 좌표 범위 이탈", String(badCoord));
+  usedOrgs.size >= 15 ? ok(`거점-단체 연결 ${usedOrgs.size}개 단체`) : fail("거점-단체 연결", String(usedOrgs.size));
+  for (const id of usedOrgs) if (id && !ALL_ORG_IDS.has(id)) fail("거점 단체 참조", id);
+
+  /* CSV는 GeoJSON에서 생성한다 — 두 파일의 행·id·좌표가 같아야 한다. */
+  const csvRaw = await readFile(join(PUBLIC, "data/locations.csv"), "utf8").catch(() => "");
+  if (!csvRaw) fail("locations.csv", "파일 없음");
+  else {
+    const lines = csvRaw.replace(/\n$/, "").split("\n");
+    const head = lines[0].split(",");
+    if (head[0] !== "id" || head[1] !== "name" || !head.includes("lat") || !head.includes("lon")) fail("CSV 헤더", lines[0].slice(0, 60));
+    else ok("CSV 헤더");
+    lines.length - 1 === feats.length ? ok(`CSV ${lines.length - 1}행 = GeoJSON ${feats.length}건`) : fail("CSV 행 수", `${lines.length - 1} vs ${feats.length}`);
+    const csvIds = lines.slice(1).map((l) => l.slice(0, l.indexOf(",")));
+    const geoIds = feats.map((f) => f.properties.id);
+    JSON.stringify(csvIds) === JSON.stringify(geoIds) ? ok("CSV id 순서 = GeoJSON") : fail("CSV id 불일치", csvIds.filter((x, i) => x !== geoIds[i]).slice(0, 3).join(", "));
+  }
+}
+
+/* ---------- 5.1 표식 도식 데이터 ---------- */
+const symbols = await json("public/data/symbols.json").catch(() => null);
+if (symbols) {
+  const list = symbols.symbols || [];
+  list.length === 20 ? ok("표식 도식 20개 단체") : fail("표식 도식 수", String(list.length));
+  if (!/상표/.test(symbols.notice || "") || !/복제/.test(symbols.notice || "")) fail("표식 상표권 고지", "notice");
+  else ok("표식 상표권 고지(복제 금지) 포함");
+  if (!symbols.grades || !["A", "B", "C", "D"].every((k) => symbols.grades[k])) fail("표식 등급 설명", "grades");
+  else ok("표식 등급 A~D 설명");
+
+  /* symbols.js의 art 함수와 대조 */
+  const sandbox = { module: { exports: {} }, exports: {}, globalThis: {}, console };
+  vm.createContext(sandbox);
+  vm.runInContext(await readFile(join(PUBLIC, "symbols.js"), "utf8"), sandbox);
+  const art = sandbox.module.exports.art || {};
+
+  const seen = new Set();
+  for (const sym of list) {
+    const tag = sym.orgId || sym.orgName;
+    if (!ALL_ORG_IDS.has(sym.orgId)) fail(`표식 orgId ${tag}`, String(sym.orgId));
+    if (seen.has(sym.orgId)) fail("표식 orgId 중복", sym.orgId);
+    seen.add(sym.orgId);
+    if (!/^[A-D]/.test(String(sym.grade))) fail(`표식 등급 값 ${tag}`, String(sym.grade));
+    if (!Array.isArray(sym.marks) || !sym.marks.length) fail(`표식 marks 없음 ${tag}`, "marks");
+    for (const m of sym.marks || []) {
+      if (!m.label || !m.structure) fail(`표식 mark 필드 ${tag}`, JSON.stringify(m).slice(0, 50));
+      if (!m.art) fail(`표식 art 없음 ${tag}`, m.label);
+      else if (m.art !== "none" && typeof art[m.art] !== "function") fail(`표식 art 함수 없음 ${tag}`, m.art);
+      for (const c of m.colors || []) {
+        if (!/^#[0-9A-Fa-f]{6}$/.test(String(c.hex))) fail(`표식 색상 값 ${tag}`, c.hex);
+        if (!c.name) fail(`표식 색상 이름 ${tag}`, c.hex);
+      }
+    }
+    if (sym.official && !isUrl(sym.official.url)) fail(`표식 공식 URL ${tag}`, sym.official.url);
+    if (!sym.official) fail(`표식 공식 링크 없음 ${tag}`, "");
+  }
+  seen.size === 20 ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
+  const artsUsed = new Set(list.flatMap((s) => (s.marks || []).map((m) => m.art)).filter((a) => a !== "none"));
+  [...artsUsed].every((a) => typeof art[a] === "function") ? ok(`도식 art ${artsUsed.size}종 모두 존재`) : fail("도식 art", "누락");
+}
+
+/* ---------- 5.2 지도 윤곽 데이터 ---------- */
+const kmap = await json("public/data/korea-map.json").catch(() => null);
+if (kmap) {
+  const vb = kmap.viewBox || [];
+  const t = kmap.transform || {};
+  vb.length === 4 && vb.every((n, i) => typeof n === "number" && (i < 2 ? n >= 0 : n > 0)) ? ok(`지도 viewBox ${vb.join(" ")}`) : fail("지도 viewBox", JSON.stringify(vb));
+  ["a", "b", "c", "d"].every((k) => typeof t[k] === "number") ? ok("지도 투영 변환(a·b·c·d)") : fail("지도 투영 변환", JSON.stringify(t));
+  const provs = kmap.provinces || [];
+  provs.length >= 16 ? ok(`시도 윤곽 ${provs.length}개`) : fail("시도 윤곽", String(provs.length));
+  let badPath = 0, badLabel = 0;
+  for (const p of provs) {
+    if (!/^M[\d.]/.test(p.path || "") || !/Z$/.test(p.path || "")) badPath++;
+    if (!p.name || !Array.isArray(p.label)) badLabel++;
+    else if (!(p.label[0] >= 0 && p.label[0] <= vb[2] && p.label[1] >= 0 && p.label[1] <= vb[3])) badLabel++;
+  }
+  badPath === 0 ? ok("시도 path 형식") : fail("시도 path", String(badPath));
+  badLabel === 0 ? ok("시도 라벨 좌표") : fail("시도 라벨", String(badLabel));
+  if (!isUrl(kmap.source?.via)) fail("지도 출처 URL", kmap.source?.via);
+  else ok("지도 출처(경계 데이터) 표기");
+}
+
+/* ---------- 5.3 내보내기 링크 ---------- */
+for (const href of ["data/locations.geojson", "data/locations.csv", "data/orgs.json", "data/symbols.json"]) {
+  if (!indexHtml.includes(`href="${href}"`)) fail("내보내기 링크", href);
+}
+ok("내보내기 링크 4종(GeoJSON·CSV·orgs·symbols)");
+if (!/locations\.geojson/.test(appJs) || !/data\/korea-map\.json/.test(appJs)) fail("앱 데이터 로드", "locations/korea-map");
+else ok("앱이 거점·지도 데이터를 불러옴");
+
+/* ---------- 5.5 배포 설정 ---------- */
 if (/"?name"?\s*:\s*"kult-archive"/.test(wranglerRaw)) ok("wrangler name = kult-archive");
 else fail("wrangler name", "kult-archive 아님");
 if (/"?assets"?\s*:\s*\{[^}]*"?directory"?\s*:\s*"\.\/public"/s.test(wranglerRaw)) ok("wrangler assets = ./public");
@@ -217,7 +361,7 @@ const PHONE_RE = /01[016789][-.\s]\d{3,4}[-.\s]\d{4}/;
 const files = await walk(PUBLIC);
 const leaks = [];
 for (const f of files) {
-  if (![".html", ".js", ".css", ".json", ".svg", ".txt"].includes(extname(f))) continue;
+  if (![".html", ".js", ".css", ".json", ".svg", ".txt", ".geojson", ".csv"].includes(extname(f))) continue;
   const text = await readFile(f, "utf8");
   for (const needle of FORBIDDEN) {
     if (text.includes(needle)) leaks.push(`${f.replace(ROOT + "/", "")} ← ${needle}`);
@@ -227,11 +371,11 @@ for (const f of files) {
 leaks.length === 0 ? ok(`개인정보 문자열 0 (public/ ${files.length}개 파일)`) : fail("개인정보 노출", leaks.join(" | "));
 
 /* ---------- 8. 접근성·구조 기초 ---------- */
-for (const id of ["tab-lineage", "tab-archive", "tab-rulings", "tab-tactics", "view-lineage", "view-archive", "view-rulings", "view-tactics", "detail", "lineage-map"]) {
+for (const id of ["tab-lineage", "tab-archive", "tab-map", "tab-rulings", "tab-tactics", "view-lineage", "view-archive", "view-map", "view-rulings", "view-tactics", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section"]) {
   if (!indexHtml.includes(`id="${id}"`)) fail("필수 요소 id", id);
 }
 ok("필수 탭·뷰·다이얼로그 id 존재");
-if ((indexHtml.match(/role="tab"/g) || []).length === 4) ok("탭 role 4개");
+if ((indexHtml.match(/role="tab"/g) || []).length === 5) ok("탭 role 5개");
 else fail("탭 role", String((indexHtml.match(/role="tab"/g) || []).length));
 if (!/<html lang="ko">/.test(indexHtml)) fail("html lang", "ko 아님");
 else ok('html lang="ko"');

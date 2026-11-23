@@ -262,6 +262,69 @@
     return n;
   }
 
+  /* ---------- 거점 지도 ---------- */
+  function projectPoint(transform, lon, lat) {
+    var t = transform || { a: 1, b: 0, c: -1, d: 90 };
+    return { x: t.a * lon + t.b, y: t.c * lat + t.d };
+  }
+
+  /* 대한민국 본토·제주·울릉/독도 범위. 이 밖의 좌표는 데이터 오류로 본다. */
+  function inKorea(lon, lat) {
+    return typeof lon === "number" && typeof lat === "number" &&
+      lon >= 124.4 && lon <= 131.1 && lat >= 33.0 && lat <= 38.7;
+  }
+
+  /* 화면 좌표에서 minDist 이내의 점을 하나의 묶음으로 모은다(결정적 순서). */
+  function clusterPoints(points, minDist) {
+    var out = [];
+    (points || []).forEach(function (p) {
+      for (var i = 0; i < out.length; i++) {
+        var cl = out[i];
+        var dx = p.x - cl.x, dy = p.y - cl.y;
+        if (Math.sqrt(dx * dx + dy * dy) <= minDist) {
+          var n = cl.items.length;
+          cl.x = (cl.x * n + p.x) / (n + 1);
+          cl.y = (cl.y * n + p.y) / (n + 1);
+          cl.items.push(p);
+          return;
+        }
+      }
+      out.push({ x: p.x, y: p.y, items: [p] });
+    });
+    return out;
+  }
+
+  function filterLocations(features, orgLookup, options) {
+    var opts = options || {};
+    return (features || []).filter(function (f) {
+      var org = orgLookup[f.properties.orgId];
+      if (!org) return false;
+      if (opts.stream && opts.stream !== "all" && org.stream !== opts.stream) return false;
+      if (opts.tradition && opts.tradition !== "all" && traditionOf(org) !== opts.tradition) return false;
+      if (opts.kind && opts.kind !== "all" && f.properties.kind !== opts.kind) return false;
+      return true;
+    });
+  }
+
+  function csvCell(value) {
+    var s = String(value == null ? "" : value);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function locationsToCsv(collection) {
+    var cols = ["id", "name", "orgId", "kind", "status", "region", "address", "precision",
+      "lat", "lon", "basis", "source_outlet", "source_title", "source_url", "note", "updated"];
+    var rows = [cols.join(",")];
+    ((collection && collection.features) || []).forEach(function (f) {
+      var p = f.properties || {};
+      var s0 = (p.sources && p.sources[0]) || {};
+      var coords = (f.geometry && f.geometry.coordinates) || [];
+      rows.push([p.id, p.name, p.orgId, p.kind, p.status, p.region, p.address, p.precision,
+        coords[1], coords[0], p.basis, s0.outlet, s0.title, s0.url, p.note, p.updated].map(csvCell).join(","));
+    });
+    return rows.join("\n") + "\n";
+  }
+
   function allSources(items) {
     var seen = {};
     var out = [];
@@ -291,6 +354,11 @@
     formatDate: formatDate,
     sortByDateDesc: sortByDateDesc,
     layoutLineage: layoutLineage,
+    projectPoint: projectPoint,
+    inKorea: inKorea,
+    clusterPoints: clusterPoints,
+    filterLocations: filterLocations,
+    locationsToCsv: locationsToCsv,
     colLabel: colLabel,
     buildMatrix: buildMatrix,
     countRulings: countRulings,

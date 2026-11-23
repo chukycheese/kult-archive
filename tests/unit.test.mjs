@@ -18,6 +18,17 @@ const orgs = await read("public/data/orgs.json");
 const lineage = await read("public/data/lineage.json");
 const rulings = await read("public/data/rulings.json");
 const tactics = await read("public/data/tactics.json");
+const locations = await read("public/data/locations.geojson");
+const symbols = await read("public/data/symbols.json");
+const kmap = await read("public/data/korea-map.json");
+
+/* symbols.js — 도식 그리기 함수 */
+const SYM_SRC = await readFile(join(ROOT, "public/symbols.js"), "utf8");
+const symBox = { module: { exports: {} }, exports: {}, globalThis: {}, console };
+vm.createContext(symBox);
+vm.runInContext(SYM_SRC, symBox);
+const SymArt = symBox.module.exports;
+const Art = SymArt.art;
 
 const byId = Object.fromEntries([...orgs.orgs, ...orgs.appendix].map((o) => [o.id, o]));
 
@@ -281,4 +292,125 @@ test("개인정보 문자열이 공개 자산에 없음", async () => {
     for (const needle of forbidden) assert.ok(!text.includes(needle), `${f} contains ${needle}`);
     assert.ok(!phoneRe.test(text), `${f} contains phone number`);
   }
+});
+
+/* ---------- 거점 지도 ---------- */
+test("투영: 위도가 높을수록 위쪽(y 작음)", () => {
+  const t = kmap.transform;
+  const seoul = C.projectPoint(t, 126.98, 37.57);
+  const busan = C.projectPoint(t, 129.04, 35.18);
+  assert.ok(seoul.y < busan.y, "서울이 부산보다 위");
+  assert.ok(seoul.x < busan.x, "서울이 부산보다 왼쪽");
+  assert.ok(C.inKorea(126.98, 37.57));
+  assert.ok(!C.inKorea(139.7, 35.7), "도쿄는 한국 아님");
+  assert.ok(!C.inKorea(126.98, 45.0));
+});
+
+test("거점: 좌표가 지도 viewBox 안에 들어온다", () => {
+  const [x0, y0, w, h] = kmap.viewBox;
+  for (const f of locations.features) {
+    const [lon, lat] = f.geometry.coordinates;
+    assert.ok(C.inKorea(lon, lat), f.properties.id + " 좌표");
+    const p = C.projectPoint(kmap.transform, lon, lat);
+    assert.ok(p.x >= x0 && p.x <= x0 + w, f.properties.id + " x=" + p.x);
+    assert.ok(p.y >= y0 && p.y <= y0 + h, f.properties.id + " y=" + p.y);
+  }
+});
+
+test("거점: orgId·종류·정밀도·출처", () => {
+  const kinds = new Set(["본부", "연수원·수련원", "성지·의전", "역사적 거점"]);
+  for (const f of locations.features) {
+    const p = f.properties;
+    assert.ok(byId[p.orgId], p.id + " → " + p.orgId);
+    assert.ok(kinds.has(p.kind), p.id + " kind " + p.kind);
+    assert.ok(p.sources.length >= 1, p.id + " sources");
+    for (const s of p.sources) assert.match(s.url, /^https?:\/\//);
+    assert.ok(p.note.length > 10, p.id + " note");
+  }
+  const ids = locations.features.map((f) => f.properties.id);
+  assert.equal(new Set(ids).size, ids.length, "id 중복");
+  assert.ok(locations.features.length >= 15);
+  assert.ok(new Set(locations.features.map((f) => f.properties.orgId)).size >= 15);
+});
+
+test("거점: 대표 좌표 검산(과천·금산·여주·나주)", () => {
+  const get = (id) => locations.features.find((f) => f.properties.id === id).geometry.coordinates;
+  const [lon1, lat1] = get("scj-hq");
+  assert.ok(Math.abs(lon1 - 126.99) < 0.01 && Math.abs(lat1 - 37.427) < 0.005, "과천");
+  const [lon2, lat2] = get("jms-wolmyeong");
+  assert.ok(Math.abs(lon2 - 127.37) < 0.01 && Math.abs(lat2 - 36.124) < 0.005, "금산 월명동");
+  const [lon3, lat3] = get("daesoon-yeoju");
+  assert.ok(Math.abs(lon3 - 127.69) < 0.01 && Math.abs(lat3 - 37.277) < 0.005, "여주");
+  const [lon4, lat4] = get("naju-mary");
+  assert.ok(Math.abs(lon4 - 126.685) < 0.01 && Math.abs(lat4 - 35.052) < 0.005, "나주");
+});
+
+test("거점 필터: 흐름·계통·종류", () => {
+  const lookup = byId;
+  const kinds = C.filterLocations(locations.features, lookup, { kind: "역사적 거점" });
+  assert.deepEqual(kinds.map((f) => f.properties.id).sort(), ["agadongsan", "scj-jangmak"]);
+  const guwon = C.filterLocations(locations.features, lookup, { stream: "guwonpa" });
+  assert.deepEqual(guwon.map((f) => f.properties.orgId).sort(), ["gbcc", "gnl", "lwm"]);
+  const nonChristian = C.filterLocations(locations.features, lookup, { tradition: "비기독교" });
+  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "jeungsando", "sgi", "tenrikyo"]);
+  assert.equal(C.filterLocations(locations.features, lookup, { stream: "gi" }).length, 0, "단월드는 거점 좌표 없음");
+});
+
+test("핀 묶음: 임계 거리로 묶고 순서가 결정적", () => {
+  const pts = [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 50, y: 0 }, { x: 52, y: 1 }];
+  const a = C.clusterPoints(pts, 10);
+  const b = C.clusterPoints(pts, 10);
+  assert.equal(a.length, 2);
+  assert.equal(a.map((c) => c.items.length).join(","), "2,2");
+  assert.equal(a.map((c) => c.items.length).join(","), b.map((c) => c.items.length).join(","));
+  assert.equal(C.clusterPoints(pts, 1).length, 4);
+  assert.equal(C.clusterPoints(pts, 100).length, 1);
+});
+
+test("CSV 내보내기 = 저장된 locations.csv", async () => {
+  const csv = C.locationsToCsv(locations);
+  const file = await readFile(join(ROOT, "public/data/locations.csv"), "utf8");
+  assert.equal(csv.split("\n")[0], file.split("\n")[0]);
+  assert.equal(csv.trim().split("\n").length, file.trim().split("\n").length);
+  const ids = csv.trim().split("\n").slice(1).map((l) => l.slice(0, l.indexOf(",")));
+  assert.deepEqual(ids, locations.features.map((f) => f.properties.id));
+  assert.match(csv, /scj-hq,.*37\.4273,126\.993/);
+});
+
+/* ---------- 표식 도식 ---------- */
+test("표식: 20개 단체 · art 함수 존재", () => {
+  assert.equal(symbols.symbols.length, 20);
+  for (const s of symbols.symbols) {
+    assert.ok(byId[s.orgId], s.orgId);
+    assert.ok(s.marks.length >= 1, s.orgId);
+    for (const m of s.marks) {
+      assert.ok(m.label && m.structure, s.orgId + " mark");
+      assert.equal(typeof Art[m.art], "function", s.orgId + " art " + m.art);
+      for (const c of m.colors || []) assert.match(c.hex, /^#[0-9A-Fa-f]{6}$/);
+    }
+    assert.ok(s.official && /^https?:\/\//.test(s.official.url), s.orgId + " official");
+  }
+  assert.match(symbols.notice, /상표|복제/);
+});
+
+test("표식: 도식 SVG가 유효한 마크업을 돌려준다", () => {
+  const html = SymArt.render(symbols.symbols[0].marks[0], 96);
+  assert.match(html, /^<svg class="sym-art" viewBox="0 0 100 100"/);
+  assert.match(html, /role="img"/);
+  assert.match(html, /<title>/);
+  assert.match(html, /<\/svg>$/);
+  assert.ok(html.length > 200, "도형이 그려져야 함");
+  for (const s of symbols.symbols) {
+    for (const m of s.marks) {
+      const out = SymArt.render(m, 72);
+      assert.ok(out.includes("</svg>"), s.orgId);
+      assert.ok(!/NaN|undefined/.test(out), s.orgId + " " + m.art + " 에 NaN/undefined");
+    }
+  }
+});
+
+test("표식 없는 단체: none 도식", () => {
+  const gbcc = symbols.symbols.find((s) => s.orgId === "gbcc");
+  assert.equal(gbcc.marks[0].art, "none");
+  assert.match(SymArt.render(gbcc.marks[0], 96), /stroke-dasharray/);
 });

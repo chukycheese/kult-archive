@@ -15,7 +15,14 @@
     court: "all",
     courtFilter: "all",
     map: null,
-    checks: []
+    checks: [],
+    symbols: null,
+    locations: null,
+    kmap: null,
+    mapKind: "all",
+    mapSelected: null,
+    mapClusters: [],
+    zoom: null
   };
 
   var LEVEL_TONE = { "이단": "high", "이단성": "mid", "예의주시": "low", "참여자제": "low", "미규정": "none" };
@@ -38,6 +45,28 @@
     var list = state.data.orgs.concat(state.data.appendix);
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
+  }
+  function orgMap() {
+    var map = {};
+    state.data.orgs.concat(state.data.appendix).forEach(function (o) { map[o.id] = o; });
+    return map;
+  }
+  /* ---------- 표식 도식 ---------- */
+  function symbolOf(orgId) {
+    var list = (state.symbols && state.symbols.symbols) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].orgId === orgId) return list[i];
+    return null;
+  }
+  function gradeTone(grade) {
+    var g = String(grade || "").charAt(0);
+    return g === "A" ? "low" : g === "B" ? "neutral" : g === "C" ? "mid" : "none";
+  }
+  function colorChips(colors) {
+    if (!colors || !colors.length) return "";
+    return '<div class="sym-colors">' + colors.map(function (c) {
+      return '<span class="chipc"><span class="sw" style="background:' + esc(c.hex) + '"></span>' +
+        esc(c.name) + (c.pantone ? " · " + esc(c.pantone) : "") + (c.approx ? " ≈" : "") + "</span>";
+    }).join("") + "</div>";
   }
   function levelBadge(level) {
     var tone = LEVEL_TONE[level] || "none";
@@ -218,10 +247,13 @@
     var rulingFoot = isNonChristian(item) ? "교단 결의 —"
       : isCatholicRuled(item) ? "천주교 교령·공문 " + C.catholicRulingsOf(item).length
       : "교단 결의 " + rulings;
+    var sym = symbolOf(item.id);
+    var glyph = sym && sym.marks && sym.marks.length
+      ? '<span class="card-sym" aria-hidden="true">' + window.SymbolArt.render(sym.marks[0], 30, "small") + "</span>" : "";
     return '<article class="card" tabindex="0" role="button" data-org="' + esc(item.id) + '" aria-label="' + esc(item.short || item.name) + " 상세 보기" + '" style="--s-color:' + s.color + '">' +
       '<div class="card-top"><span class="chip">' + esc(s.name) + "</span>" + badgeSet(item) + "</div>" +
-      "<h3>" + esc(item.short || item.name) +
-      (item.name && item.name !== (item.short || item.name) ? '<span class="full">' + esc(item.name) + "</span>" : "") + "</h3>" +
+      '<div class="card-title-row">' + glyph + "<h3>" + esc(item.short || item.name) +
+      (item.name && item.name !== (item.short || item.name) ? '<span class="full">' + esc(item.name) + "</span>" : "") + "</h3></div>" +
       '<p class="card-meta">' + esc([item.founded, item.founder].filter(Boolean).join(" · ")) + "</p>" +
       '<p class="card-desc">' + esc(item.summary) + "</p>" +
       '<div class="card-foot"><span>' + rulingFoot + "</span><span>기록 " + (item.cases || []).length + '</span><span title="출처 원문 링크">출처 ' + (item.sources || []).length + "</span>" + courtFlag + "</div>" +
@@ -229,10 +261,13 @@
   }
 
   function renderFilterOptions() {
-    var sel = $("#f-stream");
-    sel.innerHTML = '<option value="all">전체 흐름</option>' + state.data.streams.map(function (s) {
+    var html = '<option value="all">전체 흐름</option>' + state.data.streams.map(function (s) {
       return '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>";
     }).join("");
+    var sel = $("#f-stream");
+    if (sel) sel.innerHTML = html;
+    var msel = $("#map-stream");
+    if (msel) msel.innerHTML = html;
   }
 
   function renderArchive() {
@@ -252,6 +287,342 @@
     box.hidden = appendix.length === 0;
     var wrap = $("#appendix");
     if (wrap) wrap.hidden = appendix.length === 0;
+  }
+
+  /* ---------- 표식 도식 ---------- */
+  function renderSymbols() {
+    var data = state.symbols;
+    if (!data) return;
+    var grid = $("#sym-grid");
+    if (!grid) return;
+    $("#symbol-sub").textContent = data.symbols.length + "개 단체 · 구조 도식";
+    var g = data.grades || {};
+    $("#sym-notice").innerHTML = "<strong>상표권 안내</strong> " + esc(data.notice) +
+      '<span class="grades">확인 등급 — ' + ["A", "B", "C", "D"].filter(function (k) { return g[k]; }).map(function (k) {
+        return esc(k + ": " + g[k]);
+      }).join(" · ") + "</span>";
+    grid.innerHTML = data.symbols.map(symCardHtml).join("");
+    $("#sym-foot").textContent = data.scope + " 색상은 화면에서 본 근사값이며, 등급은 각 단체 카드의 '표식·식별 도식'에서 자세히 볼 수 있습니다.";
+  }
+
+  function symCardHtml(sym) {
+    var org = orgById(sym.orgId) || { short: sym.orgName, name: sym.orgName };
+    var marks = sym.marks || [];
+    var first = marks[0] || {};
+    var arts = marks.map(function (m) { return window.SymbolArt.render(m, marks.length > 1 ? 70 : 92); }).join("");
+    var field = sym.field && sym.field.length ? '<p class="sym-field"><strong>현장</strong> ' + esc(sym.field[0]) + "</p>" : "";
+    return '<article class="sym-card" data-sym="' + esc(sym.orgId) + '">' +
+      '<div class="sym-art-wrap">' + arts + "</div>" +
+      '<div class="sym-head"><h3>' + esc(org.short || org.name) + '</h3><span class="badge ' + gradeTone(sym.grade) + '">근거 ' + esc(sym.grade) + "</span></div>" +
+      '<p class="sym-mark">' + esc(first.label || "") + "</p>" +
+      '<p class="sym-struct">' + esc(first.structure || "") + "</p>" +
+      colorChips(first.colors) + field +
+      '<div class="sym-foot"><span>공식 로고가 아닌 구조 도식</span>' +
+      (sym.official ? '<a href="' + esc(sym.official.url) + '" target="_blank" rel="noopener">' + esc(sym.official.label) + " →</a>" : "") +
+      '<button type="button" class="linkish" data-org="' + esc(sym.orgId) + '">단체 기록</button></div>' +
+      "</article>";
+  }
+
+  function symbolDetailHtml(orgId) {
+    var sym = symbolOf(orgId);
+    if (!sym) {
+      return '<div class="sym-empty">표식 · 식별 도식 — 이 단체는 표식 조사 대상(20개 단체)에 포함되지 않았습니다. 별도로 확인된 자체 표식이 없습니다.</div>';
+    }
+    var marks = sym.marks || [];
+    var html = "<h3>표식 · 식별 도식 <span class=\"n\">공식 로고 아님 · 근거 " + esc(sym.grade) + "</span></h3>";
+    html += marks.map(function (m) {
+      return '<div class="sym-detail"><div class="art">' + window.SymbolArt.render(m, 96) +
+        '<span class="cap">구조 도식</span></div><div>' +
+        '<h4>' + esc(m.label || "") + "</h4>" +
+        '<p class="struct">' + esc(m.structure || "") + "</p>" +
+        colorChips(m.colors) +
+        (m.art === "none" ? '<p class="note">확인된 자체 표식이 없습니다. 아래 현장 표기로 식별합니다.</p>' : "") +
+        "</div></div>";
+    }).join("");
+
+    html += '<div class="sym-detail" style="grid-template-columns:minmax(0,1fr)"><div>';
+    html += '<h4>확인 근거</h4><p class="meta">등급 ' + esc(sym.grade) + " — " + esc((state.symbols.grades || {})[String(sym.grade).charAt(0)] || "") + "</p>";
+    if (sym.meanings && sym.meanings.length) {
+      html += "<h4>표식의 의미</h4><ul>" + sym.meanings.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+    }
+    if (sym.field && sym.field.length) {
+      html += "<h4>현장 표기·식별점</h4><ul>" + sym.field.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+    }
+    if (sym.trademark) html += '<span class="tm">상표 — ' + esc(sym.trademark) + "</span>";
+    if (sym.caveat) html += '<p class="note">확인 한계 — ' + esc(sym.caveat) + "</p>";
+    html += '<p class="note">※ 공식 로고가 아닌 구조 도식입니다. 실제 로고와 상표는 각 단체의 것입니다.</p>';
+    html += '<div class="links">' + (sym.official ? '<a href="' + esc(sym.official.url) + '" target="_blank" rel="noopener">' + esc(sym.official.label) + " →</a>" : "") +
+      '<a href="#symbol-section">표식 도식 모아보기</a></div>';
+    html += "</div></div>";
+    return html;
+  }
+
+  /* ---------- 거점 지도 ---------- */
+  var KMAP_MIN_W = 24;
+
+  function kmapFull() { var vb = state.kmap.viewBox; return { x: 0, y: 0, w: vb[2], h: vb[3] }; }
+  function currentView() { return state.zoom || kmapFull(); }
+  function kmapLL(lon, lat) { return C.projectPoint(state.kmap.transform, lon, lat); }
+  function kmapPoint(f) { var c = f.geometry.coordinates; return kmapLL(c[0], c[1]); }
+  function kmapColor(orgId) {
+    var o = orgById(orgId);
+    return o ? streamOf(o.stream).color : "#8e97a4";
+  }
+  function filteredLocations() {
+    return C.filterLocations(state.locations.features, orgMap(), {
+      stream: state.stream, tradition: state.tradition, kind: state.mapKind
+    });
+  }
+
+  function renderMapBase() {
+    var svg = $("#kmap");
+    if (!svg) return;
+    if (!state.locations || !state.kmap) {
+      svg.innerHTML = "";
+      $("#kmap-info").innerHTML = '<p class="empty-note">거점 데이터를 불러오지 못했습니다.</p>';
+      return;
+    }
+    var vb = state.kmap.viewBox;
+    var parts = ['<g class="kprovs">'];
+    state.kmap.provinces.forEach(function (p) {
+      parts.push('<path class="kprov" data-prov="' + esc(p.code) + '" d="' + p.path + '"></path>');
+    });
+    parts.push("</g><g id=\"kmap-labels\"></g><g id=\"kmap-pins\"></g>");
+    svg.innerHTML = parts.join("");
+    svg.setAttribute("viewBox", "0 0 " + vb[2] + " " + vb[3]);
+    renderMapKindChips();
+    renderMapList();
+    renderMapInfo();
+    renderMapLegend();
+    applyZoom();
+  }
+
+  function applyZoom() {
+    var v = currentView(), svg = $("#kmap");
+    if (!svg) return;
+    var u = v.w / kmapFull().w;
+    svg.style.setProperty("--kw", (0.95 * u).toFixed(4));
+    svg.setAttribute("viewBox", [v.x, v.y, v.w, v.h].map(function (n) { return Math.round(n * 100) / 100; }).join(" "));
+    renderMapPins();
+    renderMapLabels(state.mapClusters);
+  }
+
+  /* 핀·묶음과 겹치는 도 이름표는 숨긴다(확대하면 다시 나온다). */
+  function renderMapLabels(clusters) {
+    var g = $("#kmap-labels");
+    if (!g) return;
+    var v = currentView(), full = kmapFull();
+    var u = v.w / full.w;
+    var skip = 19 * u;
+    var pts = clusters || [];
+    var seas = (state.kmap.seas || []).map(function (sx) {
+      return '<text class="sea" x="' + sx.label[0] + '" y="' + sx.label[1] + '" font-size="' + (8.4 * u).toFixed(3) +
+        '" stroke-width="' + (2.2 * u).toFixed(3) + '">' + esc(sx.name) + "</text>";
+    }).join("");
+    g.innerHTML = seas + state.kmap.provinces.map(function (p) {
+      for (var i = 0; i < pts.length; i++) {
+        var dx = pts[i].x - p.label[0], dy = pts[i].y - p.label[1];
+        if (Math.sqrt(dx * dx + dy * dy) < skip) return "";
+      }
+      return '<text class="klabel" x="' + p.label[0] + '" y="' + p.label[1] + '" font-size="' + (9.2 * u).toFixed(3) +
+        '" stroke-width="' + (2.6 * u).toFixed(3) + '">' + esc(p.short) + "</text>";
+    }).join("");
+  }
+
+  function renderMapPins() {
+    var g = $("#kmap-pins");
+    if (!g) return;
+    var v = currentView(), full = kmapFull();
+    var unit = v.w / full.w;
+    var pts = filteredLocations().map(function (f) {
+      var p = kmapPoint(f);
+      return { f: f, x: p.x, y: p.y };
+    });
+    var clusters = C.clusterPoints(pts, 13 * unit);
+    state.mapClusters = clusters;
+    var r = 5.2 * unit;
+    var sw = 0.95 * unit;
+    var out = [];
+    clusters.forEach(function (cl, i) {
+      if (cl.items.length > 1) {
+        var n = cl.items.length;
+        var rr = 8.6 * unit * (n > 6 ? 1.45 : n > 3 ? 1.2 : 1);
+        out.push('<g class="kcluster" data-cluster="' + i + '" tabindex="0" role="button" aria-label="거점 ' + n +
+          '곳 묶음 — 눌러서 확대"><circle cx="' + cl.x + '" cy="' + cl.y + '" r="' + rr + '" stroke-width="' + sw + '"></circle>' +
+          '<text x="' + cl.x + '" y="' + (cl.y + rr * 0.42) + '" font-size="' + (rr * 1.25) + '">' + n + "</text></g>");
+        return;
+      }
+      var it = cl.items[0], pr = it.f.properties;
+      var org = orgById(pr.orgId) || {};
+      var sel = state.mapSelected === pr.id;
+      var label = (org.short || pr.name) + " — " + pr.name + " (" + pr.kind + ")";
+      out.push('<g class="kpin" data-loc="' + esc(pr.id) + '" tabindex="0" role="button" aria-label="' + esc(label) + '">' +
+        "<title>" + esc(pr.name) + " · " + esc(pr.kind) + "</title>" +
+        '<circle class="hit" cx="' + it.x + '" cy="' + it.y + '" r="' + (r * 2.6) + '" fill="transparent"></circle>' +
+        (sel ? '<circle class="ring" cx="' + it.x + '" cy="' + it.y + '" r="' + (r * 2.1) + '" stroke-width="' + (1.3 * unit) + '"></circle>' : "") +
+        '<circle class="dot" cx="' + it.x + '" cy="' + it.y + '" r="' + r + '" fill="' + kmapColor(pr.orgId) + '" stroke-width="' + sw + '"></circle>' +
+        (unit < 0.55 || sel ? '<text x="' + (it.x + r * 1.7) + '" y="' + (it.y + 3.1 * unit) + '" font-size="' + (8.8 * unit) +
+          '" stroke-width="' + (1.9 * unit) + '">' + esc(org.short || pr.name) + "</text>" : "") + "</g>");
+    });
+    g.innerHTML = out.join("");
+  }
+
+  function renderMapKindChips() {
+    var box = $("#map-kind");
+    if (!box || !state.locations) return;
+    var kinds = [];
+    state.locations.features.forEach(function (f) {
+      if (kinds.indexOf(f.properties.kind) === -1) kinds.push(f.properties.kind);
+    });
+    var order = ["본부", "연수원·수련원", "성지·의전", "역사적 거점"];
+    kinds.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+    var html = '<button type="button" data-kind="all" aria-pressed="' + (state.mapKind === "all") + '">전체</button>';
+    kinds.forEach(function (k) {
+      html += '<button type="button" data-kind="' + esc(k) + '" aria-pressed="' + (state.mapKind === k) + '">' + esc(k) + "</button>";
+    });
+    box.innerHTML = html;
+  }
+
+  function renderMapLegend() {
+    var box = $("#kmap-legend");
+    if (!box || !state.locations) return;
+    var locs = filteredLocations();
+    box.innerHTML = state.data.streams.map(function (s) {
+      var n = locs.filter(function (f) {
+        var o = orgById(f.properties.orgId);
+        return o && o.stream === s.id;
+      }).length;
+      return n ? '<span class="lg"><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + " " + n + "</span>" : "";
+    }).join("") + '<span class="lg">〈숫자〉= 겹친 거점 묶음</span>';
+  }
+
+  function mapQueryOf(pr) { return pr.name + " " + pr.address; }
+  function naverUrl(pr) { return "https://map.naver.com/p/search/" + encodeURIComponent(mapQueryOf(pr)); }
+  function kakaoUrl(pr) { return "https://map.kakao.com/?q=" + encodeURIComponent(mapQueryOf(pr)); }
+  function googleUrl(coords) {
+    return "https://www.google.com/maps/search/?api=1&query=" + coords[1] + "," + coords[0];
+  }
+
+  function renderMapInfo() {
+    var box = $("#kmap-info");
+    if (!box || !state.locations) return;
+    var locs = filteredLocations();
+    var sel = null;
+    locs.forEach(function (f) { if (f.properties.id === state.mapSelected) sel = f; });
+    if (!sel) {
+      var orgIds = {};
+      state.locations.features.forEach(function (f) { orgIds[f.properties.orgId] = 1; });
+      box.innerHTML = '<p class="kicker">거점 지도</p><h3>공식 거점 ' + locs.length + "곳</h3>" +
+        '<p class="empty-note">' + (locs.length
+          ? "핀이 겹치는 곳은 숫자 묶음으로 보입니다. <strong>묶음을 누르면 그 일대로 확대</strong>되고, 핀을 누르면 거점 요약이 열립니다."
+          : "이 필터에 해당하는 거점이 없습니다. 흐름·계통·종류를 바꿔 보세요.") + "</p>" +
+        '<dl class="kfacts" style="margin-top:12px"><div><dt>수록 거점</dt><dd>' + state.locations.features.length +
+        "곳 · 단체 " + Object.keys(orgIds).length + "곳</dd></div><div><dt>수록 기준</dt><dd>공식 본부·연수원·역사적 거점</dd></div>" +
+        "<div><dt>제외</dt><dd>개별 지부·사적 주소</dd></div></dl>" +
+        '<p class="ksrc">좌표 정밀도는 항목마다 다릅니다(건물 · 부지 · 동 · 일대). 각 거점의 정밀도와 출처는 핀을 누르거나 아래 목록에서 확인하세요.</p>' +
+        '<div class="kacts" style="margin-top:12px"><a href="#export-box">GeoJSON · CSV 내려받기 ↓</a></div>' +
+        '<h4 class="kmore-h">지도에 넣지 않은 단체</h4>' +
+        '<p class="ksrc">좌표를 확인하지 못했거나(만민중앙교회 · 전능신교 · 다락방 · 단월드 · 은혜로교회), 해외에 있거나(베이사이드), 국내 거점이 선교부 단위로만 공개된 곳(몰몬교), 시설이 사라진 곳(오대양)은 넣지 않았습니다. 개별 지부·사적 주소도 넣지 않았습니다.</p>' +
+        '<h4 class="kmore-h">정밀도 표기</h4>' +
+        '<p class="ksrc"><strong>건물</strong> 도로명주소 건물 단위 · <strong>부지</strong> 단지·부지 단위 · <strong>일대</strong> 보도 기반 추정(터 비정 불가) · <strong>동</strong> 행정동 단위</p>';
+      return;
+    }
+    var pr = sel.properties, coords = sel.geometry.coordinates;
+    var org = orgById(pr.orgId) || { name: pr.orgId, short: pr.orgId };
+    var s = streamOf(org.stream);
+    box.innerHTML = '<p class="kicker">' + esc(pr.kind) + " · " + esc(pr.status) + "</p>" +
+      "<h3>" + esc(pr.name) + "</h3>" +
+      '<p class="addr">' + esc(pr.address) + "</p>" +
+      '<dl class="kfacts">' +
+      "<div><dt>단체</dt><dd>" + esc(org.short || org.name) + " · " + esc(s.name) + "</dd></div>" +
+      "<div><dt>좌표 정밀도</dt><dd>" + esc(pr.precision) + "</dd></div>" +
+      "<div><dt>좌표</dt><dd>" + Number(coords[1]).toFixed(4) + ", " + Number(coords[0]).toFixed(4) + "</dd></div>" +
+      "<div><dt>기준</dt><dd>" + esc(pr.basis) + "</dd></div></dl>" +
+      '<div class="kacts">' +
+      '<button type="button" class="primary" data-org="' + esc(pr.orgId) + '">단체 기록 열기 →</button>' +
+      '<a href="' + esc(naverUrl(pr)) + '" target="_blank" rel="noopener">네이버지도</a>' +
+      '<a href="' + esc(kakaoUrl(pr)) + '" target="_blank" rel="noopener">카카오맵</a>' +
+      '<a href="' + esc(googleUrl(coords)) + '" target="_blank" rel="noopener">Google 지도</a></div>' +
+      (pr.note ? '<p class="note">' + esc(pr.note) + "</p>" : "") +
+      '<p class="ksrc">출처 · ' + (pr.sources || []).map(function (x) {
+        return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.outlet) + " " + esc(x.title) + "</a>";
+      }).join(" · ") + "</p>";
+  }
+
+  function renderMapList() {
+    var box = $("#kmap-list");
+    if (!box || !state.locations) return;
+    var locs = filteredLocations();
+    var cnt = $("#map-count");
+    if (cnt) cnt.textContent = locs.length + "곳 / 전체 " + state.locations.features.length + "곳";
+    var sub = $("#map-sub");
+    if (sub) sub.textContent = state.locations.features.length + "곳 · 단체 " + (function () {
+      var ids = {};
+      state.locations.features.forEach(function (f) { ids[f.properties.orgId] = 1; });
+      return Object.keys(ids).length;
+    })() + "곳";
+    if (!locs.length) {
+      box.innerHTML = '<p class="empty">이 필터에 해당하는 거점이 없습니다.</p>';
+      return;
+    }
+    box.innerHTML = locs.map(function (f) {
+      var pr = f.properties;
+      var org = orgById(pr.orgId) || {};
+      return '<button type="button" class="kloc" data-loc="' + esc(pr.id) + '" aria-current="' + (state.mapSelected === pr.id ? "true" : "false") +
+        '" style="--s-color:' + kmapColor(pr.orgId) + '">' +
+        '<span class="bar"></span><span class="tx"><strong>' + esc(pr.name) + '</strong><span class="sub">' +
+        esc((org.short || pr.orgId) + " · " + pr.kind + " · " + pr.region + " · " + pr.precision) + "</span></span>" +
+        '<span class="go" aria-hidden="true">→</span></button>';
+    }).join("");
+  }
+
+  function selectLocation(id) {
+    state.mapSelected = id;
+    renderMapPins();
+    renderMapInfo();
+    renderMapList();
+    var info = $("#kmap-info");
+    if (info && window.innerWidth < 981) {
+      try { info.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+    }
+  }
+
+  function setZoom(v) {
+    var full = kmapFull();
+    if (!v) { state.zoom = null; applyZoom(); return; }
+    var w = Math.max(KMAP_MIN_W, Math.min(full.w, v.w));
+    var h = w * full.h / full.w;
+    var x = Math.max(0, Math.min(full.w - w, v.x));
+    var y = Math.max(0, Math.min(full.h - h, v.y));
+    state.zoom = (w >= full.w - 0.5) ? null : { x: x, y: y, w: w, h: h };
+    applyZoom();
+  }
+
+  function zoomAt(factor) {
+    var v = currentView(), full = kmapFull();
+    var w = v.w * factor;
+    var h = w * full.h / full.w;
+    setZoom({ x: v.x + v.w / 2 - w / 2, y: v.y + v.h / 2 - h / 2, w: w });
+  }
+
+  function zoomBox(points, pad) {
+    if (!points || !points.length) return;
+    var minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+    points.forEach(function (p) {
+      minx = Math.min(minx, p.x); maxx = Math.max(maxx, p.x);
+      miny = Math.min(miny, p.y); maxy = Math.max(maxy, p.y);
+    });
+    var full = kmapFull();
+    var P = pad || 22;
+    var w = Math.max((maxx - minx) + P * 2, 46);
+    var h = w * full.h / full.w;
+    var cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    setZoom({ x: cx - w / 2, y: cy - h / 2, w: w });
+  }
+
+  function zoomSeoul() {
+    var a = kmapLL(126.55, 37.86), b = kmapLL(127.50, 36.95);
+    zoomBox([{ x: a.x, y: a.y }, { x: b.x, y: b.y }], 8);
   }
 
   /* ---------- 교단 규정 · 판결 ---------- */
@@ -441,7 +812,7 @@
       ["위장·연계 명칭", (item.aliases || []).join(", ")],
       ["구분 배지", (item.badges || []).join(" · ")]
     ];
-    var html = '<p class="lede-line">' + esc(item.summary) + "</p>" + factsHtml(pairs);
+    var html = '<p class="lede-line">' + esc(item.summary) + "</p>" + factsHtml(pairs) + symbolDetailHtml(item.id);
 
     if (item.doctrine && item.doctrine.length) {
       html += "<h3>" + (nonChristian ? "교리·주장 <span class=\"n\">핵심 내용</span>" : isCatholicRuled(item) ? "주장·논란 <span class=\"n\">교회가 지적한 지점</span>" : "교리 문제 <span class=\"n\">지적된 지점</span>") + "</h3><ul>" +
@@ -528,8 +899,20 @@
     openDialog(html, "계보 노드 · " + (node.year || ""), node.label);
   }
 
+  function syncMapFilters() {
+    var ms = $("#map-stream"), mt = $("#map-tradition");
+    if (ms) ms.value = state.stream;
+    if (mt) mt.value = state.tradition;
+    if (state.locations && state.kmap) {
+      renderMapPins();
+      renderMapList();
+      renderMapInfo();
+      renderMapLegend();
+    }
+  }
+
   /* ---------- 보기 전환 ---------- */
-  var VIEWS = ["lineage", "archive", "rulings", "tactics"];
+  var VIEWS = ["lineage", "archive", "map", "rulings", "tactics"];
   function setView(view, opts) {
     if (VIEWS.indexOf(view) === -1) view = "lineage";
     state.view = view;
@@ -608,8 +991,8 @@
     $("#q-clear").addEventListener("click", function () {
       q.value = ""; state.q = ""; $("#q-clear").hidden = true; renderArchive(); q.focus();
     });
-    $("#f-stream").addEventListener("change", function (e) { state.stream = e.target.value; renderArchive(); });
-    $("#f-tradition").addEventListener("change", function (e) { state.tradition = e.target.value; renderArchive(); });
+    $("#f-stream").addEventListener("change", function (e) { state.stream = e.target.value; renderArchive(); syncMapFilters(); });
+    $("#f-tradition").addEventListener("change", function (e) { state.tradition = e.target.value; renderArchive(); syncMapFilters(); });
     $("#f-level").addEventListener("change", function (e) { state.level = e.target.value; renderArchive(); });
     $("#f-court").addEventListener("change", function (e) { state.court = e.target.value; renderArchive(); });
     $("#reset-filters").addEventListener("click", function () {
@@ -652,6 +1035,96 @@
       if (e.target === e.currentTarget) closeDialog();
     });
     $("#detail").addEventListener("close", function () { /* 포커스는 브라우저가 복원 */ });
+
+    // 거점 지도
+    var kmap = $("#kmap");
+    if (kmap) {
+      kmap.addEventListener("click", function (e) {
+        var cl = e.target.closest ? e.target.closest(".kcluster") : null;
+        if (cl) {
+          var ci = Number(cl.getAttribute("data-cluster"));
+          if (state.mapClusters[ci]) zoomBox(state.mapClusters[ci].items);
+          return;
+        }
+        var pin = e.target.closest ? e.target.closest(".kpin") : null;
+        if (pin) selectLocation(pin.getAttribute("data-loc"));
+      });
+      kmap.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var cl = e.target.closest ? e.target.closest(".kcluster") : null;
+        if (cl) {
+          e.preventDefault();
+          var ci = Number(cl.getAttribute("data-cluster"));
+          if (state.mapClusters[ci]) zoomBox(state.mapClusters[ci].items);
+          return;
+        }
+        var pin = e.target.closest ? e.target.closest(".kpin") : null;
+        if (pin) { e.preventDefault(); selectLocation(pin.getAttribute("data-loc")); }
+      });
+    }
+    $("#kmap-in").addEventListener("click", function () { zoomAt(1 / 1.7); });
+    $("#kmap-out").addEventListener("click", function () { zoomAt(1.7); });
+    $("#kmap-reset").addEventListener("click", function () { setZoom(null); });
+    $("#kmap-seoul").addEventListener("click", zoomSeoul);
+    $("#map-kind").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-kind]");
+      if (!b) return;
+      state.mapKind = b.getAttribute("data-kind");
+      state.mapSelected = null;
+      renderMapKindChips();
+      renderMapPins();
+      renderMapList();
+      renderMapInfo();
+      renderMapLegend();
+    });
+    $("#map-stream").addEventListener("change", function (e) {
+      state.stream = e.target.value;
+      state.mapSelected = null;
+      $("#f-stream").value = state.stream;
+      renderArchive();
+      renderMapPins();
+      renderMapList();
+      renderMapInfo();
+      renderMapLegend();
+    });
+    $("#map-tradition").addEventListener("change", function (e) {
+      state.tradition = e.target.value;
+      state.mapSelected = null;
+      $("#f-tradition").value = state.tradition;
+      renderArchive();
+      renderMapPins();
+      renderMapList();
+      renderMapInfo();
+      renderMapLegend();
+    });
+    document.addEventListener("click", function (e) {
+      var row = e.target.closest ? (e.target.closest("#kmap-list [data-loc]")) : null;
+      if (row) selectLocation(row.getAttribute("data-loc"));
+    });
+    initExport();
+  }
+
+  function initExport() {
+    var code = $("#live-url");
+    var url = "data/locations.geojson";
+    try {
+      var abs = new URL("data/locations.geojson", location.href).href;
+      if (/^https?:/.test(abs)) url = abs;
+    } catch (e) { /* file:// 등에서는 상대 경로 유지 */ }
+    if (code) code.textContent = url;
+    var btn = $("#copy-url");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var done = function () {
+        btn.textContent = "복사됨";
+        setTimeout(function () { btn.textContent = "주소 복사"; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, done);
+      } else {
+        done();
+      }
+    });
   }
 
   /* ---------- 부팅 ---------- */
@@ -667,7 +1140,10 @@
       load("data/orgs.json"),
       load("data/lineage.json"),
       load("data/rulings.json"),
-      load("data/tactics.json")
+      load("data/tactics.json"),
+      load("data/symbols.json").catch(function () { return null; }),
+      load("data/locations.geojson").catch(function () { return null; }),
+      load("data/korea-map.json").catch(function () { return null; })
     ]).then(function (res) {
       state.data = {
         orgs: res[0].orgs,
@@ -678,11 +1154,16 @@
         tactics: res[3],
         bodies: ["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총"]
       };
+      state.symbols = res[4];
+      state.locations = res[5];
+      state.kmap = res[6];
       normalizeAppendix();
       renderStats();
       renderFilterOptions();
       renderLineage();
       renderArchive();
+      renderSymbols();
+      renderMapBase();
       renderRulings();
       renderTactics();
       bind();

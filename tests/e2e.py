@@ -67,8 +67,8 @@ WIDE_JS = """() => {
   return bad.slice(0, 8);
 }"""
 
-VIEWS = ["lineage", "archive", "rulings", "tactics"]
-VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "rulings": "교단 규정·판결", "tactics": "포교 수법"}
+VIEWS = ["lineage", "archive", "map", "rulings", "tactics"]
+VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "map": "거점 지도", "rulings": "교단 규정·판결", "tactics": "포교 수법"}
 
 
 def open_view(page, view):
@@ -205,6 +205,8 @@ def run_desktop(browser, errors):
     page.select_option("#f-stream", "guwonpa")
     page.wait_for_timeout(200)
     check("흐름 필터 구원파 → 3건", page.inner_text("#result-count").strip() == "3", page.inner_text("#result-count"))
+    check("아카이브 흐름 필터가 지도 select에 반영", page.eval_on_selector("#map-stream", "e => e.value") == "guwonpa",
+          page.eval_on_selector("#map-stream", "e => e.value"))
     page.select_option("#f-stream", "foreign")
     page.wait_for_timeout(200)
     fg = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
@@ -261,7 +263,108 @@ def run_desktop(browser, errors):
     scroll_to(page, "#view-archive .section-head", 62)
     page.screenshot(path=str(SHOTS / "desktop-1280x800-archive.png"))
 
+
+    # ---- 거점 지도 ----
+    open_view(page, "map")
+    check_overflow(page, "map")
+    pins0 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
+    clust0 = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
+    check("지도 핀 렌더", pins0 + clust0 > 0, f"pins {pins0} clusters {clust0}")
+    check("지도 목록 21행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 21,
+          str(page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")))
+    check("지도 요약 '공식 거점 21곳'", "공식 거점 21곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+
+    page.eval_on_selector("#kmap-seoul", "e => e.click()")
+    page.wait_for_timeout(350)
+    pins1 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
+    check("수도권 확대 → 묶음 풀림(핀 21)", pins1 == 21, str(pins1))
+    check("확대 후 viewBox 축소", page.eval_on_selector("#kmap", "e => parseFloat(e.getAttribute('viewBox').split(' ')[2])") < 620)
+
+    page.eval_on_selector('#kmap [data-loc="scj-hq"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+    page.wait_for_timeout(250)
+    info = page.inner_text("#kmap-info")
+    check("핀 클릭 → 거점 요약", "신천지예수교 증거장막성전 총회" in info and "과천" in info, info[:60])
+    check("거점 요약에 좌표 정밀도", "건물" in info, info[:80])
+    hrefs = page.eval_on_selector_all("#kmap-info .kacts a", "els => els.map(e => e.href)")
+    check("외부 지도 링크 3종", any("map.naver.com" in h for h in hrefs) and any("map.kakao.com" in h for h in hrefs)
+          and any("google.com/maps" in h for h in hrefs), " | ".join(hrefs)[:120])
+    check("핀 선택 시 목록 하이라이트", page.eval_on_selector('#kmap-list .kloc[data-loc="scj-hq"]', "e => e.getAttribute('aria-current')") == "true")
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-map-selected.png"))
+
+    page.eval_on_selector('#kmap-info [data-org="scj"]', "e => e.click()")
+    page.wait_for_timeout(300)
+    check("거점 → 단체 상세 열기", page.eval_on_selector("#detail", "e => e.open") and "신천지" in page.inner_text("#detail-title"))
+    dbody = page.inner_text("#detail-body")
+    check("단체 상세에 표식 도식 절", "표식 · 식별 도식" in dbody and "구조 도식" in dbody, dbody[:80])
+    check("단체 상세에 상표 고지", "특허청" in dbody and "등록 표장" in dbody, dbody[:120])
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+
+    page.eval_on_selector('#map-kind [data-kind="역사적 거점"]', "e => e.click()")
+    page.wait_for_timeout(250)
+    hist = page.eval_on_selector_all("#kmap-list .kloc", "els => els.map(e => e.dataset.loc).sort()")
+    check("종류 필터 '역사적 거점' → 2곳", hist == ["agadongsan", "scj-jangmak"], str(hist))
+    check("종류 필터 핀 2개", page.eval_on_selector_all("#kmap .kpin", "els => els.length") == 2,
+          str(page.eval_on_selector_all("#kmap .kpin", "els => els.length")))
+    page.eval_on_selector('#map-kind [data-kind="all"]', "e => e.click()")
+    page.wait_for_timeout(200)
+
+    page.select_option("#map-stream", "guwonpa")
+    page.wait_for_timeout(250)
+    check("지도 흐름 필터 구원파 → 3곳", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 3,
+          str(page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")))
+    check("흐름 필터가 아카이브와 연동", page.inner_text("#result-count").strip() == "3", page.inner_text("#result-count"))
+    page.select_option("#map-stream", "all")
+    page.wait_for_timeout(200)
+    page.select_option("#map-tradition", "비기독교")
+    page.wait_for_timeout(250)
+    nc = page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")
+    check("계통 필터(지도) 비기독교 4곳", nc == 4, str(nc))
+    check("지도 계통 필터가 아카이브와 연동", page.inner_text("#result-count").strip() == "5", page.inner_text("#result-count"))
+    page.select_option("#map-tradition", "all")
+    page.wait_for_timeout(200)
+
+    exports = page.eval_on_selector_all(".export-card", "els => els.map(e => e.getAttribute('href'))")
+    check("내보내기 카드 4종", all(x in exports for x in ["data/locations.geojson", "data/locations.csv", "data/orgs.json", "data/symbols.json"]), str(exports))
+    r = page.request.get(BASE + "data/locations.geojson")
+    check("locations.geojson HTTP 200", r.status == 200, str(r.status))
+    geo = r.json()
+    check("GeoJSON features 21", len(geo.get("features", [])) == 21, str(len(geo.get("features", []))))
+    r2 = page.request.get(BASE + "data/locations.csv")
+    check("locations.csv HTTP 200", r2.status == 200, str(r2.status))
+    check("라이브 URL 표시", "locations.geojson" in page.inner_text("#live-url"), page.inner_text("#live-url"))
+
+    page.eval_on_selector("#kmap-reset", "e => e.click()")
+    page.wait_for_timeout(300)
+    scroll_to(page, "#view-map .section-head", 62)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-map.png"))
+    check("스크린샷 desktop-map", (SHOTS / "desktop-1280x800-map.png").exists())
+
+    # ---- 표식 도식 ----
+    open_view(page, "archive")
+    page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
+    page.wait_for_timeout(250)
+    syms = page.eval_on_selector_all(".sym-card", "els => els.length")
+    check("표식 카드 20개", syms == 20, str(syms))
+    arts = page.eval_on_selector_all(".sym-card svg.sym-art", "els => els.length")
+    check("표식 도식 SVG 렌더", arts >= 20, str(arts))
+    check("표식 도식 viewBox", page.eval_on_selector(".sym-card svg.sym-art", "e => e.getAttribute('viewBox')") == "0 0 100 100")
+    check("도식 alt(aria-label)", page.eval_on_selector(".sym-card svg.sym-art", "e => (e.getAttribute('aria-label') || '').length") > 10)
+    check("표식 상표 고지", "상표권" in page.inner_text("#sym-notice") and "복제" in page.inner_text("#sym-notice"))
+    offs = page.eval_on_selector_all(".sym-card .sym-foot a", "els => els.map(e => e.getAttribute('href'))")
+    check("공식 링크 20개", len(offs) >= 19, str(len(offs))[:40])
+    page.eval_on_selector('.sym-card [data-org="naju"]', "e => e.click()")
+    page.wait_for_timeout(300)
+    body = page.inner_text("#detail-body")
+    check("표식 카드 → 단체 상세(나주)", "표식 · 식별 도식" in body and "마리아의 구원방주 로고" in body, body[:80])
+    check("표식 상세에 공식 색상", "PANTONE 297C" in body, body[:120])
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-symbols.png"))
+    check("스크린샷 desktop-symbols", (SHOTS / "desktop-1280x800-symbols.png").exists())
+
     # ---- 교단 규정·판결 ----
+
     open_view(page, "rulings")
     rows = page.eval_on_selector_all("#matrix tbody tr", "els => els.length")
     check("매트릭스 행 렌더", rows >= 20, str(rows))
@@ -364,6 +467,29 @@ def run_mobile(browser, errors):
 
     scroll_to(page, "#view-archive .section-head", 62)
     page.screenshot(path=str(SHOTS / "mobile-390x844-archive.png"))
+
+    open_view(page, "map")
+    mp = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
+    mc = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
+    check("모바일 지도 핀", mp + mc > 0, f"{mp}+{mc}")
+    check("모바일 지도 목록 21", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 21)
+    page.eval_on_selector('#kmap [data-loc="naju-mary"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+    page.wait_for_timeout(300)
+    check("모바일 핀 탭 → 요약", "신광로" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+    page.eval_on_selector('#kmap-list [data-loc="scj-hq"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+    page.wait_for_timeout(250)
+    check("모바일 목록 탭 → 요약", "과천" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+    info_box = page.eval_on_selector("#kmap-info", "e => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, vw: innerWidth}; }")
+    check("모바일 요약 패널 뷰포트 내", info_box["l"] >= -1 and info_box["r"] <= info_box["vw"] + 1, json.dumps(info_box))
+    scroll_to(page, "#view-map .kmap-wrap", 58)
+    page.screenshot(path=str(SHOTS / "mobile-390x844-map.png"))
+
+    open_view(page, "archive")
+    page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
+    page.wait_for_timeout(280)
+    check("모바일 표식 카드 20", page.eval_on_selector_all(".sym-card", "els => els.length") == 20)
+    check_overflow(page, "archive")
+    page.screenshot(path=str(SHOTS / "mobile-390x844-symbols.png"))
 
     open_view(page, "rulings")
     mbox = page.eval_on_selector(".matrix-scroll", "e => ({sw: e.scrollWidth, cw: e.clientWidth})")

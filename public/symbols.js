@@ -1,0 +1,306 @@
+/* kult-archive — 표식 구조 도식 (직접 그린 SVG)
+   공식 로고를 복제하지 않고, 원·선·꽃잎의 개수와 배치만 추상화한 참고 도식입니다.
+   각 함수는 viewBox 0 0 100 100 안쪽 마크업을 문자열로 돌려줍니다. */
+(function (root) {
+  "use strict";
+
+  var INK = "#e9e5dc";
+  var DIM = "#6f7987";
+
+  function c(list, i, fallback) {
+    return (list && list[i]) || fallback || INK;
+  }
+  function pt(cx, cy, r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+  function f(n) { return Math.round(n * 10) / 10; }
+  function line(x1, y1, x2, y2, stroke, w, extra) {
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) +
+      '" stroke="' + stroke + '" stroke-width="' + (w || 2) + '" stroke-linecap="round"' + (extra || "") + '></line>';
+  }
+  function circle(cx, cy, r, stroke, w, fill) {
+    return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + (fill || "none") +
+      '" stroke="' + (stroke || "none") + '" stroke-width="' + (w || 2) + '"></circle>';
+  }
+  function path(d, stroke, w, fill, extra) {
+    return '<path d="' + d + '" fill="' + (fill || "none") + '" stroke="' + (stroke || "none") +
+      '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + '></path>';
+  }
+  function ellipse(cx, cy, rx, ry, stroke, w, rot) {
+    return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(rx) + '" ry="' + f(ry) +
+      '" fill="none" stroke="' + stroke + '" stroke-width="' + (w || 2) + '"' +
+      (rot ? ' transform="rotate(' + rot + " " + f(cx) + " " + f(cy) + ')"' : "") + '></ellipse>';
+  }
+
+  var ART = {
+    /* 표식이 확인되지 않은 단체 */
+    none: function () {
+      return '<rect x="18" y="18" width="64" height="64" fill="none" stroke="' + DIM +
+        '" stroke-width="1.5" stroke-dasharray="4 5"></rect>' +
+        line(30, 70, 70, 30, DIM, 1.2, ' opacity=".7"');
+    },
+
+    /* 신천지 — 성곽 도시 */
+    scjCitadel: function (col) {
+      var s = circle(50, 50, 48, c(col, 0, "#7CC7E8"), 2);
+      s += circle(50, 50, 44, c(col, 1, "#D8232A"), 1.4);
+      s += '<rect x="18" y="18" width="64" height="64" fill="none" stroke="' + c(col, 2, "#1F6FB2") + '" stroke-width="3"></rect>';
+      var gold = c(col, 3, "#F2A900");
+      [[38, 18, 38, 11], [50, 18, 50, 11], [62, 18, 62, 11],
+       [38, 82, 38, 89], [50, 82, 50, 89], [62, 82, 62, 89],
+       [18, 38, 11, 38], [18, 50, 11, 50], [18, 62, 11, 62],
+       [82, 38, 89, 38], [82, 50, 89, 50], [82, 62, 89, 62]].forEach(function (t) {
+        s += line(t[0], t[1], t[2], t[3], gold, 2.6);
+      });
+      [[34, 34], [66, 34], [34, 66], [66, 66]].forEach(function (p) {
+        s += circle(p[0], p[1], 7, "#4CA64C", 2);
+      });
+      s += '<rect x="44" y="44" width="12" height="12" fill="none" stroke="' + INK + '" stroke-width="2"></rect>';
+      s += line(50, 44, 50, 56, INK, 1.2);
+      s += line(44, 50, 56, 50, INK, 1.2);
+      return s;
+    },
+
+    /* 통일교 — 12방사선 바퀴 */
+    ffwpuWheel: function (col) {
+      var gold = c(col, 0, "#C9A227");
+      var s = circle(50, 50, 46, gold, 2) + circle(50, 50, 10, gold, 2);
+      for (var i = 0; i < 12; i++) {
+        var deg = i * 30;
+        var a = pt(50, 50, 10, deg), b = pt(50, 50, 46, deg);
+        var thick = deg % 90 === 0;
+        s += line(a[0], a[1], b[0], b[1], gold, thick ? 4.2 : 1.4);
+      }
+      return s;
+    },
+
+    /* 통일교 — 태양 아래 가족 */
+    ffwpuFamily: function (col) {
+      var g = c(col, 0, "#0E5C4B");
+      var s = circle(50, 50, 46, g, 2);
+      s += circle(50, 30, 8, g, 2);
+      for (var i = 0; i < 8; i++) {
+        var a = pt(50, 30, 12.5, i * 45), b = pt(50, 30, 15.5, i * 45);
+        s += line(a[0], a[1], b[0], b[1], g, 1.2);
+      }
+      s += path("M50 44 C46 40 40 42 40 47 C40 51 46 55 50 58 C54 55 60 51 60 47 C60 42 54 40 50 44 Z", g, 1.6);
+      [[38, 64], [50, 60], [62, 64]].forEach(function (p, idx) {
+        s += circle(p[0], p[1], 4, g, 1.6, idx === 1 ? g : "none");
+        s += path("M" + (p[0] - 6) + " " + (p[1] + 16) + " Q" + p[0] + " " + (p[1] + 3) + " " + (p[0] + 6) + " " + (p[1] + 16), g, 1.6);
+      });
+      return s;
+    },
+
+    /* 하나님의교회 — 지구본 링 */
+    globeRing: function (col) {
+      var b = c(col, 0, "#1F76BC");
+      var s = circle(50, 50, 45, b, 9) + circle(50, 50, 30, b, 1.6);
+      s += ellipse(50, 50, 12, 30, b, 1.3) + ellipse(50, 50, 24, 30, b, 1.3);
+      s += line(50, 20, 50, 80, b, 1.3) + line(20, 50, 80, 50, b, 1.3);
+      s += path("M23 36 H77 M20 50 H80 M23 64 H77", b, 1.3);
+      return s;
+    },
+
+    /* JMS — 비둘기 원 */
+    doveCircle: function (col) {
+      var b = c(col, 0, "#5B9BD5");
+      var s = '<circle cx="50" cy="50" r="46" fill="' + b + '"></circle>';
+      s += circle(50, 50, 49, b, 1.4, "none");
+      s += '<circle cx="50" cy="50" r="49" fill="none" stroke="' + b +
+        '" stroke-width="1.4" stroke-dasharray="2 3.4" opacity=".85"></circle>';
+      s += path("M26 60 C33 38 54 30 68 37 C60 41 55 46 50 52 C43 63 33 65 26 60 Z", "#ffffff", 0, "#ffffff");
+      s += path("M45 52 C50 50 56 52 58 56", b, 1.2);
+      return s;
+    },
+
+    /* IYF — 레터링 + 잎 */
+    iyf: function (col) {
+      var b = c(col, 0, "#1F4E9C"), g = c(col, 1, "#4CAF50");
+      var s = "";
+      [14, 40, 66].forEach(function (x, i) {
+        s += '<rect x="' + x + '" y="46" width="20" height="22" rx="4" fill="none" stroke="' + b + '" stroke-width="2.6"></rect>';
+        if (i === 0) s += line(x + 10, 51, x + 10, 63, b, 2.6);
+        if (i === 1) s += path("M" + (x + 5) + " 51 L" + (x + 10) + " 62 L" + (x + 15) + " 51", b, 2.4);
+        if (i === 2) s += path("M" + (x + 6) + " 51 L" + (x + 6) + " 63 M" + (x + 6) + " 51 L" + (x + 14) + " 51 M" + (x + 6) + " 57 L" + (x + 12) + " 57", b, 2.4);
+      });
+      s += path("M12 40 C30 18 68 16 86 34", g, 4);
+      return s;
+    },
+
+    /* 천부교 — 비둘기와 감람나무 잎 */
+    doveLeaf: function (col) {
+      var g = c(col, 0, "#6B8E6B");
+      var s = path("M20 60 C28 42 44 32 58 35 L74 26 L66 41 C74 50 68 64 52 66 C38 68 27 66 20 60 Z", g, 2.2, "rgba(107,142,107,.18)");
+      s += ellipse(76, 33, 9, 3.4, "#4CA64C", 1.8, -30);
+      s += line(68, 35, 84, 31, "#4CA64C", 1);
+      s += circle(30, 55, 1.6, g, 0, g);
+      return s;
+    },
+
+    /* 영생교 — 보라 둥근 문장 */
+    purpleBloom: function (col) {
+      var p = c(col, 0, "#7B3FA0");
+      var s = circle(50, 50, 44, p, 2);
+      for (var i = 0; i < 5; i++) {
+        var q = pt(50, 50, 26, i * 72);
+        s += circle(q[0], q[1], 9, p, 1.8);
+      }
+      s += circle(50, 50, 5, p, 1.6, p);
+      return s;
+    },
+
+    /* 여호와의 증인 — JW.ORG 사각형 */
+    jwSquare: function (col) {
+      var b = c(col, 0, "#2E5A88");
+      var s = '<rect x="24" y="24" width="52" height="52" fill="' + b + '"></rect>';
+      s += '<rect x="35" y="37" width="30" height="7" fill="#ffffff" opacity=".95"></rect>';
+      s += '<rect x="29" y="51" width="42" height="5" fill="#ffffff" opacity=".8"></rect>';
+      return s;
+    },
+
+    /* 안식교 — 성경·십자가·불꽃 */
+    adventSymbol: function (col) {
+      var b = c(col, 0, "#1F4E79");
+      var s = "";
+      s += path("M50 46 C41 37 45 25 55 15", b, 2.4);
+      s += path("M50 46 C50 34 50 26 50 17", b, 2.4);
+      s += path("M50 46 C59 37 61 25 56 18", b, 2.4);
+      s += line(50, 46, 50, 64, b, 3);
+      s += line(42, 54, 58, 54, b, 3);
+      s += path("M28 72 L50 65 L72 72 L72 80 L50 73 L28 80 Z", b, 2.2);
+      return s;
+    },
+
+    /* 몰몬교 — 주춧돌·아치·그리스도상 */
+    cornerstoneArch: function (col) {
+      var k = c(col, 0, "#B9B3A6");
+      var s = '<rect x="24" y="58" width="52" height="22" fill="none" stroke="' + k + '" stroke-width="2"></rect>';
+      s += path("M32 58 L32 36 Q50 18 68 36 L68 58", k, 2);
+      s += circle(50, 41, 4.6, k, 1.8, k);
+      s += path("M50 46 L50 56 M38 47 Q50 41 62 47", k, 2);
+      s += line(30, 84, 70, 84, k, 2);
+      return s;
+    },
+
+    /* 전능신교 — 초승달·십자가·별 */
+    crescentStar: function (col) {
+      var b = c(col, 0, "#1B4E9B");
+      var s = path("M62 22 A30 30 0 1 0 62 78 A24 24 0 1 1 62 22 Z", b, 0, b);
+      s += line(34, 52, 34, 66, INK, 2.4) + line(27, 58, 41, 58, INK, 2.4);
+      s += path("M72 24 L75 32 L83 35 L75 38 L72 46 L69 38 L61 35 L69 32 Z", INK, 0, INK);
+      return s;
+    },
+
+    /* 한국SGI — 팔엽연화 */
+    eightPetal: function (col) {
+      var b = c(col, 0, "#1F4E9C");
+      var s = "";
+      for (var i = 0; i < 8; i++) {
+        var a = i * 45 * Math.PI / 180;
+        var cx = 50 + Math.sin(a) * 24, cy = 50 - Math.cos(a) * 24;
+        s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="8" ry="21" fill="none" stroke="' + b +
+          '" stroke-width="1.8" transform="rotate(' + (i * 45) + " " + f(cx) + " " + f(cy) + ')"></ellipse>';
+      }
+      s += circle(50, 50, 8, b, 2);
+      return s;
+    },
+
+    /* 천리교 — 매화 오엽 */
+    plumFive: function (col) {
+      var p = c(col, 0, "#6B4C9A");
+      var s = circle(50, 50, 46, p, 1.2, "none");
+      for (var i = 0; i < 5; i++) {
+        var q = pt(50, 50, 22, i * 72);
+        s += circle(q[0], q[1], 11, p, 2);
+      }
+      s += circle(50, 50, 5, p, 1.8);
+      return s;
+    },
+
+    /* 대순진리회 — 삼원·사대 */
+    threeRings: function (col) {
+      var blue = c(col, 0, "#1F4E9C"), red = c(col, 1, "#C0392B"), gold = c(col, 2, "#E0B000");
+      var s = circle(50, 50, 46, red, 2) + circle(50, 50, 30, red, 2) + circle(50, 50, 16, red, 2);
+      [[0], [90], [180], [270]].forEach(function (d) {
+        var a = pt(50, 50, 16, d[0]), b = pt(50, 50, 46, d[0]);
+        s += line(a[0], a[1], b[0], b[1], blue, 5);
+        var n = pt(50, 50, 50, d[0]);
+        s += circle(n[0], n[1], 3, red, 1.6, red);
+      });
+      s += circle(50, 50, 5, gold, 0, gold);
+      return s;
+    },
+
+    /* 증산도 — 나선 */
+    spiral: function (col) {
+      var b = c(col, 0, "#1F5FA8");
+      var s = circle(50, 50, 46, b, 2);
+      s += path("M50 50 C56 46 62 51 58 57 C53 65 41 61 39 50 C37 37 53 30 64 39", b, 3);
+      return s;
+    },
+
+    /* 단월드 — 붓터치와 궤도 */
+    brushArc: function (col) {
+      var blue = c(col, 0, "#1F4E79"), red = c(col, 1, "#E31E24");
+      var s = path("M16 66 Q50 22 84 58", blue, 2);
+      s += path("M50 28 C55 34 56 44 50 52 C44 44 45 34 50 28 Z", red, 1.4, red);
+      s += line(50, 46, 38, 38, red, 4) + line(50, 46, 62, 38, red, 4);
+      s += line(50, 52, 50, 64, red, 4);
+      s += '<rect x="34" y="72" width="32" height="4" fill="' + blue + '" opacity=".75"></rect>';
+      return s;
+    },
+
+    /* 마리아의 구원방주 — 방주 */
+    ark: function (col) {
+      var sky = c(col, 0, "#67C1FF"), blue = c(col, 1, "#046FD9"), navy = c(col, 2, "#171C60");
+      var s = path("M14 62 L86 62 L76 80 L24 80 Z", blue, 2.2, "none");
+      s += line(50, 62, 50, 34, navy, 2);
+      s += '<rect x="50" y="34" width="16" height="7" fill="' + blue + '"></rect>';
+      s += line(50, 46, 62, 46, navy, 1.6);
+      s += '<rect x="62" y="42" width="11" height="5" fill="' + sky + '"></rect>';
+      s += path("M16 58 Q23 51 30 58 Q26 56 22 58 Q19 57 16 58 Z", sky, 1.4, sky);
+      s += circle(48, 50, 3, navy, 1.4, navy);
+      s += path("M48 53 L48 62", navy, 2.4);
+      return s;
+    },
+
+    /* 베이사이드 — 스카풀라와 묵주 */
+    scapularRosary: function (col) {
+      var brown = c(col, 0, "#8B5E3C"), gold = c(col, 1, "#C9A227");
+      var s = '<rect x="34" y="26" width="13" height="24" fill="rgba(139,94,60,.35)" stroke="' + brown + '" stroke-width="1.6"></rect>';
+      s += '<rect x="53" y="26" width="13" height="24" fill="rgba(139,94,60,.35)" stroke="' + brown + '" stroke-width="1.6"></rect>';
+      s += line(47, 26, 53, 26, brown, 1.4);
+      for (var i = 0; i < 10; i++) {
+        var q = pt(50, 74, 13, i * 36);
+        s += circle(q[0], q[1], 2.4, gold, 1.4);
+      }
+      s += line(50, 61, 50, 57, gold, 1.6) + line(47, 59, 53, 59, gold, 1.6);
+      return s;
+    }
+  };
+
+  var api = {
+    art: ART,
+    render: function (mark, size, cls) {
+      var fn = ART[mark && mark.art] || ART.none;
+      var colors = (mark && mark.colors || []).map(function (x) { return x.hex; });
+      var label = ((mark && mark.label) || "표식") + " — " + ((mark && mark.structure) || "구조 도식");
+      return '<svg class="' + (cls || "sym-art") + '" viewBox="0 0 100 100" width="' + (size || 96) +
+        '" height="' + (size || 96) + '" role="img" aria-label="' + escapeAttr(label) + '">' +
+        "<title>" + escapeText(label) + "</title>" + fn(colors) + "</svg>";
+    }
+  };
+
+  function escapeText(s) {
+    return String(s).replace(/[&<>]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]; });
+  }
+  function escapeAttr(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.SymbolArt = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
