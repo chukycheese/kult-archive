@@ -410,7 +410,26 @@ test("표식: 도식 SVG가 유효한 마크업을 돌려준다", () => {
 });
 
 test("표식 없는 단체: none 도식", () => {
+  const gnl = symbols.symbols.find((s) => s.orgId === "gnl");
+  assert.equal(gnl.marks[0].art, "none");
+  assert.match(SymArt.render(gnl.marks[0], 96), /stroke-dasharray/);
+});
+
+test("표식: 기독교복음침례회·생명의말씀선교회 공식 마크 도식", () => {
   const gbcc = symbols.symbols.find((s) => s.orgId === "gbcc");
-  assert.equal(gbcc.marks[0].art, "none");
-  assert.match(SymArt.render(gbcc.marks[0], 96), /stroke-dasharray/);
+  const lwm = symbols.symbols.find((s) => s.orgId === "lwm");
+  assert.equal(gbcc.grade, "A");
+  assert.equal(gbcc.marks[0].art, "ebcGlobeDove");
+  assert.match(gbcc.official.url, /ebcworld\.org/);
+  assert.equal(lwm.grade, "A");
+  assert.equal(lwm.marks[0].art, "lwmGlobeDove");
+  assert.match(lwm.official.url, /jbch\.org/);
+  const gsvg = SymArt.render(gbcc.marks[0], 96);
+  const lsvg = SymArt.render(lwm.marks[0], 96);
+  assert.ok(gsvg.length > 800, "gbcc 도식이 그려져야 함");
+  assert.ok(lsvg.length > 800, "lwm 도식이 그려져야 함");
+  assert.ok(!/NaN|undefined/.test(gsvg + lsvg));
+  assert.notEqual(gsvg, lsvg, "두 단체는 서로 다른 도식");
+  assert.match(gsvg, /1E4C9A|2E74C0/);
+  assert.match(lsvg, /23B2E8|005197/);
 });

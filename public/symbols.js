@@ -277,6 +277,77 @@
       }
       s += line(50, 61, 50, 57, gold, 1.6) + line(47, 59, 53, 59, gold, 1.6);
       return s;
+    },
+
+    /* 기독교복음침례회(EBCWORLD) — 대각 궤도선이 지나는 지구본 위로 날아오르는 비둘기 */
+    ebcGlobeDove: function (col) {
+      var deep = c(col, 0, "#1E4C9A");
+      var mid = c(col, 1, "#2E74C0");
+      var gleam = c(col, 2, "#BFDCF2");
+      var ink = c(col, 3, "#1B1F26");
+      var s = circle(45, 62, 31, deep, 1.4, mid);
+      s += '<ellipse cx="42" cy="70" rx="19" ry="13" fill="#8FC0E8" opacity=".38"></ellipse>';
+      s += '<ellipse cx="45" cy="62" rx="31" ry="13" fill="none" stroke="' + deep + '" stroke-width="1.1" opacity=".45"></ellipse>';
+      s += '<ellipse cx="45" cy="62" rx="14" ry="31" fill="none" stroke="' + deep + '" stroke-width="1.1" opacity=".45"></ellipse>';
+      s += '<path d="M15.6 68.8 Q45 84.3 74.5 55.8" fill="none" stroke="' + gleam + '" stroke-width="1.6" opacity=".85"></path>';
+      s += '<path d="M22.7 46.5 Q45 37.8 72.9 45" fill="none" stroke="' + gleam + '" stroke-width="1.2" opacity=".55"></path>';
+      /* 뒤 날개 — 몸통 뒤로 세운 작은 날개 */
+      s += path("M41 26 C38 17 39 9 45 3 C49 10 51 17 50 24 Z", ink, 2.4, "#ffffff");
+      /* 몸통 — 머리·가슴·부채꼴 꽁지 */
+      s += path("M23 30 C26 23 32 19 37 21 C41 22 43 24 44 27 C50 26 56 26 61 29 " +
+        "C70 29 78 31 79 34 C78 38 70 41 62 41 C54 42 44 41 38 37 C32 35 26 33 23 30 Z",
+        ink, 2.4, "#ffffff");
+      s += line(64, 33, 77, 30, ink, 1.2, ' opacity=".55"');
+      s += line(65, 35, 78, 35, ink, 1.2, ' opacity=".55"');
+      s += line(64, 37, 75, 39, ink, 1.2, ' opacity=".55"');
+      /* 앞 날개 — 위로 치켜든 큰 날개 */
+      s += path("M41 27 C44 14 50 4 58 1 C60 10 62 19 67 27 C58 25 48 25 41 27 Z", ink, 2.4, "#ffffff");
+      s += line(46, 26, 52, 9, ink, 1.2, ' opacity=".55"');
+      s += line(51, 26, 57, 11, ink, 1.2, ' opacity=".55"');
+      s += line(56, 26, 62, 16, ink, 1.2, ' opacity=".55"');
+      return s;
+    },
+
+    /* 생명의말씀선교회 — 위·경선 격자 지구본 앞의 흰 비둘기 */
+    lwmGlobeDove: function (col) {
+      var sea = c(col, 0, "#23B2E8");
+      var navy = c(col, 1, "#005197");
+      var cx = 44, cy = 50, r = 40;
+      var s = circle(cx, cy, r, navy, 1.2, sea);
+      /* 대륙 — 추상 실루엣 */
+      s += path("M14 30 C20 24 30 22 36 26 C42 30 40 36 34 37 C28 38 20 36 16 33 Z", navy, 0, navy);
+      s += path("M44 66 C48 62 55 62 58 66 C61 70 57 75 52 75 C47 75 42 70 44 66 Z", navy, 0, navy);
+      s += path("M10 44 C14 40 20 40 22 44 C24 48 18 51 14 50 C11 49 9 47 10 44 Z", navy, 0, navy);
+      /* 위·경선 격자 */
+      s += '<g stroke="#ffffff" fill="none" stroke-width="1">';
+      s += line(4, 50, 84, 50, "#ffffff", 1);
+      s += line(8, 30, 80, 30, "#ffffff", 1);
+      s += line(8, 70, 80, 70, "#ffffff", 1);
+      s += line(44, 10, 44, 90, "#ffffff", 1);
+      s += '<ellipse cx="44" cy="50" rx="14" ry="40"></ellipse>';
+      s += '<ellipse cx="44" cy="50" rx="28" ry="40"></ellipse>';
+      s += "</g>";
+      /* 꽁지 — 오른쪽 아래로 펼친 깃부채 */
+      s += '<g transform="translate(-3.7 -1) scale(1.06)">';
+      s += path("M63 58 L82 53 Q78.8 58 89 63 Q79.5 65.7 84 75 Q73.5 71.7 72 80 Z", navy, 1.6, "#ffffff");
+      s += line(63, 58, 79.4, 58, navy, 1, ' opacity=".85"');
+      s += line(63, 58, 80.2, 66, navy, 1, ' opacity=".85"');
+      s += line(63, 58, 74, 72.2, navy, 1, ' opacity=".85"');
+      /* 먼 날개 — 오른쪽 위 */
+      s += path("M64 43 L71 19 Q71.7 28.7 79 26 Q75.9 34.3 83 35 Z", navy, 1.6, "#ffffff");
+      s += line(64, 43, 72, 28, navy, 1, ' opacity=".85"');
+      s += line(64, 43, 76.4, 33.9, navy, 1, ' opacity=".85"');
+      /* 가까운 날개 — 위로 편 큰 날개 */
+      s += path("M50 45 L34 21 Q42 25.4 43 13 Q48.3 22.3 52 12 Q54.2 24 60 18 Z", navy, 1.6, "#ffffff");
+      s += line(50, 45, 41.6, 24.6, navy, 1, ' opacity=".85"');
+      s += line(50, 45, 48.2, 21.3, navy, 1, ' opacity=".85"');
+      s += line(50, 45, 54.4, 23.1, navy, 1, ' opacity=".85"');
+      /* 몸통 — 부리·눈 */
+      s += path("M26 50 C27 41 36 37 46 40 C57 43 66 49 70 57 C67 63 56 66 46 64 C36 62 27 56 26 50 Z", navy, 1.8, "#ffffff");
+      s += path("M27 45 L17 49 L27 54 Z", navy, 1.5, "#ffffff");
+      s += circle(31, 47, 1.5, navy, 0, navy);
+      s += "</g>";
+      return s;
     }
   };
 
