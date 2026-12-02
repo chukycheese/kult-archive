@@ -270,7 +270,7 @@ if (locations) {
 const symbols = await json("public/data/symbols.json").catch(() => null);
 if (symbols) {
   const list = symbols.symbols || [];
-  list.length === 20 ? ok("표식 도식 20개 단체") : fail("표식 도식 수", String(list.length));
+  list.length === 22 ? ok("표식 도식 22개 단체") : fail("표식 도식 수", String(list.length));
   if (!/상표/.test(symbols.notice || "") || !/복제/.test(symbols.notice || "")) fail("표식 상표권 고지", "notice");
   else ok("표식 상표권 고지(복제 금지) 포함");
   if (!symbols.grades || !["A", "B", "C", "D"].every((k) => symbols.grades[k])) fail("표식 등급 설명", "grades");
@@ -302,7 +302,7 @@ if (symbols) {
     if (sym.official && !isUrl(sym.official.url)) fail(`표식 공식 URL ${tag}`, sym.official.url);
     if (!sym.official) fail(`표식 공식 링크 없음 ${tag}`, "");
   }
-  seen.size === 20 ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
+  seen.size === 22 ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
   const artsUsed = new Set(list.flatMap((s) => (s.marks || []).map((m) => m.art)).filter((a) => a !== "none"));
   [...artsUsed].every((a) => typeof art[a] === "function") ? ok(`도식 art ${artsUsed.size}종 모두 존재`) : fail("도식 art", "누락");
 }

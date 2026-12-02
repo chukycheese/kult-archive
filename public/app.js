@@ -326,7 +326,9 @@
   function symbolDetailHtml(orgId) {
     var sym = symbolOf(orgId);
     if (!sym) {
-      return '<div class="sym-empty">표식 · 식별 도식 — 이 단체는 표식 조사 대상(20개 단체)에 포함되지 않았습니다. 별도로 확인된 자체 표식이 없습니다.</div>';
+      return '<div class="sym-empty">표식 · 식별 도식 — 이 단체는 표식 조사 대상(' +
+        ((state.symbols && state.symbols.symbols.length) || 0) +
+        '개 단체)에 포함되지 않았습니다. 별도로 확인된 자체 표식이 없습니다.</div>';
     }
     var marks = sym.marks || [];
     var html = "<h3>표식 · 식별 도식 <span class=\"n\">공식 로고 아님 · 근거 " + esc(sym.grade) + "</span></h3>";

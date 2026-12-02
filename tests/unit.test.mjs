@@ -394,8 +394,8 @@ test("CSV 내보내기 = 저장된 locations.csv", async () => {
 });
 
 /* ---------- 표식 도식 ---------- */
-test("표식: 20개 단체 · art 함수 존재", () => {
-  assert.equal(symbols.symbols.length, 20);
+test("표식: 22개 단체 · art 함수 존재", () => {
+  assert.equal(symbols.symbols.length, 22);
   for (const s of symbols.symbols) {
     assert.ok(byId[s.orgId], s.orgId);
     assert.ok(s.marks.length >= 1, s.orgId);
@@ -448,4 +448,25 @@ test("표식: 기독교복음침례회·생명의말씀선교회 공식 마크 �
   assert.notEqual(gsvg, lsvg, "두 단체는 서로 다른 도식");
   assert.match(gsvg, /1E4C9A|2E74C0/);
   assert.match(lsvg, /23B2E8|005197/);
+});
+
+test("표식: 인터콥·사랑제일교회 표식 도식", () => {
+  const intercop = symbols.symbols.find((s) => s.orgId === "intercop");
+  const sarangjeil = symbols.symbols.find((s) => s.orgId === "sarangjeil");
+  assert.equal(intercop.grade, "A");
+  assert.equal(intercop.marks[0].art, "intercopVortex");
+  assert.match(intercop.official.url, /intercp\.net/);
+  assert.equal(sarangjeil.grade, "A");
+  assert.equal(sarangjeil.marks[0].art, "sarangjeilFlame");
+  assert.match(sarangjeil.official.url, /sarangjeil\.com/);
+  const isvg = SymArt.render(intercop.marks[0], 96);
+  const jsvg = SymArt.render(sarangjeil.marks[0], 96);
+  assert.ok(isvg.length > 600, "intercop 도식이 그려져야 함");
+  assert.ok(jsvg.length > 600, "sarangjeil 도식이 그려져야 함");
+  assert.ok(!/NaN|undefined/.test(isvg + jsvg));
+  assert.notEqual(isvg, jsvg, "두 단체는 서로 다른 도식");
+  assert.match(isvg, /E03E6C|8CC63F|00AEEF/);
+  assert.match(isvg, /2B3990/);
+  assert.match(jsvg, /F3B328/);
+  assert.match(jsvg, /E11D48|F97316|FACC15/);
 });

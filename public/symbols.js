@@ -348,6 +348,52 @@
       s += circle(31, 47, 1.5, navy, 0, navy);
       s += "</g>";
       return s;
+    },
+
+    /* 인터콥(InterCP) — 3색 호가 맞물려 도는 원형 볼텍스 고리 + 짙은 남색 코어 */
+    intercopVortex: function (col) {
+      var ring = [c(col, 0, "#E03E6C"), c(col, 1, "#8CC63F"), c(col, 2, "#00AEEF")];
+      var navy = c(col, 3, "#2B3990");
+      var starts = [-142, -22, 98];
+      var s = "";
+      for (var i = 0; i < 3; i++) {
+        var r = i === 1 ? 37.5 : 42;
+        var a0 = pt(50, 50, r, starts[i]);
+        var a1 = pt(50, 50, r, starts[i] + 114);
+        s += '<path d="M' + f(a0[0]) + ' ' + f(a0[1]) + ' A' + r + ' ' + r + ' 0 0 1 ' +
+          f(a1[0]) + ' ' + f(a1[1]) + '" fill="none" stroke="' + ring[i] +
+          '" stroke-width="9" stroke-linecap="round"></path>';
+      }
+      /* 회전 방향을 읽히게 하는 안쪽 호 */
+      s += path("M23 64 A31 31 0 0 1 69 23", INK, 1.2, "none", ' opacity=".22"');
+      /* 중앙 코어 — 짙은 남색 원과 'InterCP' 레터링 */
+      s += circle(50, 50, 21, "#ffffff", 1.1, navy);
+      s += '<text x="50" y="53.4" text-anchor="middle" font-family="system-ui, \'Segoe UI\', Arial, sans-serif" font-size="11" font-weight="700" letter-spacing=".2" fill="#ffffff">InterCP</text>';
+      return s;
+    },
+
+    /* 사랑제일교회 — 펼친 성경 위의 성령 불꽃 세 갈래와 흰 십자가 */
+    sarangjeilFlame: function (col) {
+      var gold = c(col, 0, "#F3B328");
+      var red = c(col, 1, "#E11D48");
+      var orange = c(col, 2, "#F97316");
+      var yellow = c(col, 3, "#FACC15");
+      var edge = "#B97E0C";
+      var s = "";
+      /* 성령의 불꽃 — 세 갈래가 왼쪽으로 비켜 서고 바닥은 책에 가린다 */
+      s += path("M52 80 C44 58 46 30 57 10 C56 26 67 36 65 52 C64 66 59 76 52 80 Z", red, 1.2, red);
+      s += path("M50 80 C44 62 39 42 42 20 C48 40 54 58 55 80 Z", orange, 1, orange);
+      s += path("M48 80 C43 70 37 56 36 36 C42 55 47 68 49 80 Z", yellow, 0.8, yellow);
+      /* 펼친 성경 — 좌우 두 면과 책등 */
+      s += path("M50 70 C41 63 28 61 14 65 L14 80 C28 76 41 78 50 86 Z", edge, 1.5, gold);
+      s += path("M50 70 C59 63 72 61 86 65 L86 80 C72 76 59 78 50 86 Z", edge, 1.5, gold);
+      s += line(50, 70, 50, 86, edge, 1.4);
+      s += path("M21 70.5 C31 69 41 72 47 76", edge, 0.9, "none", ' opacity=".55"');
+      s += path("M79 70.5 C69 69 59 72 53 76", edge, 0.9, "none", ' opacity=".55"');
+      /* 중앙의 흰 십자가 */
+      s += '<rect x="47.5" y="23" width="4.8" height="48" rx=".8" fill="#ffffff"></rect>';
+      s += '<rect x="38.6" y="36" width="22.6" height="4.8" rx=".8" fill="#ffffff"></rect>';
+      return s;
     }
   };
 
