@@ -342,6 +342,48 @@ else fail("wrangler name", "kult-archive 아님");
 if (/"?assets"?\s*:\s*\{[^}]*"?directory"?\s*:\s*"\.\/public"/s.test(wranglerRaw)) ok("wrangler assets = ./public");
 else fail("wrangler assets", "./public 아님");
 
+/* ---------- 5.7 브랜드 자산·OG 메타 ---------- */
+const pngInfo = async (file) => {
+  const buf = await readFile(join(PUBLIC, file)).catch(() => null);
+  if (!buf || buf.length < 24 || buf.subarray(12, 16).toString("latin1") !== "IHDR") return null;
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), bytes: buf.length };
+};
+const brandSvg = await readFile(join(PUBLIC, "favicon.svg"), "utf8").catch(() => "");
+/<svg[^>]*viewBox="0 0 64 64"/.test(brandSvg) && brandSvg.includes("aria-label=\"kult-archive\"")
+  ? ok("favicon.svg = 계시의 전시안 도안")
+  : fail("favicon.svg", "viewBox/aria-label 불일치");
+
+const icoBuf = await readFile(join(PUBLIC, "favicon.ico")).catch(() => null);
+if (!icoBuf) fail("favicon.ico", "없음");
+else {
+  const count = icoBuf.readUInt16LE(4);
+  const icoSizes = [];
+  for (let i = 0; i < count; i++) icoSizes.push(icoBuf.readUInt8(6 + 16 * i));
+  const want = [16, 32, 48];
+  want.every((s) => icoSizes.includes(s))
+    ? ok(`favicon.ico = ${icoSizes.join("/")}px ${count}종`)
+    : fail("favicon.ico 크기", icoSizes.join(","));
+}
+for (const [file, size] of [["apple-touch-icon.png", 180], ["icon-192.png", 192]]) {
+  const info = await pngInfo(file);
+  info && info.w === size && info.h === size ? ok(`${file} = ${size}×${size}`) : fail(file, info ? `${info.w}×${info.h}` : "없음/PNG 아님");
+}
+const ogInfo = await pngInfo("og.png");
+ogInfo && ogInfo.w === 1200 && ogInfo.h === 630 ? ok("og.png = 1200×630") : fail("og.png", ogInfo ? `${ogInfo.w}×${ogInfo.h}` : "없음/PNG 아님");
+
+for (const [name, re] of [
+  ["icon favicon.ico", /<link rel="icon" href="favicon\.ico"/],
+  ["icon favicon.svg", /<link rel="icon" href="favicon\.svg" type="image\/svg\+xml"/],
+  ["apple-touch-icon", /<link rel="apple-touch-icon" href="apple-touch-icon\.png"/],
+  ["og:image 절대 URL", /<meta property="og:image" content="https:\/\/[^"]+\/og\.png">/],
+  ["og:image:width", /<meta property="og:image:width" content="1200">/],
+  ["og:image:height", /<meta property="og:image:height" content="630">/],
+  ["twitter:card", /<meta name="twitter:card" content="summary_large_image">/],
+  ["twitter:image", /<meta name="twitter:image" content="https:\/\/[^"]+\/og\.png">/],
+]) {
+  re.test(indexHtml) ? ok(`메타 ${name}`) : fail("메타 태그", name);
+}
+
 /* ---------- 6. 외부 의존성 0 ---------- */
 const externalRefs = [...indexHtml.matchAll(/<(script|link|img)[^>]+(?:src|href)="([^"]+)"/g)]
   .map((m) => m[2])
