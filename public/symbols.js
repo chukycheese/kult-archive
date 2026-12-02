@@ -394,6 +394,27 @@
       s += '<rect x="47.5" y="23" width="4.8" height="48" rx=".8" fill="#ffffff"></rect>';
       s += '<rect x="38.6" y="36" width="22.6" height="4.8" rx=".8" fill="#ffffff"></rect>';
       return s;
+    },
+
+    /* 다락방(세계복음화전도협회) — 두꺼운 원형 테두리 안의 D 기둥·큰 호와,
+       아래 왼쪽에서 오른쪽 위로 비스듬히 맞물려 올라가는 익투스 물고기 */
+    darakbangSeal: function (col) {
+      /* 씰은 흑백 두 색 인쇄물이라, 어두운 카드 위에서 읽히도록 흰 선으로 그린다. */
+      var ink = c(col, 1, INK);
+      var s = circle(50, 50, 44, ink, 6);
+      s += '<circle cx="50" cy="50" r="41" fill="none" stroke="' + ink +
+        '" stroke-width="1" opacity=".45"></circle>';
+      /* D — 수직 기둥에서 기둥 머리를 돌아 오른쪽으로 감아 내려오는 큰 호 (한 줄기) */
+      s += path("M36.5 74 L36.5 27 C44 21.5 57 20.6 66 23.8 C78 28 84 36 84 47 " +
+        "C84 58 75 71 56 72.5", ink, 6.4);
+      /* 익투스 — 아래 왼쪽 끝에서 오른쪽 위 끝으로 이어지는 물고기 몸통 두 호 */
+      s += path("M44 67 Q58 47 80 42", ink, 3);
+      s += path("M44 67 Q75 66 80 42", ink, 3);
+      /* 꼬리 — 오른쪽 위로 뻗어 D의 호와 맞물리는 작은 지느러미 */
+      s += path("M79 43.5 L86 36 L85 48 Z", ink, 1.3, ink);
+      /* 눈 */
+      s += circle(54, 62, 1.5, ink, 0, ink);
+      return s;
     }
   };
 

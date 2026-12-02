@@ -394,8 +394,8 @@ test("CSV 내보내기 = 저장된 locations.csv", async () => {
 });
 
 /* ---------- 표식 도식 ---------- */
-test("표식: 22개 단체 · art 함수 존재", () => {
-  assert.equal(symbols.symbols.length, 22);
+test("표식: 23개 단체 · art 함수 존재", () => {
+  assert.equal(symbols.symbols.length, 23);
   for (const s of symbols.symbols) {
     assert.ok(byId[s.orgId], s.orgId);
     assert.ok(s.marks.length >= 1, s.orgId);
@@ -469,4 +469,22 @@ test("표식: 인터콥·사랑제일교회 표식 도식", () => {
   assert.match(isvg, /2B3990/);
   assert.match(jsvg, /F3B328/);
   assert.match(jsvg, /E11D48|F97316|FACC15/);
+});
+
+test("표식: 다락방(세계복음화전도협회) 원형 씰 도식", () => {
+  const darakbang = symbols.symbols.find((s) => s.orgId === "darakbang");
+  assert.ok(darakbang, "다락방 표식 항목");
+  assert.equal(darakbang.grade, "A");
+  assert.equal(darakbang.marks[0].art, "darakbangSeal");
+  assert.match(darakbang.marks[0].label, /세계복음화전도협회/);
+  assert.match(darakbang.official.url, /weea\.kr/);
+  assert.ok(darakbang.meanings.some((m) => /익투스/.test(m)), "익투스 서술");
+  assert.match(symbols.scope, /23개 단체/);
+  assert.ok(!/다락방/.test(symbols.scope), "다락방은 제외 목록에서 빠져야 함");
+  const svg = SymArt.render(darakbang.marks[0], 96);
+  assert.ok(svg.length > 500, "도식이 그려져야 함");
+  assert.ok(!/NaN|undefined/.test(svg));
+  assert.match(svg, /viewBox="0 0 100 100"/);
+  assert.equal((svg.match(/<circle/g) || []).length >= 3, true, "고리·눈 원");
+  assert.match(svg, /#FFFFFF/);
 });
