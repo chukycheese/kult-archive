@@ -824,6 +824,7 @@
           var stateLabel = c.state === "확정" || c.state === "해산확정" ? '<span class="state final">' + esc(c.state === "해산확정" ? "해산 확정" : "확정") + "</span>"
             : c.state === "1심" ? '<span class="state pending">1심</span>'
             : c.state === "진행중" ? '<span class="state pending">재판 중</span>'
+            : c.state === "수사" ? '<span class="state pending">수사 중</span>'
             : c.state === "불기소" ? '<span class="state clear">불기소</span>'
             : '<span class="state civil">' + esc(c.state) + "</span>";
           return "<li><span class=\"when\">" + esc(dateShort(c.date)) + "</span>" + esc(c.title) +

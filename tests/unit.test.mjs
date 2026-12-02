@@ -160,6 +160,22 @@ test("법원 상태 요약", () => {
   assert.equal(C.courtState(byId.cheonbu).hasFinal, false);
 });
 
+test("신천지 2026 진행 사건은 미확정으로 표기", () => {
+  const scj = byId.scj;
+  const y2026 = scj.cases.filter((c) => c.date.startsWith("2026"));
+  assert.ok(y2026.some((c) => c.date === "2026-01-30" && c.state === "수사"), "압수수색(수사 단계)");
+  assert.ok(y2026.some((c) => c.date === "2026-06-29" && c.state === "진행중"), "구속기소");
+  assert.ok(y2026.some((c) => c.date === "2026-12-01" && c.state === "진행중"), "보석 허가");
+  assert.ok(
+    !y2026.some((c) => c.date !== "2026-02-25" && (c.state === "확정" || c.state === "해산확정")),
+    "2026년 수사·재판 사건을 확정으로 적지 않는다"
+  );
+  assert.match(scj.caution, /미확정/);
+  const pending = rulings.pending.find((p) => p.org === "scj" && p.name.includes("이만희"));
+  assert.match(pending.status, /보석/);
+  assert.match(pending.detail, /1심 진행 중/);
+});
+
 test("날짜 표기·정렬", () => {
   assert.equal(C.formatDate("2026-06-29"), "2026. 6. 29.");
   assert.equal(C.formatDate("2026-10-00"), "2026년");

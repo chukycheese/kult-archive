@@ -260,6 +260,15 @@ def run_desktop(browser, errors):
     page.click("#detail-close")
     page.wait_for_timeout(150)
 
+    page.eval_on_selector('#org-grid .card[data-org="scj"]', "e => e.click()")
+    page.wait_for_timeout(250)
+    scj_body = page.inner_text("#detail-body")
+    check("신천지 상세: 합수본 수사 단계 표시", "수사 중" in scj_body and "압수수색" in scj_body, scj_body[:80])
+    check("신천지 상세: 2026 보석 허가(불구속) 반영", "보석" in scj_body and "불구속" in scj_body, "")
+    check("신천지 상세: 미확정 주의 문구", "1심 재판이 진행 중인 미확정" in scj_body, "")
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+
     scroll_to(page, "#view-archive .section-head", 62)
     page.screenshot(path=str(SHOTS / "desktop-1280x800-archive.png"))
 
