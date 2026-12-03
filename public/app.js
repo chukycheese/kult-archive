@@ -18,6 +18,11 @@
     checks: [],
     symbols: null,
     locations: null,
+    fronts: null,
+    frontQ: "",
+    frontField: "all",
+    frontOrg: "all",
+    frontLink: "all",
     kmap: null,
     mapKind: "all",
     mapSelected: null,
@@ -26,6 +31,22 @@
   };
 
   var LEVEL_TONE = { "이단": "high", "이단성": "mid", "예의주시": "low", "참여자제": "low", "미규정": "none" };
+
+  /* ---------- 위장·유관 도감: 관계 유형·분야 조회 ---------- */
+  function frontLinkOf(id) {
+    var list = (state.fronts && state.fronts.linkTypes) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return { id: id, label: id, tone: "neutral", desc: "" };
+  }
+  function frontFieldOf(id) {
+    var list = (state.fronts && state.fronts.fields) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return { id: id, label: id, icon: "•" };
+  }
+  function frontOrgName(g) {
+    var o = orgById(g.orgId);
+    return o ? (o.short || o.name) : g.orgId;
+  }
   var TRADITION_LABEL = { "기독교": "기독교계", "비기독교": "비기독교 신흥종교" };
 
   function esc(s) {
@@ -133,6 +154,17 @@
     var nonChristian = state.data.orgs.filter(isNonChristian).length;
     var sub = $("#archive-sub");
     if (sub) sub.textContent = state.data.orgs.length + "개 단체(기독교계 " + (state.data.orgs.length - nonChristian) + " · 비기독교 " + nonChristian + ") + 부록 " + state.data.appendix.length;
+    var fronts = (state.fronts && state.fronts.groups) || [];
+    var fstat = $("#stat-fronts");
+    if (fstat) fstat.textContent = String(fronts.length);
+    var fcn = $("#front-callout-n");
+    if (fcn) fcn.textContent = String(fronts.length);
+    var fsub = $("#fronts-sub");
+    if (fsub && fronts.length) {
+      var ids = {};
+      fronts.forEach(function (g) { ids[g.orgId] = 1; });
+      fsub.textContent = fronts.length + "개 기관 · " + Object.keys(ids).length + "개 모체 단체";
+    }
     var lsub = $("#lineage-sub");
     if (lsub) lsub.textContent = state.data.streams.length + "개 흐름 · " + state.data.lineage.nodes.length + "개 노드";
   }
@@ -357,6 +389,151 @@
       '<a href="#symbol-section">표식 도식 모아보기</a></div>';
     html += "</div></div>";
     return html;
+  }
+
+  /* ---------- 위장·유관 도감 ---------- */
+  function frontBadges(g) {
+    var lt = frontLinkOf(g.relation);
+    return '<span class="badge ' + esc(lt.tone || "neutral") + '">' + esc(lt.label) + "</span>" +
+      '<span class="badge none" title="근거 수준">근거 ' + esc(g.certainty) + "</span>";
+  }
+
+  function frontCardHtml(g) {
+    var f = frontFieldOf(g.field);
+    return '<article class="front-card lt-' + esc(g.relation) + '" data-front="' + esc(g.id) + '">' +
+      '<div class="front-top"><span class="chip">' + esc((f.icon ? f.icon + " " : "") + f.label) + "</span>" + frontBadges(g) + "</div>" +
+      '<h3><button type="button" class="front-open" data-front="' + esc(g.id) + '" aria-label="' + esc(g.name) + " 관계·출처 보기" + '">' + esc(g.name) + "</button>" +
+      (g.nameEn ? '<span class="front-en">' + esc(g.nameEn) + "</span>" : "") + "</h3>" +
+      '<p class="front-surface">' + esc(g.surface) + "</p>" +
+      '<p class="front-rel"><strong>연관</strong> ' + esc(g.link) + "</p>" +
+      '<div class="front-foot"><button type="button" class="front-org" data-org="' + esc(g.orgId) + '">모체 · ' + esc(frontOrgName(g)) + "</button>" +
+      '<span class="front-src">출처 ' + g.sources.length + "</span>" +
+      (g.official ? '<a class="front-off" href="' + esc(g.official.url) + '" target="_blank" rel="noopener">공식 →</a>' : "") +
+      "</div></article>";
+  }
+
+  function renderFrontStatic() {
+    var data = state.fronts;
+    if (!data) return;
+    var notice = $("#front-notice-body");
+    if (notice && !notice.getAttribute("data-ready")) {
+      notice.innerHTML = esc(data.notice) + '<span class="front-scope">' + esc(data.scope) + "</span>";
+      notice.setAttribute("data-ready", "1");
+    }
+    var legend = $("#front-legend");
+    if (legend && !legend.getAttribute("data-ready")) {
+      legend.innerHTML = '<h3 class="block-title">관계 유형 · 근거 수준 <span class="mini">읽는 법</span></h3><div class="front-legend-grid">' +
+        data.linkTypes.map(function (l) {
+          return '<div class="front-lg"><span class="badge ' + esc(l.tone) + '">' + esc(l.label) + "</span><p>" + esc(l.desc) + "</p></div>";
+        }).join("") + '</div><p class="front-certainty">근거 수준 — ' +
+        Object.keys(data.certainties || {}).map(function (k) {
+          return "<strong>" + esc(k) + "</strong> " + esc(data.certainties[k]);
+        }).join(" · ") + "</p>";
+      legend.setAttribute("data-ready", "1");
+    }
+    var notes = $("#front-notes");
+    if (notes && !notes.getAttribute("data-ready")) {
+      var lines = [
+        data.caution,
+        "관계 유형과 근거 수준을 함께 보세요. 같은 기관이라도 '공식 산하'와 '언론 지적'은 무게가 다릅니다.",
+        "'공식 산하·유관'은 모체가 관계를 숨기지 않는다는 뜻이지, 활동이 문제없다는 판정이 아닙니다.",
+        "기관명이 같아도 다른 단체일 수 있습니다. 연결된 모체 단체와 출처를 확인하세요."
+      ].filter(Boolean);
+      notes.innerHTML = "<h3>이 도감을 읽는 법</h3><ul>" + lines.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+      notes.setAttribute("data-ready", "1");
+    }
+  }
+
+  function renderFronts() {
+    var data = state.fronts;
+    if (!data) {
+      var g0 = $("#front-grid");
+      if (g0) g0.innerHTML = '<p class="empty">도감 데이터를 불러오지 못했습니다.</p>';
+      return;
+    }
+    var groups = data.groups || [];
+    renderFrontStatic();
+
+    var orgSel = $("#ff-org");
+    if (orgSel && !orgSel.getAttribute("data-ready")) {
+      var counts = {};
+      groups.forEach(function (g) { counts[g.orgId] = (counts[g.orgId] || 0) + 1; });
+      var ids = Object.keys(counts).sort(function (a, b) {
+        var oa = orgById(a), ob = orgById(b);
+        return String(oa ? (oa.short || oa.name) : a).localeCompare(String(ob ? (ob.short || ob.name) : b), "ko");
+      });
+      orgSel.innerHTML = '<option value="all">전체 모체 (' + groups.length + ")</option>" + ids.map(function (id) {
+        var o = orgById(id);
+        return '<option value="' + esc(id) + '">' + esc(o ? (o.short || o.name) : id) + " (" + counts[id] + ")";
+      }).join("");
+      orgSel.setAttribute("data-ready", "1");
+    }
+    if (orgSel) orgSel.value = state.frontOrg;
+
+    var fieldCount = {};
+    groups.forEach(function (g) { fieldCount[g.field] = (fieldCount[g.field] || 0) + 1; });
+    var fieldBox = $("#ff-field");
+    if (fieldBox) {
+      fieldBox.innerHTML = '<button type="button" data-ff-field="all" aria-pressed="' + (state.frontField === "all") + '">전체 분야</button>' +
+        data.fields.filter(function (f) { return fieldCount[f.id]; }).map(function (f) {
+          return '<button type="button" data-ff-field="' + esc(f.id) + '" aria-pressed="' + (state.frontField === f.id) + '">' +
+            esc((f.icon ? f.icon + " " : "") + f.label) + " " + fieldCount[f.id] + "</button>";
+        }).join("");
+    }
+
+    var linkCount = {};
+    groups.forEach(function (g) { linkCount[g.relation] = (linkCount[g.relation] || 0) + 1; });
+    var linkBox = $("#ff-link");
+    if (linkBox) {
+      linkBox.innerHTML = '<button type="button" data-ff-link="all" aria-pressed="' + (state.frontLink === "all") + '">전체 관계</button>' +
+        data.linkTypes.filter(function (l) { return linkCount[l.id]; }).map(function (l) {
+          return '<button type="button" data-ff-link="' + esc(l.id) + '" aria-pressed="' + (state.frontLink === l.id) + '">' +
+            esc(l.label) + " " + linkCount[l.id] + "</button>";
+        }).join("");
+    }
+
+    var list = C.filterFrontGroups(groups, {
+      q: state.frontQ, field: state.frontField, org: state.frontOrg, link: state.frontLink, orgLookup: orgMap()
+    });
+    $("#front-count").textContent = String(list.length);
+    $("#front-grid").innerHTML = list.map(frontCardHtml).join("");
+    $("#front-empty").hidden = list.length !== 0;
+  }
+
+  function openFrontDetail(id) {
+    var data = state.fronts;
+    if (!data) return;
+    var g = null;
+    data.groups.forEach(function (x) { if (x.id === id) g = x; });
+    if (!g) return;
+    var org = orgById(g.orgId);
+    var lt = frontLinkOf(g.relation), f = frontFieldOf(g.field);
+    var pairs = [
+      ["모체 단체", org ? (org.short || org.name) : g.orgId],
+      ["분야", (f.icon ? f.icon + " " : "") + f.label],
+      ["관계 유형", lt.label],
+      ["근거 수준", g.certainty + " — " + ((data.certainties || {})[g.certainty] || "")],
+      ["설립·확인", g.founded],
+      ["다른 이름", (g.aliases || []).join(", ")]
+    ];
+    var html = '<p class="lede-line">' + esc(g.surface) + "</p>" + factsHtml(pairs);
+    html += "<h3>실제 연관성 <span class=\"n\">식별 포인트</span></h3><p>" + esc(g.link) + "</p>";
+    if (g.signals && g.signals.length) {
+      html += "<h3>식별 신호 <span class=\"n\">" + g.signals.length + "가지</span></h3><ul>" +
+        g.signals.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
+    }
+    if (g.caution) html += '<div class="caution-box"><strong>주의</strong> ' + esc(g.caution) + "</div>";
+    if (g.sources && g.sources.length) {
+      html += "<h3>출처 <span class=\"n\">" + g.sources.length + "건</span></h3><ul class=\"src-list\">" +
+        g.sources.map(function (s) {
+          return '<li><span class="outlet">' + esc(s.outlet) + '</span><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' +
+            esc(s.title) + "</a>" + (s.date ? '<span style="color:var(--muted);font-size:10.5px;white-space:nowrap">' + esc(dateShort(s.date)) + "</span>" : "") + "</li>";
+        }).join("") + "</ul>";
+    }
+    html += '<div class="front-detail-links">' +
+      (g.official ? '<a href="' + esc(g.official.url) + '" target="_blank" rel="noopener">' + esc(g.official.label) + " →</a>" : "") +
+      (org ? '<button type="button" class="linkish" data-org="' + esc(g.orgId) + '">모체 단체 기록 열기 →</button>' : "") + "</div>";
+    openDialog(html, "위장·유관 도감 · " + f.label, g.name);
   }
 
   /* ---------- 거점 지도 ---------- */
@@ -816,6 +993,16 @@
     ];
     var html = '<p class="lede-line">' + esc(item.summary) + "</p>" + factsHtml(pairs) + symbolDetailHtml(item.id);
 
+    var frontsOfOrg = (state.fronts ? state.fronts.groups : []).filter(function (g) { return g.orgId === item.id; });
+    if (frontsOfOrg.length) {
+      html += "<h3>위장·유관 기관 <span class=\"n\">" + frontsOfOrg.length + "곳</span></h3><ul class=\"front-org-list\">" +
+        frontsOfOrg.map(function (g) {
+          var lt = frontLinkOf(g.relation);
+          return "<li><button type=\"button\" class=\"linkish\" data-front=\"" + esc(g.id) + "\">" + esc(g.name) + "</button> " +
+            '<span class="badge ' + esc(lt.tone) + '">' + esc(lt.label) + "</span></li>";
+        }).join("") + "</ul>";
+    }
+
     if (item.doctrine && item.doctrine.length) {
       html += "<h3>" + (nonChristian ? "교리·주장 <span class=\"n\">핵심 내용</span>" : isCatholicRuled(item) ? "주장·논란 <span class=\"n\">교회가 지적한 지점</span>" : "교리 문제 <span class=\"n\">지적된 지점</span>") + "</h3><ul>" +
         item.doctrine.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>";
@@ -915,7 +1102,7 @@
   }
 
   /* ---------- 보기 전환 ---------- */
-  var VIEWS = ["lineage", "archive", "map", "rulings", "tactics"];
+  var VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics"];
   function setView(view, opts) {
     if (VIEWS.indexOf(view) === -1) view = "lineage";
     state.view = view;
@@ -1016,6 +1203,47 @@
       if (card) { e.preventDefault(); openOrgDetail(card.getAttribute("data-org")); }
     });
 
+    // 위장·유관 도감
+    var fq = $("#fq");
+    if (fq) {
+      var ftimer = null;
+      fq.addEventListener("input", function () {
+        clearTimeout(ftimer);
+        ftimer = setTimeout(function () {
+          state.frontQ = fq.value.trim();
+          $("#fq-clear").hidden = !state.frontQ;
+          renderFronts();
+        }, 110);
+      });
+      $("#fq-clear").addEventListener("click", function () {
+        fq.value = ""; state.frontQ = ""; $("#fq-clear").hidden = true; renderFronts(); fq.focus();
+      });
+      $("#ff-org").addEventListener("change", function (e) { state.frontOrg = e.target.value; renderFronts(); });
+      $("#ff-field").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-ff-field]");
+        if (!b) return;
+        state.frontField = b.getAttribute("data-ff-field");
+        renderFronts();
+      });
+      $("#ff-link").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-ff-link]");
+        if (!b) return;
+        state.frontLink = b.getAttribute("data-ff-link");
+        renderFronts();
+      });
+      $("#front-reset").addEventListener("click", function () {
+        state.frontQ = ""; state.frontField = "all"; state.frontOrg = "all"; state.frontLink = "all";
+        fq.value = ""; $("#fq-clear").hidden = true; $("#ff-org").value = "all";
+        renderFronts();
+      });
+    }
+    document.addEventListener("click", function (e) {
+      var go = e.target.closest ? e.target.closest("[data-goto-view]") : null;
+      if (go) { e.preventDefault(); setView(go.getAttribute("data-goto-view")); return; }
+      if (e.target.closest && (e.target.closest("a") || e.target.closest("[data-org]"))) return;
+      var fc = e.target.closest ? e.target.closest("[data-front]") : null;
+      if (fc) { e.preventDefault(); openFrontDetail(fc.getAttribute("data-front")); }
+    });
     // 판결 필터
     $("#court-chips").addEventListener("click", function (e) {
       var b = e.target.closest("[data-court]");
@@ -1146,7 +1374,8 @@
       load("data/tactics.json"),
       load("data/symbols.json").catch(function () { return null; }),
       load("data/locations.geojson").catch(function () { return null; }),
-      load("data/korea-map.json").catch(function () { return null; })
+      load("data/korea-map.json").catch(function () { return null; }),
+      load("data/front-groups.json").catch(function () { return null; })
     ]).then(function (res) {
       state.data = {
         orgs: res[0].orgs,
@@ -1160,12 +1389,14 @@
       state.symbols = res[4];
       state.locations = res[5];
       state.kmap = res[6];
+      state.fronts = res[7];
       normalizeAppendix();
       renderStats();
       renderFilterOptions();
       renderLineage();
       renderArchive();
       renderSymbols();
+      renderFronts();
       renderMapBase();
       renderRulings();
       renderTactics();

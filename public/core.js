@@ -325,6 +325,64 @@
     return rows.join("\n") + "\n";
   }
 
+  /* ---------- 위장·유관 도감 ---------- */
+  function matchesText(haystack, rawQuery) {
+    var query = norm(rawQuery);
+    if (!query) return true;
+    var hay = norm(haystack);
+    var choHay = chosung(hay);
+    return query.split(" ").every(function (term) {
+      if (!term) return true;
+      if (isChosungQuery(term)) return choHay.indexOf(term) !== -1;
+      if (hay.indexOf(term) !== -1) return true;
+      return chosung(term) !== term && choHay.indexOf(chosung(term)) !== -1;
+    });
+  }
+
+  function frontHaystack(group, org) {
+    var parts = [group.name, group.nameEn, group.surface, group.link, group.certainty];
+    if (Array.isArray(group.aliases)) parts = parts.concat(group.aliases);
+    if (Array.isArray(group.signals)) parts = parts.concat(group.signals);
+    if (org) {
+      parts.push(org.name, org.short);
+      if (Array.isArray(org.aliases)) parts = parts.concat(org.aliases);
+    }
+    return parts.filter(Boolean).join(" ");
+  }
+
+  function frontRelevance(group, org, rawQuery) {
+    var query = norm(rawQuery);
+    if (!query) return 0;
+    var hay = norm(frontHaystack(group, org));
+    var nameHay = norm([group.name, group.nameEn].concat(group.aliases || []).join(" "));
+    var orgHay = org ? norm([org.name, org.short].join(" ")) : "";
+    var terms = query.split(" ").filter(Boolean);
+    var direct = terms.every(function (t) { return hay.indexOf(t) !== -1; });
+    if (!direct) return 1;
+    if (terms.every(function (t) { return nameHay.indexOf(t) !== -1; })) return 3;
+    if (orgHay && terms.every(function (t) { return orgHay.indexOf(t) !== -1; })) return 2.5;
+    return 2;
+  }
+
+  /* 분야·모체·관계 유형으로 거르고, 검색어가 있으면 이름 → 모체 → 본문 순으로 정렬한다. */
+  function filterFrontGroups(groups, options) {
+    var opts = options || {};
+    var lookup = opts.orgLookup || {};
+    var list = (groups || []).filter(function (g) {
+      if (opts.field && opts.field !== "all" && g.field !== opts.field) return false;
+      if (opts.org && opts.org !== "all" && g.orgId !== opts.org) return false;
+      if (opts.link && opts.link !== "all" && g.relation !== opts.link) return false;
+      if (opts.q && !matchesText(frontHaystack(g, lookup[g.orgId]), opts.q)) return false;
+      return true;
+    });
+    if (opts.q && norm(opts.q)) {
+      list = list.map(function (g, i) {
+        return { g: g, i: i, r: frontRelevance(g, lookup[g.orgId], opts.q) };
+      }).sort(function (a, b) { return b.r - a.r || a.i - b.i; }).map(function (x) { return x.g; });
+    }
+    return list;
+  }
+
   function allSources(items) {
     var seen = {};
     var out = [];
@@ -363,6 +421,10 @@
     buildMatrix: buildMatrix,
     countRulings: countRulings,
     countCases: countCases,
+    matchesText: matchesText,
+    frontHaystack: frontHaystack,
+    frontRelevance: frontRelevance,
+    filterFrontGroups: filterFrontGroups,
     allSources: allSources
   };
 });

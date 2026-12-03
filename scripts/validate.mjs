@@ -329,10 +329,67 @@ if (kmap) {
 }
 
 /* ---------- 5.3 내보내기 링크 ---------- */
-for (const href of ["data/locations.geojson", "data/locations.csv", "data/orgs.json", "data/symbols.json"]) {
+for (const href of ["data/locations.geojson", "data/locations.csv", "data/orgs.json", "data/symbols.json", "data/front-groups.json"]) {
   if (!indexHtml.includes(`href="${href}"`)) fail("내보내기 링크", href);
 }
-ok("내보내기 링크 4종(GeoJSON·CSV·orgs·symbols)");
+ok("내보내기 링크 5종(GeoJSON·CSV·orgs·symbols·front-groups)");
+
+/* ---------- 5.4 위장·유관 도감 ---------- */
+let fronts = null;
+try { fronts = await json("public/data/front-groups.json"); } catch (e) { fail("front-groups.json", e.message); }
+if (fronts) {
+  const groups = fronts.groups || [];
+  groups.length >= 30 ? ok(`위장·유관 기관 ${groups.length}건 (>=30)`) : fail("위장·유관 기관 수", `${groups.length}건`);
+  const FIELD_IDS = new Set((fronts.fields || []).map((f) => f.id));
+  const LINK_IDS = new Set((fronts.linkTypes || []).map((l) => l.id));
+  const CERT_IDS = new Set(Object.keys(fronts.certainties || {}));
+  FIELD_IDS.size >= 6 ? ok(`도감 분야 ${FIELD_IDS.size}종`) : fail("도감 분야", String(FIELD_IDS.size));
+  LINK_IDS.size === 4 ? ok(`도감 관계 유형 ${LINK_IDS.size}종`) : fail("도감 관계 유형", String(LINK_IDS.size));
+  ["A", "B", "C", "D"].every((k) => CERT_IDS.has(k)) ? ok("도감 근거 수준 A~D") : fail("도감 근거 수준", "A~D 누락");
+  if (!fronts.notice || fronts.notice.length < 60) fail("도감 안내문", "notice");
+  else if (!/판결|법적/.test(fronts.notice)) fail("도감 안내문", "법적 구분 없음");
+  else ok("도감 안내문(관계 유형·근거 구분)");
+  if (!fronts.caution || fronts.caution.length < 40 || !/판결/.test(fronts.caution)) fail("도감 주의문", "caution");
+  else ok("도감 주의문(판결·수사 구분)");
+
+  const BLOCKED_OUTLETS = ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파뉴스", "민들레"];
+  const ids = new Set();
+  const usedOrgs = new Set();
+  for (const g of groups) {
+    const tag = g.id || g.name || "(id 없음)";
+    if (!g.id) fail("도감 id 누락", tag);
+    if (ids.has(g.id)) fail("도감 id 중복", g.id);
+    ids.add(g.id);
+    if (!g.name || g.name.length < 2) fail(`도감 기관명 ${tag}`, String(g.name || ""));
+    if (!ALL_ORG_IDS.has(g.orgId)) fail(`도감 모체 orgId ${tag}`, String(g.orgId));
+    usedOrgs.add(g.orgId);
+    if (!FIELD_IDS.has(g.field)) fail(`도감 분야 값 ${tag}`, String(g.field));
+    if (!LINK_IDS.has(g.relation)) fail(`도감 관계 유형 값 ${tag}`, String(g.relation));
+    if (!CERT_IDS.has(g.certainty)) fail(`도감 근거 수준 값 ${tag}`, String(g.certainty));
+    if (!g.surface || g.surface.length < 30) fail(`도감 겉으로 내세우는 활동 부족 ${tag}`, String(g.surface || "").length);
+    if (!g.link || g.link.length < 50) fail(`도감 실제 연관성 부족 ${tag}`, String(g.link || "").length);
+    if (!Array.isArray(g.signals) || g.signals.length < 2) fail(`도감 식별 신호 ${tag}`, String((g.signals || []).length));
+    else for (const s of g.signals) if (String(s).length < 10) fail(`도감 식별 신호 내용 ${tag}`, String(s));
+    if (!Array.isArray(g.sources) || g.sources.length === 0) fail(`도감 출처 없음 ${tag}`, "sources");
+    for (const s of g.sources || []) {
+      if (!s.outlet || !s.title) fail(`도감 출처 필드 ${tag}`, JSON.stringify(s));
+      if (!isUrl(s.url)) fail(`도감 출처 URL ${tag}`, s.url);
+      if (s.date && !isDate(s.date)) fail(`도감 출처 날짜 ${tag}`, s.date);
+      for (const banned of BLOCKED_OUTLETS) {
+        if (String(s.outlet).includes(banned)) fail(`도감 제외 매체 ${tag}`, s.outlet);
+      }
+    }
+    if (g.official && !isUrl(g.official.url)) fail(`도감 공식 URL ${tag}`, g.official.url);
+    if (g.founded && !/^\d{4}(년대)?$/.test(String(g.founded))) fail(`도감 설립 표기 ${tag}`, String(g.founded));
+  }
+  usedOrgs.size >= 7 ? ok(`도감 모체 단체 ${usedOrgs.size}곳 (>=7)`) : fail("도감 모체 단체", String(usedOrgs.size));
+  const relMix = new Set(groups.map((g) => g.relation));
+  relMix.size >= 3 ? ok(`도감 관계 유형 분포 ${relMix.size}종`) : fail("도감 관계 유형 분포", String(relMix.size));
+  const certMix = new Set(groups.map((g) => g.certainty));
+  certMix.size >= 2 ? ok(`도감 근거 수준 분포 ${[...certMix].sort().join("/")}`) : fail("도감 근거 수준 분포", String(certMix.size));
+  const srcCount = groups.reduce((n, g) => n + g.sources.length, 0);
+  ok(`도감 출처 ${srcCount}건`);
+}
 if (!/locations\.geojson/.test(appJs) || !/data\/korea-map\.json/.test(appJs)) fail("앱 데이터 로드", "locations/korea-map");
 else ok("앱이 거점·지도 데이터를 불러옴");
 
@@ -413,12 +470,14 @@ for (const f of files) {
 leaks.length === 0 ? ok(`개인정보 문자열 0 (public/ ${files.length}개 파일)`) : fail("개인정보 노출", leaks.join(" | "));
 
 /* ---------- 8. 접근성·구조 기초 ---------- */
-for (const id of ["tab-lineage", "tab-archive", "tab-map", "tab-rulings", "tab-tactics", "view-lineage", "view-archive", "view-map", "view-rulings", "view-tactics", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section"]) {
+for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "front-count", "front-legend", "front-notes"]) {
   if (!indexHtml.includes(`id="${id}"`)) fail("필수 요소 id", id);
 }
 ok("필수 탭·뷰·다이얼로그 id 존재");
-if ((indexHtml.match(/role="tab"/g) || []).length === 5) ok("탭 role 5개");
+if ((indexHtml.match(/role="tab"/g) || []).length === 6) ok("탭 role 6개");
 else fail("탭 role", String((indexHtml.match(/role="tab"/g) || []).length));
+if (!/data\/front-groups\.json/.test(appJs)) fail("앱 도감 데이터 로드", "front-groups.json");
+else ok("앱이 도감 데이터를 불러옴");
 if (!/<html lang="ko">/.test(indexHtml)) fail("html lang", "ko 아님");
 else ok('html lang="ko"');
 
