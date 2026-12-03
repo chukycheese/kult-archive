@@ -239,7 +239,7 @@ test("계통 구분", () => {
   assert.equal(C.traditionOf(byId.jeungsando), "비기독교");
   assert.equal(C.traditionOf(byId.danworld), "비기독교");
   const ids = C.filterItems(orgs.orgs, { tradition: "비기독교" }).map((o) => o.id).sort();
-  assert.deepEqual(ids, ["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo"]);
+  assert.deepEqual(ids, ["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo", "yeongche"]);
   assert.ok(!C.filterItems(orgs.orgs, { tradition: "기독교" }).some((o) => o.tradition !== "기독교"));
 });
 
@@ -256,7 +256,7 @@ test("비기독교 단체는 교단 규정 필터에서 제외", () => {
 
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 27);
+  assert.equal(orgs.orgs.length, 28);
   assert.equal(orgs.appendix.length, 4);
   assert.ok(!orgs.appendix.some((a) => a.id === "mormon" || a.id === "jeonneung"), "부록 중복");
   assert.ok(byId.mormon && byId.jeonneung, "본문 승격");
@@ -308,6 +308,41 @@ test("개인정보 문자열이 공개 자산에 없음", async () => {
     for (const needle of forbidden) assert.ok(!text.includes(needle), `${f} contains ${needle}`);
     assert.ok(!phoneRe.test(text), `${f} contains phone number`);
   }
+});
+
+/* ---------- 지리산 영체마을 ---------- */
+test("영체마을: 비기독교 카드 · 이단 배지 없음 · 미확정 구분", () => {
+  const yc = byId.yeongche;
+  assert.ok(yc, "영체마을 카드");
+  assert.equal(yc.tradition, "비기독교");
+  assert.equal(yc.stream, "healing");
+  assert.equal(yc.denomRulings.length, 0, "개신교 교단 결의 없음");
+  assert.ok(yc.badges.includes("사회적 논란"), String(yc.badges));
+  assert.ok(!yc.badges.includes("이단"), "이단 배지를 쓰지 않는다");
+  assert.equal(C.topLevel(yc), "미규정");
+  assert.match(yc.summary, /영체/);
+  assert.match(yc.summary, /미확정|의혹/);
+  assert.match(yc.caution, /미확정|의혹/);
+  assert.match(yc.caution, /특정 단체를 명시하지 않았/);
+  assert.ok(yc.cases.length >= 2, String(yc.cases.length));
+  assert.ok(yc.cases.every((c) => c.state === "수사"), "수사 단계로만 적는다");
+  assert.ok(yc.sources.length >= 5, String(yc.sources.length));
+  assert.ok(yc.sources.some((s) => /스트레이트/.test(s.outlet)));
+  assert.ok(yc.sources.some((s) => s.date === "2016-06-13"), "자운선가 2016 보도");
+  assert.equal(C.matchesQuery(yc, "영체마을"), true);
+  assert.equal(C.matchesQuery(yc, "자운선가"), true);
+  assert.equal(C.matchesQuery(yc, "ㅇㅊㅁㅇ"), true);
+  assert.equal(C.filterItems(orgs.orgs, { q: "영체" })[0].id, "yeongche", "직접 일치가 첫 카드");
+  const node = lineage.nodes.find((n) => n.org === "yeongche");
+  assert.ok(node, "계보 노드");
+  assert.equal(node.stream, "healing");
+  assert.ok(lineage.streams.some((s) => s.id === "healing"));
+  const loc = locations.features.find((f) => f.properties.orgId === "yeongche");
+  assert.ok(loc, "거점");
+  assert.equal(loc.properties.region, "경남");
+  assert.ok(["시군구", "일대(추정)", "부지(일대)"].includes(loc.properties.precision), loc.properties.precision);
+  assert.match(loc.properties.note, /주거|좌표/);
+  assert.ok(tactics.routes.some((r) => r.id === "healing"), "포교 수법 힐링 경로");
 });
 
 /* ---------- 거점 지도 ---------- */
@@ -368,7 +403,7 @@ test("거점 필터: 흐름·계통·종류", () => {
   const guwon = C.filterLocations(locations.features, lookup, { stream: "guwonpa" });
   assert.deepEqual(guwon.map((f) => f.properties.orgId).sort(), ["gbcc", "gnl", "lwm"]);
   const nonChristian = C.filterLocations(locations.features, lookup, { tradition: "비기독교" });
-  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "jeungsando", "sgi", "tenrikyo"]);
+  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "jeungsando", "sgi", "tenrikyo", "yeongche"]);
   assert.equal(C.filterLocations(locations.features, lookup, { stream: "gi" }).length, 0, "단월드는 거점 좌표 없음");
 });
 

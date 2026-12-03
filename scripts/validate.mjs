@@ -156,7 +156,7 @@ if (orgs) {
     else if (foreign.name === "외국계") ok("외국계 흐름 라벨");
     else fail("외국계 흐름 라벨", foreign.name);
     const nonChristianOrgs = list.filter((o) => o.tradition === "비기독교");
-    const nonChristianNodes = lineage.nodes.filter((n) => ["jeungsan", "gi"].includes(n.stream) || (n.stream === "foreign" && nonChristianOrgs.some((o) => o.id === n.org)));
+    const nonChristianNodes = lineage.nodes.filter((n) => n.org && nonChristianOrgs.some((o) => o.id === n.org));
     nonChristianOrgs.length >= 5 && nonChristianNodes.length >= nonChristianOrgs.length - 1
       ? ok(`비기독교 흐름 노드 ${nonChristianNodes.length}`)
       : fail("비기독교 흐름 노드", `${nonChristianNodes.length}`);
