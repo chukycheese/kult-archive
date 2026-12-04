@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "kult-archive-locations",
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "license": "CC BY 4.0 — 출처(kult-archive)를 밝히면 자유롭게 쓸 수 있습니다.",
  "attribution": "kult-archive · https://kult-archive.inkstone.workers.dev/",
  "scope": "언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만 수록했습니다. 개별 지부와 사적 주소는 넣지 않았습니다.",
@@ -740,6 +740,291 @@
      }
     ],
     "updated": "2026-12-03"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.843403,
+     37.559026
+    ]
+   },
+   "properties": {
+    "id": "darakbang-237",
+    "name": "다락방 237센터 (세계복음화전도협회)",
+    "orgId": "darakbang",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 강서구 강서로56길 84 (등촌동, 237센터)",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(237센터 건물)",
+    "note": "다락방(대한예수교장로회 전도총회)의 전도훈련 거점. (사)세계복음화전도협회가 이 건물을 소재지로 등록해 두었고, 다락방 훈련 교재를 내는 도서출판 생명도 같은 주소를 쓴다.",
+    "sources": [
+     {
+      "outlet": "도서출판 생명",
+      "title": "237 훈련 교재 — 주소(237센터) 표기",
+      "url": "https://weeashop.imweb.me/61/?idx=50"
+     },
+     {
+      "outlet": "도서출판 생명",
+      "title": "공지사항·문의처 — (사)세계복음화전도협회 사업장 주소",
+      "url": "https://weeashop.imweb.me/notice?category="
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.923957,
+     37.497881
+    ]
+   },
+   "properties": {
+    "id": "manmin-hq",
+    "name": "만민중앙교회 본당",
+    "orgId": "manmin",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 동작구 여의대방로22길 73",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기)",
+    "note": "1982년 신대방동에서 개척한 교회가 구로동을 거쳐 지금의 신대방동 자리에 있다. 공식 홈페이지가 보라매역·신대방삼거리역에서 오는 길과 함께 이 주소를 안내한다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "예배 안내 — 주소 표기",
+      "url": "https://m.manmin.org/intro/service/"
+     },
+     {
+      "outlet": "디지털구로문화대전",
+      "title": "만민중앙성결교회 — 연혁과 이전 기록",
+      "url": "https://www.grandculture.net/guro/toc/GC03001181"
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.041578,
+     37.510014
+    ]
+   },
+   "properties": {
+    "id": "danworld-hq",
+    "name": "단월드 본사 ((주)브레인트레이닝센터)",
+    "orgId": "danworld",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 강남구 봉은사로 317 (논현동)",
+    "precision": "건물",
+    "basis": "가맹사업 정보공개서에 등록된 가맹본부 주소",
+    "note": "단월드를 운영하는 (주)브레인트레이닝센터가 공정거래위원회에 신고한 가맹본부 주소. 전국 수련원·센터와 충남 천안 국학원, 글로벌사이버대학교 등은 별도 거점으로 운영된다.",
+    "sources": [
+     {
+      "outlet": "프차몰 · 공정위 정보공개서",
+      "title": "단월드 — 가맹본부 일반 현황(주소·대표자)",
+      "url": "https://fchamall.com/franchise-info/%EB%8B%A8%EC%9B%94%EB%93%9C"
+     },
+     {
+      "outlet": "K-AIBA 기업정보",
+      "title": "(주)단월드 — 본사 구분·주소",
+      "url": "https://kaiba.kiam.kr/companies/mof_g2b/2158137578"
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.931571,
+     37.558209
+    ]
+   },
+   "properties": {
+    "id": "mormon-seoul-temple",
+    "name": "한국 서울 성전 (예수그리스도후기성도교회)",
+    "orgId": "mormon",
+    "kind": "성지·의전",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 서대문구 신촌로7길 21",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 사이트 표기)",
+    "note": "1985년 헌납된 아시아 최초의 후기성도 성전. 같은 부지에 가먼트·가족 역사부 건물이 있고, 국내 선교는 서울·서울 남 등 선교부로 나뉘어 운영된다.",
+    "sources": [
+     {
+      "outlet": "공식 성전 안내",
+      "title": "서울 성전 — 주소·이용 안내",
+      "url": "https://kr.churchofjesuschrist.org/support/seoul-temple/about?lang=kor"
+     },
+     {
+      "outlet": "후기성도 뉴스룸",
+      "title": "한국 — 소개 및 현황(1985년 서울 성전 건립)",
+      "url": "https://news-kr.churchofjesuschrist.org/%EC%86%8C%EA%B0%9C-%EB%B0%8F-%ED%98%84%ED%99%A9/country/%ED%95%9C%EA%B5%AD"
+     },
+     {
+      "outlet": "위키백과",
+      "title": "한국 서울 성전 — 아시아 대륙 최초의 후기성도 성전",
+      "url": "https://ko.wikipedia.org/wiki/%ED%95%9C%EA%B5%AD_%EC%84%9C%EC%9A%B8_%EC%84%B1%EC%A0%84"
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.0226999,
+     37.4515867
+    ]
+   },
+   "properties": {
+    "id": "grace-gwacheon",
+    "name": "은혜로교회 과천 본거지",
+    "orgId": "grace",
+    "kind": "본부",
+    "status": "이전·철거",
+    "region": "경기",
+    "address": "경기 과천시 주암동 일대 (과천주암 뉴스테이지구)",
+    "precision": "동",
+    "basis": "보도 기반 동 단위(도로명주소 미공개)",
+    "note": "신도 400여 명을 피지로 이주시킨 신옥주 집단의 국내 본부가 있던 자리. 2018년 보도 시점에는 1층 조립식 건물을 임차해 쓰고 있었고, 재개발지구에 편입돼 철거를 앞두고 있었다. 활동 중심은 이후 피지의 GR그룹으로 옮겨졌다.",
+    "sources": [
+     {
+      "outlet": "국민일보",
+      "title": "‘피지 노동력 착취’ 신옥주집단 본거지 과천 은혜로교회 가 보니",
+      "url": "https://www.kmib.co.kr/article/20180813500030"
+     },
+     {
+      "outlet": "디지털타임스",
+      "title": "‘스포트라이트’ 은혜로교회 신도 400명이 이주한 지상 낙원의 정체",
+      "url": "https://www.dt.co.kr/article/11185578"
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.844267,
+     37.492241
+    ]
+   },
+   "properties": {
+    "id": "pyeonggang-hq",
+    "name": "평강제일교회 (박윤식)",
+    "orgId": "pyeonggang",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 구로구 오류로 8라길 50",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 홈페이지 표기·건물명 일치)",
+    "note": "박윤식이 세운 평강제일교회의 본당. 공식 홈페이지가 이 주소를 교회 위치로 안내하고, 도로명주소 건물명도 ‘평강제일교회’로 등록돼 있다.",
+    "sources": [
+     {
+      "outlet": "평강제일교회 공식",
+      "title": "주소와 지도 — 도로명주소 표기",
+      "url": "https://www.pyungkang.com/about_text/188521"
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.902253,
+     37.50433
+    ]
+   },
+   "properties": {
+    "id": "berea-sungrak",
+    "name": "서울성락교회 신길본당 (베뢰아)",
+    "orgId": "berea",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 영등포구 도림로 307 (신길동)",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩(공식 사이트 표기)",
+    "note": "김기동이 1969년 세우고 베뢰아아카데미가 출발한 교회. 지금도 베뢰아 계열의 중심 교회이고, 구로 신도림동에 세계센터가 따로 있다. 부록 항목이 함께 다루는 큰믿음교회(변승우)는 뒤에 사랑하는교회로 이름을 바꿨다.",
+    "sources": [
+     {
+      "outlet": "성락교회 공식",
+      "title": "기관소개 — 세계센터·신길본당 주소 표기",
+      "url": "https://www.sungrak.or.kr/sr/m_page.php?ps_pname=page_k03d01"
+     },
+     {
+      "outlet": "한국신종교사전",
+      "title": "성락교회 — 주소·연혁",
+      "url": "https://dic.newreligions.org/subPage/detail/index.jsp?no=1927&reqPageNo=109"
+     }
+    ],
+    "updated": "2026-12-04"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.916513,
+     37.560857
+    ]
+   },
+   "properties": {
+    "id": "damission-hq",
+    "name": "다미선교회 총본부 터 (이원빌딩)",
+    "orgId": "damission",
+    "kind": "역사적 거점",
+    "status": "이전·철거",
+    "region": "서울",
+    "address": "서울 마포구 성미산로11길 5 (성산동 209-4)",
+    "precision": "부지",
+    "basis": "보도에 나온 지번(성산동 209-4)을 도로명주소로 대조",
+    "note": "1990년 11월 이장림이 ‘다미선교회’ 간판을 건 이원빌딩 자리. 1992년 10월 28일 휴거 예배가 열렸고, 그해 11월 폐쇄 뒤 다른 사무용 건물로 바뀌었다. 지금 건물 이름은 ‘숲센터’다.",
+    "sources": [
+     {
+      "outlet": "한국일보",
+      "title": "종말론서적 번역하며 심취/이장림목사는 누구인가 — 성산2동 209-4 이원빌딩",
+      "url": "https://www.hankookilbo.com/news/article/199209250034798040"
+     },
+     {
+      "outlet": "중앙일보",
+      "title": "다미선교회 완전 폐쇄/“신도 기성교단 복귀” — 성산동 209 이원빌딩",
+      "url": "https://www.joongang.co.kr/article/2760334"
+     },
+     {
+      "outlet": "KBS",
+      "title": "[이석재의 사건파일] 잘못된 믿음, 92년 휴거 소동",
+      "url": "https://news.kbs.co.kr/news/view.do?ncd=651131"
+     }
+    ],
+    "updated": "2026-12-04"
    }
   }
  ]

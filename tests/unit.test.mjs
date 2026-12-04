@@ -399,12 +399,20 @@ test("거점: 대표 좌표 검산(과천·금산·여주·나주)", () => {
 test("거점 필터: 흐름·계통·종류", () => {
   const lookup = byId;
   const kinds = C.filterLocations(locations.features, lookup, { kind: "역사적 거점" });
-  assert.deepEqual(kinds.map((f) => f.properties.id).sort(), ["agadongsan", "scj-jangmak"]);
+  assert.deepEqual(kinds.map((f) => f.properties.id).sort(), ["agadongsan", "damission-hq", "scj-jangmak"]);
   const guwon = C.filterLocations(locations.features, lookup, { stream: "guwonpa" });
   assert.deepEqual(guwon.map((f) => f.properties.orgId).sort(), ["gbcc", "gnl", "lwm"]);
   const nonChristian = C.filterLocations(locations.features, lookup, { tradition: "비기독교" });
-  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "jeungsando", "sgi", "tenrikyo", "yeongche"]);
-  assert.equal(C.filterLocations(locations.features, lookup, { stream: "gi" }).length, 0, "단월드는 거점 좌표 없음");
+  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo", "yeongche"]);
+  const gi = C.filterLocations(locations.features, lookup, { stream: "gi" });
+  assert.deepEqual(gi.map((f) => f.properties.id), ["danworld-hq"], "단월드 본사");
+});
+
+test("거점: 좌표를 넣지 않은 단체는 사유를 밝힌 4곳뿐", () => {
+  const pinned = new Set(locations.features.map((f) => f.properties.orgId));
+  const missing = [...orgs.orgs, ...orgs.appendix].filter((o) => !pinned.has(o.id)).map((o) => o.id).sort();
+  assert.deepEqual(missing, ["bayside", "choetaemin", "jeonneung", "odaeyang"]);
+  assert.ok(pinned.size >= 28, "거점이 있는 단체 " + pinned.size);
 });
 
 test("핀 묶음: 임계 거리로 묶고 순서가 결정적", () => {
