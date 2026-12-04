@@ -7,12 +7,13 @@
 - 배포 주소(Cloudflare 연결 후): https://kult-archive.inkstone.workers.dev/
 - 기록 기준일: 2026-12-03
 
-## 보기 5개
+## 보기 6개
 
 | 탭 | 내용 |
 |---|---|
 | 🌳 계보도 | 1930년대 신비주의(김성도·백남주·황국주) → 김백문 → 문선명·박태선(전도관·신앙촌) → 유재열·이만희·조희성, 구원파 3파, 안상홍→장길자까지 인터랙티브 SVG 관계도. '해외 기원'·'비기독교 신흥종교'·'가톨릭 파생' 사례는 연결선 없이 연대 위치만 표시. 노드 클릭 시 상세. |
 | 🗂️ 단체 아카이브 | 28개 단체(기독교계 22 · 비기독교 6) + 부록 4건. 흐름·계통·교단 규정·법원 기록 필터, 키워드·초성(ㅅㅊㅈ) 검색(직접 일치 우선 정렬), 카드 클릭 시 교리·판결·교단 결의·전문가 진단·**표식 도식**·출처. 아래에 **표식·식별 도식 23개 단체** 갤러리. |
+| 🎭 위장·유관 도감 | **기관 34곳 · 모체 단체 8곳**. 이름만 봐서는 모체가 드러나지 않는 평화·청년·봉사·교육·언론·기업·학교 기관을 기관명·모체·초성 검색과 분야·모체·관계 유형 필터로 찾는다. 관계 유형(공식 산하·유관 / 위장·전위 지적 / 법인·기업 / 학교법인)과 근거 수준(A~D)을 분리하고, 카드에서 실제 연관성·식별 신호·출처·주의를 연다. |
 | 📍 거점 지도 | **순수 SVG 대한민국 지도**(시도 윤곽 17개 + 서해·동해·남해) 위에 **공식 본부·연수원·역사적 거점 22곳**(20개 단체). 흐름·계통·거점 종류 필터가 아카이브와 연동되고, 핀/묶음 클릭 → 거점 요약 · 단체 상세 · 네이버지도/카카오맵/Google 지도. GeoJSON·CSV 내려받기. |
 | ⚖️ 교단 규정 · 판결 | 예장합동·통합·고신·합신·기성·기감·한기총 7개 교단 매트릭스(비기독교·천주교 파생 제외), 형사 확정 / 재판 중 / 민사·헌법 판결 타임라인, 연표. |
 | 🛡️ 포교 수법 · 예방 | 2025~2026 보도 기반 포교 4단계, 통제 3요소, 접근 경로 11종(힐링·명상 프로그램 포함), 자가 점검 체크리스트, 탈퇴 이후, 도움받을 곳. |
@@ -28,6 +29,7 @@
 | `public/data/locations.csv` | 위 GeoJSON에서 생성한 표(엑셀용). `npm run locations:csv`로 다시 만든다 |
 | `public/data/orgs.json` | 단체 28 + 부록 4 (교리·판결·교단 결의·출처) |
 | `public/data/symbols.json` | 표식 도식 23개 단체 — 구조·색·현장 표기·근거 등급 |
+| `public/data/front-groups.json` | 위장·유관 기관 34곳 — 모체 `orgId`·분야·관계 유형·근거 수준·식별 신호·출처 |
 
 사이트 안의 **📍 거점 지도 → 데이터 내보내기**에서 파일로 받거나, 배포 후 아래 URL로 바로 가져다 쓸 수 있습니다.
 
@@ -36,6 +38,7 @@ https://kult-archive.inkstone.workers.dev/data/locations.geojson
 https://kult-archive.inkstone.workers.dev/data/locations.csv
 https://kult-archive.inkstone.workers.dev/data/orgs.json
 https://kult-archive.inkstone.workers.dev/data/symbols.json
+https://kult-archive.inkstone.workers.dev/data/front-groups.json
 ```
 
 GeoJSON 머리말에 `license`(CC BY 4.0) · `attribution` · `scope` · `disclaimer`를 넣었습니다. 인용할 때 `출처: kult-archive`를 밝혀 주세요.
@@ -66,6 +69,7 @@ kult-archive/
 │  │  ├─ rulings.json      # 교단 매트릭스 정의·판결 타임라인·연표
 │  │  ├─ tactics.json      # 포교 경로·체크리스트·출처
 │  │  ├─ symbols.json      # 표식 구조·색·현장 표기·근거 등급 (23개 단체)
+│  │  ├─ front-groups.json # 위장·유관 기관 34곳 (모체·분야·관계 유형·출처)
 │  │  ├─ locations.geojson # 공식 거점 22곳 (GeoJSON 원본)
 │  │  ├─ locations.csv     # 같은 내용의 CSV (스크립트로 생성)
 │  │  └─ korea-map.json    # 시도 윤곽 SVG path + 지도 투영 변환
@@ -97,13 +101,13 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 
 | 검사 | 결과 |
 |---|---|
-| `scripts/validate.mjs` | **60/60 통과** — 단체 28·부록 4, 계보 노드 47·링크 25, 천주교 교령 2건(개신교 결의와 분리), **거점 22건(orgId 유효·좌표 한국 범위·정밀도·출처)**, **CSV 22행 = GeoJSON 22건**, **표식 23개 단체(art 함수 24종 대조)**, **시도 윤곽 17개**, 내보내기 링크 4종, 개인정보 문자열 0, 외부 리소스 0 |
-| `node --test` | **38/38 통과** — 초성·검색·필터·계보 좌표·매트릭스 + **투영·거점 좌표 검산(과천·금산·여주·나주)·거점 필터·핀 묶음·CSV 동일성·표식 도식 SVG 유효성** |
-| Playwright 데스크톱 1280×800 | 5개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · **수도권 확대 → 핀 22개 분리 · 핀→요약→단체 상세 · 외부 지도 링크 3종 · 종류/흐름 필터 연동 · GeoJSON 200 · 표식 카드 23** |
-| Playwright 모바일 390×844 | 5개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도 핀·목록 탭→요약(패널 뷰포트 내) · 표식 카드 23 |
-| 합계 | **E2E 159/159 통과** |
+| `scripts/validate.mjs` | **71/71 통과** — 단체 28·부록 4, 계보 노드 47·링크 25, 천주교 교령 2건(개신교 결의와 분리), **거점 22건(orgId 유효·좌표 한국 범위·정밀도·출처)**, **CSV 22행 = GeoJSON 22건**, **표식 23개 단체(art 함수 24종 대조)**, **시도 윤곽 17개**, **도감 34곳(orgId 유효·관계 유형·근거 수준·분야·식별 신호·출처 URL)**, 내보내기 링크 5종, 개인정보 문자열 0, 외부 리소스 0 |
+| `node --test` | **45/45 통과** — 초성·검색·필터·계보 좌표·매트릭스 + **투영·거점 좌표 검산(과천·금산·여주·나주)·거점 필터·핀 묶음·CSV 동일성·표식 도식 SVG 유효성** + **도감 검색·필터·모체 연결·제외 매체 0** |
+| Playwright 데스크톱 1280×800 | 6개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · **수도권 확대 → 핀 22개 분리 · 핀→요약→단체 상세 · 외부 지도 링크 3종 · 종류/흐름 필터 연동 · GeoJSON 200 · 표식 카드 23 · 도감 34곳·검색·필터·상세·모체 이동** |
+| Playwright 모바일 390×844 | 6개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도 핀·목록 22 → 요약(패널 뷰포트 내) · 표식 카드 23 · 도감 34곳·검색·상세 |
+| 합계 | **E2E 194/194 통과** |
 
-스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`.
+스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `desktop-1280x800-fronts.png`, `desktop-1280x800-front-detail.png`, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`, `mobile-390x844-fronts.png`, `mobile-390x844-front-detail.png`.
 
 ## 데이터 규칙
 
@@ -113,6 +117,7 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 - **거점은 공개된 곳만, 정밀도를 밝혀서.** `locations.geojson`에는 공식 본부·연수원·역사적 거점만 넣고, 개별 지부·사적 주소는 넣지 않는다. `precision`은 `건물`/`부지`/`부지(일대)`/`동`/`일대(추정)`, `basis`에는 좌표를 어떻게 정했는지(도로명주소 지오코딩·보도 기반 일대) 적는다. 터가 비정된 곳(`scj-jangmak`)은 `일대(추정)`으로 표시한다.
 - **표식은 복제하지 않고 구조만 그린다.** 공식 로고·등록상표 이미지를 쓰지 않고, `symbols.json`의 `marks[].art`가 가리키는 기하 도식만 `symbols.js`에서 직접 그린다. 근거 등급과 공식 링크를 항상 함께 두고, 확인하지 못한 의미는 비워 둔다.
 - **확정되지 않은 사안은 확정처럼 쓰지 않는다.** 재판 중 사건은 '공소사실·1심'으로 표기한다.
+- **위장·유관 도감은 관계의 근거와 수준을 나눠 적는다.** `relation`은 `disclosed`(공식 산하·유관) / `alleged`(위장·전위 지적) / `corporate`(법인·기업) / `school`(학교법인·교육), `certainty`는 A(공식·1차 자료)~D(당사자·탈퇴자 주장)다. '위장' 지적은 법원 판결과 섞지 않고, 수사 중 사안은 항목 `caution`에 '수사 중·미확정'으로 둔다. 출처는 공식 사이트·백과·정론지·교계 연구기관으로 한정하고 제외 매체 7곳은 쓰지 않는다.
 - **모든 단체·거점에 출처를 붙인다.** 출처가 확인되지 않은 결의는 `미규정`/`미확인`으로 남긴다.
 - **당사자 반론이 있으면 함께 적는다** (`caution`).
 - 개인정보(실명·핸들·이메일·전화번호·거주 지역)는 사이트에 넣지 않는다. `validate`가 `public/` 전체(GeoJSON·CSV 포함)를 검사한다.

@@ -67,8 +67,8 @@ WIDE_JS = """() => {
   return bad.slice(0, 8);
 }"""
 
-VIEWS = ["lineage", "archive", "map", "rulings", "tactics"]
-VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "map": "거점 지도", "rulings": "교단 규정·판결", "tactics": "포교 수법"}
+VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics"]
+VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "fronts": "위장·유관 도감", "map": "거점 지도", "rulings": "교단 규정·판결", "tactics": "포교 수법"}
 
 
 def open_view(page, view):
@@ -299,6 +299,69 @@ def run_desktop(browser, errors):
     page.screenshot(path=str(SHOTS / "desktop-1280x800-archive.png"))
 
 
+    # ---- 위장·유관 도감 ----
+    open_view(page, "fronts")
+    check_overflow(page, "fronts")
+    check("도감 기관 34", page.inner_text("#front-count").strip() == "34", page.inner_text("#front-count"))
+    check("도감 카드 34", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 34)
+    check("도감 안내문", "관계 유형" in page.inner_text("#front-notice") and "근거" in page.inner_text("#front-notice"))
+    check("도감 범례 4종", page.eval_on_selector_all("#front-legend .front-lg", "els => els.length") == 4)
+    check("도감 읽는 법", "이 도감을 읽는 법" in page.inner_text("#front-notes"))
+    page.fill("#fq", "신천지")
+    page.wait_for_timeout(320)
+    fids = page.eval_on_selector_all("#front-grid .front-card", "els => els.map(e => e.dataset.front)")
+    check("도감 검색 '신천지' → 7곳", len(fids) == 7 and "hwpl" in fids, str(fids))
+    page.fill("#fq", "ㅅㅊㅈ")
+    page.wait_for_timeout(320)
+    fids2 = page.eval_on_selector_all("#front-grid .front-card", "els => els.map(e => e.dataset.front)")
+    check("도감 초성 검색 'ㅅㅊㅈ'", len(fids2) == 7, str(fids2))
+    check("도감 결과 건수 = 카드 수", page.inner_text("#front-count").strip() == str(len(fids2)))
+    page.eval_on_selector("#fq-clear", "e => e.click()")
+    page.wait_for_timeout(250)
+
+    page.select_option("#ff-org", "scj")
+    page.wait_for_timeout(200)
+    org_ids = page.eval_on_selector_all("#front-grid .front-card .front-org", "els => els.map(e => e.dataset.org)")
+    check("도감 모체 필터 신천지 → 7곳", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 7 and set(org_ids) == {"scj"}, str(org_ids))
+    page.select_option("#ff-org", "all")
+    page.wait_for_timeout(200)
+    page.eval_on_selector('#ff-field [data-ff-field="education"]', "e => e.click()")
+    page.wait_for_timeout(200)
+    check("도감 분야 필터 교육·연구 → 13곳", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 13,
+          page.inner_text("#front-count"))
+    page.eval_on_selector('#ff-field [data-ff-field="all"]', "e => e.click()")
+    page.eval_on_selector('#ff-link [data-ff-link="alleged"]', "e => e.click()")
+    page.wait_for_timeout(200)
+    check("도감 관계 필터 위장·전위 지적 → 7곳", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 7,
+          page.inner_text("#front-count"))
+    page.eval_on_selector('#ff-link [data-ff-link="all"]', "e => e.click()")
+    page.wait_for_timeout(200)
+
+    page.eval_on_selector('#front-grid .front-card[data-front="hwpl"]', "e => e.click()")
+    page.wait_for_timeout(280)
+    fbody = page.inner_text("#detail-body")
+    check("도감 카드 클릭 → 상세", page.eval_on_selector("#detail", "e => e.open") and "하늘문화세계평화광복" in page.inner_text("#detail-title"))
+    check("도감 상세: 실제 연관성·식별 신호", "실제 연관성" in fbody and "식별 신호" in fbody and "주의" in fbody, fbody[:80])
+    check("도감 상세: 출처 링크", "출처" in fbody and "연합뉴스" in fbody)
+    page.eval_on_selector('#detail-body [data-org="scj"]', "e => e.click()")
+    page.wait_for_timeout(280)
+    check("도감 → 모체 단체 상세", "신천지" in page.inner_text("#detail-title"))
+    sbody = page.inner_text("#detail-body")
+    check("단체 상세에 위장·유관 기관 절", "위장·유관 기관" in sbody and "HWPL" in sbody, sbody[:100])
+    page.eval_on_selector('#detail-body [data-front="iwpg"]', "e => e.click()")
+    page.wait_for_timeout(280)
+    check("단체 상세 → 유관 기관 도감", "세계여성평화그룹" in page.inner_text("#detail-title"))
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+    scroll_to(page, "#view-fronts .section-head", 62)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-fronts.png"))
+    check("스크린샷 desktop-fronts", (SHOTS / "desktop-1280x800-fronts.png").exists())
+
+    open_view(page, "archive")
+    page.eval_on_selector(".front-callout", "e => e.click()")
+    page.wait_for_timeout(250)
+    check("아카이브 진입 버튼 → 도감", page.eval_on_selector("#view-fronts", "e => !e.hidden"))
+
     # ---- 거점 지도 ----
     open_view(page, "map")
     check_overflow(page, "map")
@@ -520,6 +583,25 @@ def run_mobile(browser, errors):
     check("모바일 요약 패널 뷰포트 내", info_box["l"] >= -1 and info_box["r"] <= info_box["vw"] + 1, json.dumps(info_box))
     scroll_to(page, "#view-map .kmap-wrap", 58)
     page.screenshot(path=str(SHOTS / "mobile-390x844-map.png"))
+
+    open_view(page, "fronts")
+    check("모바일 도감 카드 34", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 34)
+    page.fill("#fq", "기쁜소식")
+    page.wait_for_timeout(320)
+    mf = page.eval_on_selector_all("#front-grid .front-card", "els => els.map(e => e.dataset.front)")
+    check("모바일 도감 검색 '기쁜소식' → 6곳", len(mf) == 6 and "iyf" in mf, str(mf))
+    page.eval_on_selector("#fq-clear", "e => e.click()")
+    page.wait_for_timeout(250)
+    page.eval_on_selector('#front-grid .front-card[data-front="asez"]', "e => e.click()")
+    page.wait_for_timeout(280)
+    check("모바일 도감 상세", page.eval_on_selector("#detail", "e => e.open") and "ASEZ" in page.inner_text("#detail-title"))
+    mbox2 = page.eval_on_selector("#detail", "e => { const r = e.getBoundingClientRect(); return {w: r.width, vw: innerWidth}; }")
+    check("모바일 도감 다이얼로그 폭", mbox2["w"] <= mbox2["vw"], json.dumps(mbox2))
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+    scroll_to(page, "#view-fronts .section-head", 62)
+    page.screenshot(path=str(SHOTS / "mobile-390x844-fronts.png"))
+    check("스크린샷 mobile-fronts", (SHOTS / "mobile-390x844-fronts.png").exists())
 
     open_view(page, "archive")
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")

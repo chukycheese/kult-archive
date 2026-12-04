@@ -1,0 +1,833 @@
+{
+  "updated": "2026-12-03",
+  "title": "위장·유관 기관 식별 도감",
+  "scope": "2026-12-03까지 공개된 공식 사이트·백과·언론 보도로 관계를 확인한 기관 34곳. 확인되지 않은 기관과 개인은 넣지 않았고, 같은 이름의 다른 단체가 있을 수 있습니다.",
+  "notice": "이 도감은 '위장 단체'라고 단정하는 목록이 아니라, 이름만 보아서는 모체 단체가 드러나지 않는 기관의 관계 근거를 모은 것입니다. '공식 산하·유관'은 모체나 기관이 스스로 밝힌 관계, '위장·전위 지적'은 언론·교계 이단연구기관·연구자가 지적한 관계입니다. '법인·기업'과 '학교법인'은 등기·공시·백과·교육과정으로 확인되는 관계이고, 근거 수준은 A(공식·1차 자료)부터 D(당사자·탈퇴자 주장)까지로 표시했습니다. 법원의 확정 판결과 수사 중 사안은 항목별 주의에 따로 적었습니다.",
+  "caution": "단체·기관의 법인격과 개인은 별개입니다. 이 도감은 기관의 관계와 공개된 활동을 정리한 것이며 소속 개인을 겨냥하지 않습니다. '위장' 지적은 법원의 유죄 판결이 아니고, 명예훼손 판단도 아닙니다. 법원의 확정 판결과 수사 중 사안은 항목별 주의에 따로 적었습니다.",
+  "linkTypes": [
+    { "id": "disclosed", "label": "공식 산하·유관", "short": "공개", "tone": "low", "desc": "모체 단체나 기관이 공식 자료에서 관계를 밝힌 경우" },
+    { "id": "alleged", "label": "위장·전위 지적", "short": "지적", "tone": "mid", "desc": "언론·교계 이단연구기관·연구자가 종교색을 감춘 전위 조직으로 지적한 경우" },
+    { "id": "corporate", "label": "법인·기업 관계", "short": "법인", "tone": "neutral", "desc": "설립자·소유·등기·공시·백과 자료로 확인되는 법인 관계" },
+    { "id": "school", "label": "학교법인·교육", "short": "학교", "tone": "neutral", "desc": "학교법인·교육과정으로 이어지는 관계" }
+  ],
+  "certainties": {
+    "A": "공식·1차 자료",
+    "B": "백과·연구",
+    "C": "언론 보도",
+    "D": "당사자·탈퇴자 주장"
+  },
+  "fields": [
+    { "id": "peace", "label": "평화·NGO", "icon": "🕊️" },
+    { "id": "youth", "label": "청년·대학", "icon": "🎓" },
+    { "id": "volunteer", "label": "봉사·복지", "icon": "🤝" },
+    { "id": "culture", "label": "문화·예술", "icon": "🎼" },
+    { "id": "education", "label": "교육·연구", "icon": "📚" },
+    { "id": "media", "label": "언론·방송", "icon": "📰" },
+    { "id": "corporate", "label": "기업·의료", "icon": "🏢" },
+    { "id": "religion", "label": "선교·종교", "icon": "⛪" }
+  ],
+  "groups": [
+    {
+      "id": "hwpl",
+      "name": "하늘문화세계평화광복 (HWPL)",
+      "nameEn": "Heavenly Culture, World Peace, Restoration of Light",
+      "aliases": ["HWPL", "평화광복", "만국회의"],
+      "orgId": "scj",
+      "field": "peace",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2013",
+      "surface": "UN 글로벌소통국(DGC)·경제사회이사회(ECOSOC) 특별협의지위 NGO를 표방하며 '지구촌 전쟁종식 평화 선언문(DPCW)' 제정, 9·18 만국회의, 평화교육, 종교연합사무실 운동을 내세웁니다.",
+      "link": "HWPL 공식 소개는 IWPG를 '협력단체', IPYG를 '산하단체'로 밝히고 있고, 대표에는 신천지 총회장 이만희가 등재돼 있습니다. 서울시는 2020년 목적 외 사업(신천지 교회와 공동 종교사업) 등을 이유로 법인설립허가를 취소했고, 2022년 서울고법은 처분 절차의 문제를 들어 취소 처분을 취소했습니다.",
+      "signals": [
+        "행사·홍보물에는 '평화' 'DPCW' '만국회의'가 앞세워지고, 신천지 교리 용어는 겉으로 드러나지 않습니다.",
+        "5·25 평화걷기, 9·18 만국회의 등 정례 행사가 신천지 표어·일정과 겹칩니다.",
+        "대표·임원 명단에 신천지 총회장과 주요 간부가 함께 오릅니다."
+      ],
+      "caution": "2022년 법원은 서울시의 설립허가 취소 처분을 취소했지만, 신천지와의 공동 종교사업 사실 자체를 부정한 것은 아닙니다. '위장' 여부는 법적 판결이 아니라 공적 기록과 보도로 판단한 것입니다.",
+      "official": { "label": "HWPL 공식 소개", "url": "https://www.hwpl.kr/language/ko/hwpl-about/" },
+      "sources": [
+        { "outlet": "연합뉴스", "title": "여가부, 신천지 여성단체 '세계여성평화그룹' 실태 파악 착수", "url": "https://www.yna.co.kr/view/AKR20200309172200005", "date": "2020-03-10" },
+        { "outlet": "뉴스핌", "title": "신천지 유관단체 HWPL, 법인 취소 불복소송 2심서 승소", "url": "https://www.newspim.com/news/view/20221101000332", "date": "2022-11-01" },
+        { "outlet": "뉴시스", "title": "신천지 유관단체, 설립취소 부당 2심서 승소(종합)", "url": "https://www.fnnews.com/news/202211011516339356", "date": "2022-11-01" }
+      ]
+    },
+    {
+      "id": "iwpg",
+      "name": "세계여성평화그룹 (IWPG)",
+      "nameEn": "International Women's Peace Group",
+      "aliases": ["IWPG", "세계여성평화그룹"],
+      "orgId": "scj",
+      "field": "peace",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2013",
+      "surface": "세계 여성의 날 평화걷기, 여성 평화교육, DPCW 지지 서명, 재능나눔 봉사, 지자체 행사 지원을 내세웁니다.",
+      "link": "2013년 여성가족부에 비영리 사단법인으로 등록했고, 상급 단체로 HWPL을 두고 있습니다. 2020년 신천지 정기총회에서 대표가 활동보고를 했고 '하늘단체(HWPL)의 한쪽 날개' '흰무리 창조'라는 표현을 썼다는 보도가 나왔습니다. 여가부가 실태 파악에 착수했고 서초구는 양재동 사무실을 신천지 의심시설로 보고 폐쇄했습니다.",
+      "signals": [
+        "'세계여성평화그룹' 이름으로 평화걷기·그림대회·방과후 평화교육에 참여합니다.",
+        "총회 보고에서 HWPL을 '하늘단체'로 부르고 신천지 용어(흰무리)를 씁니다.",
+        "대표와 간부가 신천지 신도로 지목돼 왔습니다."
+      ],
+      "caution": "IWPG는 신천지와 무관하다는 입장을 밝혀 왔습니다. '위장단체' 규정은 언론·교계의 지적이며 행정처분이나 법적 확정 판결이 아닙니다.",
+      "sources": [
+        { "outlet": "연합뉴스", "title": "여가부, 신천지 여성단체 '세계여성평화그룹' 실태 파악 착수", "url": "https://www.yna.co.kr/view/AKR20200309172200005", "date": "2020-03-10" },
+        { "outlet": "CBS노컷뉴스", "title": "여성의 날 행사 개최한 IWPG는 신천지 단체, 주의 요구", "url": "https://www.nocutnews.co.kr/news/4558945", "date": "2016-03-08" },
+        { "outlet": "CBS노컷뉴스", "title": "'평화' 내세운 신천지 위장단체…실제론 종교활동", "url": "https://www.nocutnews.co.kr/news/5311104", "date": "2020-03-18" }
+      ]
+    },
+    {
+      "id": "ipyg",
+      "name": "국제청년평화그룹 (IPYG)",
+      "nameEn": "International Peace Youth Group",
+      "aliases": ["IPYG", "국제청년평화그룹", "국제청년평화그룹"],
+      "orgId": "scj",
+      "field": "youth",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2013",
+      "surface": "5·25 평화걷기, 9·18 국제 청년 평화 콘퍼런스, 피스레터 캠페인, 청년주권평화교실, 봉사활동을 내세우며 130개국 1,500여 청년단체 가입을 표방합니다.",
+      "link": "HWPL 공식 홈페이지가 IPYG를 'HWPL 산하의 청년단체'로 소개합니다. 국민일보·CBS는 청년 포교를 위한 전위 조직으로 지적했고, 2016년에는 IPYG가 대학가 평화 동아리 UNPO를 주도했다는 탈퇴자 증언이 보도됐습니다.",
+      "signals": [
+        "'국제청년평화그룹' 'IPYG' 이름으로 대학가 평화·봉사 동아리에 접근합니다.",
+        "평화걷기·피스레터가 HWPL 행사와 같은 일정으로 열립니다.",
+        "종교색 없이 평화·봉사로 접점을 만든 뒤 단계적으로 교리 교육으로 안내한다는 증언이 있습니다."
+      ],
+      "caution": "공식 사이트는 IPYG를 청년 평화단체로만 소개합니다. 전위 조직이라는 규정은 언론·교계의 지적이며 법적 판결이 아닙니다.",
+      "official": { "label": "IPYG 공식 소개", "url": "https://www.hwpl.kr/language/ko/ipyg/" },
+      "sources": [
+        { "outlet": "HWPL", "title": "IPYG 단체 소개", "url": "https://www.hwpl.kr/language/ko/ipyg/", "date": "" },
+        { "outlet": "국민일보", "title": "신천지의 포교 수법 — HWPL 등 종교색 감추고 활동하는 전위 부대들", "url": "https://www.kmib.co.kr/article/20200123500048", "date": "2020-01-23" },
+        { "outlet": "CBS노컷뉴스", "title": "집중취재 — 대학가 신천지 동아리로 병들고 있다", "url": "https://www.nocutnews.co.kr/news/4695821", "date": "2016-12-05" }
+      ]
+    },
+    {
+      "id": "zion-center",
+      "name": "시온기독교선교센터",
+      "nameEn": "Zion Christian Mission Center",
+      "aliases": ["시온기독교선교센터", "선교센터", "무료 성경공부"],
+      "orgId": "scj",
+      "field": "education",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "1990년대",
+      "surface": "창세기부터 요한계시록까지 초·중·고등 3단계로 6개월 이상 가르치고 수료시험 90점 이상을 요구하는 무료 성경교육기관을 표방합니다.",
+      "link": "신천지 공식 사이트가 입교 전 교육기관으로 소개하는 자체 성경교육기관입니다. 2025년 한 해 5만 9,192명, 누적 75만 7,704명 수료를 표방하고 해외 92개국 443곳을 운영한다고 밝힙니다. '무료 성경공부'로 접근하는 대표 통로입니다.",
+      "signals": [
+        "'무료 성경공부' '시온기독교선교센터' '선교센터' 명칭으로 모집합니다.",
+        "초·중·고등 3단계와 90점 수료시험이 정형화돼 있습니다.",
+        "수료 뒤 입교 권유가 이어지고, 교회 이름은 마지막까지 드러나지 않는 경우가 많습니다."
+      ],
+      "caution": "수료생 통계는 신천지 측 발표입니다. 교육 과정 자체는 일반 성경공부와 구분되지 않으므로 명칭과 단계 구성을 함께 보아야 합니다.",
+      "official": { "label": "시온기독교선교센터 소개", "url": "https://www.shincheonji.org/ko/missioncenter/intro-center" },
+      "sources": [
+        { "outlet": "신천지예수교 증거장막성전", "title": "시온기독교선교센터 소개", "url": "https://www.shincheonji.org/ko/missioncenter/intro-center", "date": "" },
+        { "outlet": "현대종교", "title": "이단 관련 단체 및 계열사 — 무료성경신학원·인터넷시온선교센터", "url": "https://www.anyang.ac.kr/christian/community/notice.do?articleNo=28663&mode=view&title=%EC%9D%B4%EB%8B%A8+%EA%B4%80%EB%A0%A8+%EB%8B%A8%EC%B2%B4+%EB%B0%8F+%EA%B3%84%EC%97%B4%EC%82%AC+-+%ED%98%84%EB%8C%80%EC%A2%85%EA%B5%90", "date": "2023-09-06" }
+      ]
+    },
+    {
+      "id": "zion-online",
+      "name": "인터넷 시온선교센터 · 무료성경신학원",
+      "nameEn": "Online Zion Mission Center",
+      "aliases": ["인터넷시온선교센터", "무료성경신학원", "인터넷 성경공부"],
+      "orgId": "scj",
+      "field": "education",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "",
+      "surface": "온라인으로 무료 성경강의를 제공하고 수강생을 모집하는 사이버 교육 창구를 표방합니다.",
+      "link": "현대종교가 신천지 유관 명칭으로 분류한 온라인 교육 창구입니다. 시온기독교선교센터의 온라인 판으로, 신천지 교회 이름 없이 '무료 성경공부'로 접근하는 통로로 지적됩니다.",
+      "signals": [
+        "'인터넷 성경공부' '무료 신학원' 이름으로 검색·광고에 노출됩니다.",
+        "강의 신청 뒤 오프라인 선교센터·교회로 연결됩니다.",
+        "교단·교회 이름 없이 개인 상담으로 시작합니다."
+      ],
+      "caution": "온라인 창구는 이름이 자주 바뀌고 폐쇄·재개가 반복돼 현재 운영 상태를 확인하지 못했습니다. 명칭만으로 단정하지 말고 연결되는 오프라인 기관을 확인해야 합니다.",
+      "sources": [
+        { "outlet": "현대종교", "title": "이단 관련 단체 및 계열사 — 무료성경신학원·인터넷시온선교센터", "url": "https://www.anyang.ac.kr/christian/community/notice.do?articleNo=28663&mode=view&title=%EC%9D%B4%EB%8B%A8+%EA%B4%80%EB%A0%A8+%EB%8B%A8%EC%B2%B4+%EB%B0%8F+%EA%B3%84%EC%97%B4%EC%82%AC+-+%ED%98%84%EB%8C%80%EC%A2%85%EA%B5%90", "date": "2023-09-06" },
+        { "outlet": "CBS노컷뉴스", "title": "'평화' 내세운 신천지 위장단체…실제론 종교활동", "url": "https://www.nocutnews.co.kr/news/5311104", "date": "2020-03-18" }
+      ]
+    },
+    {
+      "id": "cheonji-ilbo",
+      "name": "천지일보",
+      "nameEn": "Cheonji Ilbo",
+      "aliases": ["천지일보", "뉴스천지", "newscj"],
+      "orgId": "scj",
+      "field": "media",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "2009",
+      "surface": "종교·문화를 특화한 전국 종합일간지를 표방하며 포털에 뉴스를 공급하고, '정론지'를 내세웁니다.",
+      "link": "2009년 신천지 관련 언론으로 지적된 기독교초교파신문을 인수해 창간했습니다. 창간 당시 편집국장이 대표를 맡았고, 2011년 이만희 총회장이 사무실에서 '우리 신천지 신문'이라는 취지로 강연한 영상이 보도됐습니다. 2013년 자체 보고서에는 이 총회장을 회장(Chairman)으로 표기했습니다. 검찰은 '신천지 기관지로 믿을 만한 상당한 이유가 있다'며 무혐의 처리했습니다.",
+      "signals": [
+        "신천지 관련 기사가 다른 매체보다 압도적으로 많고 논조가 우호적입니다.",
+        "이만희 관련 특별기획·인터뷰가 반복 게재됩니다.",
+        "법원은 탈퇴자 폭행 사건 보도에서 편파성을 인정해 정정보도·손해배상을 명했습니다(2016년 확정)."
+      ],
+      "caution": "천지일보는 신천지 기관지가 아니라고 부인해 왔고, 법원이 '기관지' 여부 자체를 판결로 확정한 것은 아닙니다. 보도·검찰 판단·법원의 편파 보도 판결을 구분해 읽어야 합니다.",
+      "sources": [
+        { "outlet": "국민일보", "title": "이만희 '천지일보는 신천지 신문' 취지 발언… 동영상 단독 입수", "url": "https://www.kmib.co.kr/article/20150410500336", "date": "2015-04-10" },
+        { "outlet": "뉴스앤조이", "title": "신천지 관련 신문 인수해 창간한 천지일보", "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=28308", "date": "2009-09-07" }
+      ]
+    },
+    {
+      "id": "unpo",
+      "name": "UNPO (대학 평화·봉사 동아리)",
+      "nameEn": "United New university Peace One",
+      "aliases": ["UNPO", "유엔피오", "대학 평화동아리"],
+      "orgId": "scj",
+      "field": "youth",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "2016",
+      "surface": "평화와 봉사를 표방하며 전국 대학에 중앙동아리로 등록을 시도하고, 신입생을 대상으로 평화·봉사 활동을 내세웁니다.",
+      "link": "2016년 CBS 취재에서 IPYG가 주도해 만들었다는 탈퇴자 증언과 대학별 단체 대화록이 보도됐습니다. 경희대는 신천지 관련성 해명을 받지 못해 등록을 보류했고, 광주·전남 대학 활동자 상당수가 신천지 신도로 확인됐다는 상담소 조사가 있습니다.",
+      "signals": [
+        "'평화' '봉사'를 내건 신생 중앙동아리로 갑자기 등장합니다.",
+        "가입 경로가 개인 연락과 단체 대화방 중심입니다.",
+        "행사·교육에 IPYG·HWPL 인사와 일정이 겹칩니다."
+      ],
+      "caution": "2016년 보도 기준이며 현재 활동은 확인되지 않았습니다. 동아리 이름은 다른 학교·단체가 재사용할 수 있어 이름만으로 단정하지 말아야 합니다.",
+      "sources": [
+        { "outlet": "CBS노컷뉴스", "title": "집중취재 — 대학가 신천지 동아리로 병들고 있다", "url": "https://www.nocutnews.co.kr/news/4695821", "date": "2016-12-05" },
+        { "outlet": "국민일보", "title": "신천지의 포교 수법 — HWPL 등 종교색 감추고 활동하는 전위 부대들", "url": "https://www.kmib.co.kr/article/20200123500048", "date": "2020-01-23" }
+      ]
+    },
+
+    {
+      "id": "upf",
+      "name": "천주평화연합 (UPF)",
+      "nameEn": "Universal Peace Federation",
+      "aliases": ["UPF", "천주평화연합", "세계평화연합"],
+      "orgId": "ffwpu",
+      "field": "peace",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2005",
+      "surface": "UN ECOSOC 포괄적 협의지위 NGO, 194개국 지부, 월드서밋·국제지도자회의, 평화대사 10만 명을 내세우며 초종교·초국가 평화운동을 표방합니다.",
+      "link": "UPF 공식 자료가 창설자를 문선명·한학자 총재로 명시합니다. 2005년 9월 미국 뉴욕 링컨센터에서 창설됐고 2018년 ECOSOC 최상위 지위를 획득했습니다. 세계평화통일가정연합의 대외 평화·NGO 창구 역할을 합니다.",
+      "signals": [
+        "'평화' 'UN' '포괄적 협의지위'를 강조하고 교단 이름은 앞세우지 않습니다.",
+        "행사에 전·현직 국가정상과 종교지도자를 초청합니다.",
+        "설립자 표기가 문선명·한학자로 통일교와 같습니다."
+      ],
+      "caution": "UPF는 UN 협의지위를 가진 국제 NGO로 등록돼 있습니다. 설립자와 모체의 관계는 공개된 사실이지만, 활동 자체를 '위장'으로 단정할 근거는 이 도감에 없습니다.",
+      "official": { "label": "UPF 소개", "url": "https://www.upf.or.kr/about-1" },
+      "sources": [
+        { "outlet": "UPF", "title": "천주평화연합 소개 — 창설과 UN 협의지위", "url": "https://www.upf.or.kr/about-1", "date": "" },
+        { "outlet": "UPF", "title": "설립자 — 문선명·한학자 총재", "url": "https://www.upf.or.kr/about-1-1", "date": "" }
+      ]
+    },
+    {
+      "id": "wfwp",
+      "name": "세계평화여성연합 (WFWP)",
+      "nameEn": "Women's Federation for World Peace",
+      "aliases": ["WFWP", "세계평화여성연합", "여성연합"],
+      "orgId": "ffwpu",
+      "field": "peace",
+      "relation": "disclosed",
+      "certainty": "B",
+      "founded": "1992",
+      "surface": "여성·가정·평화를 내세운 국제 여성 NGO로, 저개발국·분쟁지역 지원과 여성 지도자 양성을 표방합니다.",
+      "link": "문선명·한학자 부부가 1992년 4월 서울에서 창립했습니다. 1997년 UN ECOSOC 제1영역 자문기관이 됐고, 2019년에는 문훈숙 유니버설발레단장이 세계회장에 취임했습니다. 통일교 계열 여성 조직으로 보도·백과에 기록돼 있습니다.",
+      "signals": [
+        "행사 이름에 '평화' '여성'이 앞서고 통일교 명칭은 드러나지 않습니다.",
+        "총재·회장에 문씨 가족이 오릅니다.",
+        "창립 일자가 UPF 연혁의 '세계여성연합 창설'과 같습니다."
+      ],
+      "sources": [
+        { "outlet": "한겨레", "title": "문훈숙 세계평화여성연합 회장 취임", "url": "https://www.hani.co.kr/arti/society/religious/884858.html", "date": "2019-03-06" },
+        { "outlet": "월간중앙", "title": "화제의 NGO — 유엔 NGO 제1영역 자문기관 세계평화여성연합", "url": "https://www.m-joongang.com/news/articleView.html?idxno=299211", "date": "2013-10-10" }
+      ]
+    },
+    {
+      "id": "sunmoon",
+      "name": "선문대학교",
+      "nameEn": "Sun Moon University",
+      "aliases": ["선문대", "선문대학교", "성화대학"],
+      "orgId": "ffwpu",
+      "field": "education",
+      "relation": "school",
+      "certainty": "B",
+      "founded": "1994",
+      "surface": "충남 아산·천안의 사립 종합대학으로, '애천·애인·애국' 건학이념과 국제화·해외 인턴십을 내세웁니다.",
+      "link": "한국민족문화대백과는 1986년 통일교(세계기독교통일신령협회)가 설립한 성화신학교가 전신이며 1994년 선문대학교로 교명을 바꿨다고 적습니다. 학교법인 선학학원 정관은 개방이사를 '세계평화통일가정연합 정회원'으로 규정하고 있습니다.",
+      "signals": [
+        "'선문(鮮文)'은 문선명의 이름에서 왔습니다.",
+        "신학과에서 선학UP대학원대학교로 이어지는 통일교 지도자 양성 경로가 있습니다.",
+        "일반 학사 운영은 여느 사립대와 같아 재학생 전체가 신도인 것은 아닙니다."
+      ],
+      "caution": "학교법인과 종교의 관계는 공개된 기록이지만, 재학생·교직원 개개인의 종교를 뜻하지 않습니다.",
+      "sources": [
+        { "outlet": "한국민족문화대백과사전", "title": "선문대학교", "url": "https://encykorea.aks.ac.kr/Article/E0028697", "date": "" },
+        { "outlet": "현대종교", "title": "이단들의 리더십 양성 과정 — 선문대·선학UP대학원대", "url": "https://www.savethecult.kr/post/%EC%9D%B4%EB%8B%A8%EB%93%A4%EC%9D%98-%EB%A6%AC%EB%8D%94%EC%8B%AD-%EC%96%91%EC%84%B1-%EA%B3%BC%EC%A0%95", "date": "2022-06-07" }
+      ]
+    },
+    {
+      "id": "ilhwa",
+      "name": "㈜일화",
+      "nameEn": "Ilhwa Co., Ltd.",
+      "aliases": ["일화", "맥콜", "초정탄산수", "천연사이다"],
+      "orgId": "ffwpu",
+      "field": "corporate",
+      "relation": "corporate",
+      "certainty": "B",
+      "founded": "1971",
+      "surface": "맥콜·초정탄산수·천연사이다 등 음료와 인삼·제약을 만드는 헬스케어 기업으로, 일상 소비재 브랜드로 알려져 있습니다.",
+      "link": "조선비즈는 일화를 통일그룹 계열 식품회사로 설명하고, 통일그룹은 1963년 세계기독교통일신령협회유지재단에서 출발했다고 적습니다. 교계 매체 현대종교도 일화를 통일교 유관기업으로 분류합니다. 2005년 통일그룹이 회사를 재인수했습니다.",
+      "signals": [
+        "제품 브랜드가 일상 소비재라 모체 단체가 포장에서 드러나지 않습니다.",
+        "통일그룹 계열사 목록에 일화가 포함됩니다.",
+        "인삼·홍삼 제품군이 통일교 계열 인삼 사업과 이어집니다."
+      ],
+      "caution": "개별 제품의 구매·불매는 소비자의 판단입니다. 이 항목은 기업의 소유·계열 관계만 기록합니다.",
+      "sources": [
+        { "outlet": "조선비즈", "title": "통일교 사업부문 통일그룹, 어떤 사업들이 있나", "url": "https://biz.chosun.com/site/data/html_dir/2012/09/03/2012090301509.html", "date": "2012-09-03" },
+        { "outlet": "㈜일화", "title": "일화 소개 — 1971년 설립", "url": "https://www.ilhwa.co.kr/63", "date": "" },
+        { "outlet": "데일리굿뉴스", "title": "맥콜, 탄산수…이단 기업 제품 주의 (현대종교 인용)", "url": "https://www.goodnews1.com/news/articleView.html?idxno=67870", "date": "2016-08-03" }
+      ]
+    },
+    {
+      "id": "yongpyong",
+      "name": "HJ매그놀리아 용평 호텔앤리조트",
+      "nameEn": "HJ Magnolia Yongpyong Hotel & Resort",
+      "aliases": ["용평리조트", "HJ매그놀리아", "모나용평"],
+      "orgId": "ffwpu",
+      "field": "corporate",
+      "relation": "corporate",
+      "certainty": "C",
+      "founded": "1973",
+      "surface": "강원 평창의 스키장·콘도·호텔·워터파크를 갖춘 종합 리조트로, 2018 평창 동계올림픽 알파인 스키 경기장으로 알려져 있습니다.",
+      "link": "2003년 2월 쌍용양회가 용평리조트 지분 91.5%를 세계일보에 매각해 세계일보가 최대주주가 됐고, 세계일보의 최대주주는 세계기독교통일신령협회 유지재단이었습니다. 2019년 4월 사명을 HJ매그놀리아 용평 호텔앤리조트로 변경한다고 공시했습니다. 현대종교는 용평리조트를 통일그룹 소유 리조트로 분류합니다.",
+      "signals": [
+        "'HJ'는 효정(孝情)의 약자로 통일교 계열 시설이 공통으로 씁니다.",
+        "리조트·콘도·워터파크 브랜드가 따로 있어 모체가 드러나지 않습니다.",
+        "가평 청심 단지 등 통일교 관련 시설과 경영이 겹칩니다."
+      ],
+      "caution": "리조트의 일반 영업과 종교 활동은 별개입니다. 사명 변경 공시는 법인 사실이고, 소유 구조의 세부 지분은 이 도감에서 확인하지 않았습니다.",
+      "sources": [
+        { "outlet": "중앙일보", "title": "용평리조트 세계일보서 인수", "url": "https://www.joongang.co.kr/article/119277", "date": "2003-02-12" },
+        { "outlet": "연합뉴스", "title": "용평리조트 HJ 매그놀리아 용평 호텔 앤 리조트로 사명 변경", "url": "https://www.yna.co.kr/view/AKR20190416130800008", "date": "2019-04-16" },
+        { "outlet": "데일리굿뉴스", "title": "맥콜, 탄산수…이단 기업 제품 주의 (현대종교 인용)", "url": "https://www.goodnews1.com/news/articleView.html?idxno=67870", "date": "2016-08-03" }
+      ]
+    },
+    {
+      "id": "segye",
+      "name": "세계일보",
+      "nameEn": "Segye Times",
+      "aliases": ["세계일보", "Segye"],
+      "orgId": "ffwpu",
+      "field": "media",
+      "relation": "corporate",
+      "certainty": "B",
+      "founded": "1989",
+      "surface": "1989년 창간한 종합일간지로, '조국통일의 정론·민족정기의 발양·도의사회의 구현'을 사지로 내세웁니다.",
+      "link": "한국민족문화대백과는 1989년 세계기독교통일신령협회 유지재단이 세계일보를 창간했고, 창간 지분이 유지재단 49.78%와 통일교인 50.22%였다고 적습니다. 경향신문은 세계일보를 통일교의 세계 언론 네트워크 한 축으로 설명합니다.",
+      "signals": [
+        "사시 '애천·애인·애국'이 통일교 계열 학교와 같습니다.",
+        "용평리조트를 인수한 주체로 기록돼 있습니다.",
+        "지면은 일반 종합지와 같아 기사만으로 관계를 알아보기 어렵습니다."
+      ],
+      "sources": [
+        { "outlet": "한국민족문화대백과사전", "title": "세계일보", "url": "https://encykorea.aks.ac.kr/Article/E0029758", "date": "" },
+        { "outlet": "경향신문", "title": "통일교는 종교·재벌의 복합체, 모든 분야에 진출", "url": "https://www.khan.co.kr/article/201209032151255", "date": "2012-09-03" }
+      ]
+    },
+    {
+      "id": "hj-hospital",
+      "name": "HJ매그놀리아국제병원",
+      "nameEn": "HJ Magnolia International Medical Center",
+      "aliases": ["청심국제병원", "HJ매그놀리아", "의료법인 에이치제이매그놀리아의료재단"],
+      "orgId": "ffwpu",
+      "field": "corporate",
+      "relation": "corporate",
+      "certainty": "C",
+      "founded": "",
+      "surface": "경기 가평의 종합병원·요양병원·치과로, 지역응급의료기관과 대학병원급 진단장비를 내세웁니다.",
+      "link": "현대종교가 통일교 주요 기관으로 분류한 의료기관입니다. 현대종교 목록은 'HJ매그놀리아국제병원(구 청심국제병원)'으로 적고 있고, 청심평화월드센터·HJ천주천보수련원과 같은 가평 설악면 단지에 있습니다.",
+      "signals": [
+        "'HJ' '청심' '매그놀리아' 이름이 통일교 시설과 공유됩니다.",
+        "가평 청심 단지 안에 있어 주변 시설과 함께 나타납니다.",
+        "의료법인 명칭이 '에이치제이매그놀리아의료재단'입니다."
+      ],
+      "caution": "의료기관의 진료는 일반 병원과 같습니다. 이 항목은 법인·소유 관계만 기록합니다.",
+      "official": { "label": "HJ매그놀리아국제병원", "url": "https://www.hjmmc.or.kr/" },
+      "sources": [
+        { "outlet": "현대종교", "title": "이단 관련 단체 및 계열사 — 통일교 주요 기관", "url": "https://www.anyang.ac.kr/christian/community/notice.do?articleNo=28663&mode=view&title=%EC%9D%B4%EB%8B%A8+%EA%B4%80%EB%A0%A8+%EB%8B%A8%EC%B2%B4+%EB%B0%8F+%EA%B3%84%EC%97%B4%EC%82%AC+-+%ED%98%84%EB%8C%80%EC%A2%85%EA%B5%90", "date": "2023-09-06" },
+        { "outlet": "HJ매그놀리아국제병원", "title": "병원 소개", "url": "https://www.hjmmc.or.kr/", "date": "" }
+      ]
+    },
+    {
+      "id": "sunhak-up",
+      "name": "선학UP대학원대학교",
+      "nameEn": "Sunhak Universal Peace Graduate University",
+      "aliases": ["선학UP", "청심신학대학원대학교", "선학유피대학원대학교"],
+      "orgId": "ffwpu",
+      "field": "education",
+      "relation": "school",
+      "certainty": "B",
+      "founded": "2004",
+      "surface": "경기 가평의 사립 전문대학원대학교로, 참부모신학·평화NGO학·목회학 석·박사 과정과 '참부모 영성 지도자' 양성을 내세웁니다.",
+      "link": "학교법인 청심학원이 설립했고 2004년 청심신학대학원대학교로 개교해 2016년 선학UP대학원대학교로 개칭했습니다. 디지털가평문화대전은 건학이념을 '애천·애인·애국'으로 적고, 현대종교는 선문대 신학과 졸업 뒤 이 대학원을 거쳐 통일교 지도자가 되는 경로를 설명합니다.",
+      "signals": [
+        "'선학' '참부모' '평화NGO' 용어가 통일교 교리와 맞닿아 있습니다.",
+        "선문대학교와 같은 가평·천안 권역에서 이어집니다.",
+        "일반 대학원과 달리 목회·평화 거버넌스 과정이 중심입니다."
+      ],
+      "sources": [
+        { "outlet": "디지털가평문화대전", "title": "선학UP대학원대학교", "url": "http://www.grandculture.net/gapyeong/toc/GC07901351", "date": "" },
+        { "outlet": "현대종교", "title": "이단들의 리더십 양성 과정 — 선문대·선학UP대학원대", "url": "https://www.savethecult.kr/post/%EC%9D%B4%EB%8B%A8%EB%93%A4%EC%9D%98-%EB%A6%AC%EB%8D%94%EC%8B%AD-%EC%96%91%EC%84%B1-%EA%B3%BC%EC%A0%95", "date": "2022-06-07" }
+      ]
+    },
+
+    {
+      "id": "iyf",
+      "name": "국제청소년연합 (IYF)",
+      "nameEn": "International Youth Fellowship",
+      "aliases": ["IYF", "국제청소년연합", "월드문화캠프"],
+      "orgId": "gnl",
+      "field": "youth",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2001",
+      "surface": "월드문화캠프·글로벌캠프·굿뉴스코 해외봉사·세계문화댄스페스티벌·대학생 리더스 컨퍼런스 등 청소년·대학생 국제교류를 내세웁니다.",
+      "link": "박옥수 기쁜소식선교회 설립자가 2001년 세운 사단법인으로, 매일신문 인터뷰에서 본인이 설립을 밝혔습니다. 공식 사이트는 범세계적 청소년단체·국제 NGO로 소개하며 모체 종교색을 앞세우지 않습니다. 2023년 학원복음화협의회는 IYF를 캠퍼스에서 주의할 단체로 지목했습니다.",
+      "signals": [
+        "'국제청소년연합' 'IYF' 이름의 캠프·해외봉사·영어말하기대회로 접근합니다.",
+        "대학 동아리·해외봉사로 가입한 뒤 성경·교리 교육으로 이어졌다는 증언이 있습니다.",
+        "굿뉴스코·CLF 등 다른 유관 이름과 행사가 겹칩니다."
+      ],
+      "caution": "IYF는 특정 교단과 무관한 청소년 NGO라고 소개합니다. '이단' 규정은 개신교 교단의 판단이며 법적 판결이 아닙니다.",
+      "official": { "label": "IYF 공식", "url": "https://www.iyf.or.kr/" },
+      "sources": [
+        { "outlet": "IYF", "title": "국제청소년연합 소개", "url": "https://www.iyf.or.kr/", "date": "" },
+        { "outlet": "매일신문", "title": "창단 16년째 그라시아스 합창단과 설립자 박옥수 목사", "url": "https://www.imaeil.com/page/view/2016122304553330780", "date": "2016-12-23" },
+        { "outlet": "현대종교", "title": "기쁜소식선교회 유관기관 분석", "url": "http://www.hdjongkyo.co.kr/news/view.html?section=22&category=1007&item=1023&no=20665", "date": "2025-08-20" }
+      ]
+    },
+    {
+      "id": "gracias",
+      "name": "그라시아스 합창단",
+      "nameEn": "Gracias Choir",
+      "aliases": ["그라시아스", "Gracias Choir", "크리스마스 칸타타"],
+      "orgId": "gnl",
+      "field": "culture",
+      "relation": "corporate",
+      "certainty": "C",
+      "founded": "2000",
+      "surface": "국제 합창제 수상 경력을 내세운 합창단으로, 크리스마스 칸타타와 해외 자선공연을 엽니다.",
+      "link": "박옥수가 2000년 창단했고 딸 박은숙이 단장을 맡았습니다. 기쁜소식선교회 행사와 해외 선교 순회에 함께 참여해 왔습니다. 2024년 인천 기쁜소식인천교회 합창단 숙소에서 여고생이 숨진 사건으로 박은숙 단장 등이 아동학대살해 혐의로 기소됐고, 2026년 1월 대법원이 징역 25년을 확정했습니다.",
+      "signals": [
+        "공연 홍보에 교회·교단 이름이 드러나지 않습니다.",
+        "공연 뒤 성경 메시지·선교 초청이 이어집니다.",
+        "단장이 기쁜소식선교회 설립자의 가족입니다."
+      ],
+      "caution": "공연 자체는 일반 문화행사와 구분되지 않습니다. 사건 부분은 법원 판결로 확정된 사실이지만, 합창단원 전체의 위법을 뜻하지는 않습니다.",
+      "sources": [
+        { "outlet": "매일신문", "title": "창단 16년째 그라시아스 합창단과 설립자 박옥수 목사", "url": "https://www.imaeil.com/page/view/2016122304553330780", "date": "2016-12-23" },
+        { "outlet": "CBS노컷뉴스", "title": "여고생 학대 살해 기쁜소식선교회 합창단장 징역 25년 확정", "url": "https://www.nocutnews.co.kr/news/6464237", "date": "2026-01-29" },
+        { "outlet": "현대종교", "title": "기쁜소식선교회 유관기관 분석", "url": "http://www.hdjongkyo.co.kr/news/view.html?section=22&category=1007&item=1023&no=20665", "date": "2025-08-20" }
+      ]
+    },
+    {
+      "id": "goodnewscorps",
+      "name": "굿뉴스코 해외봉사단",
+      "nameEn": "Good News Corps",
+      "aliases": ["굿뉴스코", "Good News Corps", "해외봉사단"],
+      "orgId": "gnl",
+      "field": "volunteer",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2001",
+      "surface": "대학생 해외봉사단으로 봉사·국제개발·민간외교·문화교류를 내세우며 95개국 9,407명 파견을 표방합니다.",
+      "link": "IYF 공식 사이트가 운영하는 대학생 해외봉사단으로 소개합니다. IYF는 기쁜소식선교회 설립자 박옥수가 세운 단체이므로, 굿뉴스코는 그 청소년 사업의 해외 파견 프로그램입니다.",
+      "signals": [
+        "'굿뉴스코' 'Good News Corps' 이름으로 1년 해외 파견을 모집합니다.",
+        "파견 전후 캠프·집회가 기쁜소식선교회 교회와 연결됩니다.",
+        "참가자 모집이 대학가·SNS 중심으로 이뤄집니다."
+      ],
+      "caution": "봉사 활동 자체는 실질적인 국제교류로 평가받기도 합니다. 종교적 목적 여부는 참가자 경험과 교회 연결 경로를 함께 보아야 합니다.",
+      "official": { "label": "굿뉴스코 소개", "url": "https://www.iyf.or.kr/goodnewscorps/" },
+      "sources": [
+        { "outlet": "IYF", "title": "굿뉴스코해외봉사단", "url": "https://www.iyf.or.kr/goodnewscorps/", "date": "" },
+        { "outlet": "현대종교", "title": "기쁜소식선교회 유관기관 분석", "url": "http://www.hdjongkyo.co.kr/news/view.html?section=22&category=1007&item=1023&no=20665", "date": "2025-08-20" }
+      ]
+    },
+    {
+      "id": "clf",
+      "name": "기독교지도자연합 (CLF)",
+      "nameEn": "Christian Leaders Fellowship",
+      "aliases": ["CLF", "기독교지도자연합", "세계 기독교 부활절 연합예배"],
+      "orgId": "gnl",
+      "field": "religion",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "",
+      "surface": "범세계적·초교파 기독교 지도자 모임을 표방하며 목회자 컨퍼런스와 세계 부활절 연합예배를 엽니다.",
+      "link": "현대종교는 CLF의 설립자를 박옥수, 총재를 그의 아들 박영국으로 적고, 명칭만 보면 기쁜소식선교회·구원파와의 연관이 드러나지 않는다고 지적합니다. 2025년 부활절 연합예배에서 박옥수가 구원파 메시지를 전했습니다.",
+      "signals": [
+        "'기독교지도자연합' 'CLF'라는 일반적 이름을 씁니다.",
+        "목회자 대상 세미나·연합예배로 접근합니다.",
+        "강사진에 기쁜소식선교회 목회자가 포함됩니다."
+      ],
+      "caution": "초교파 모임을 자처하므로 참석자 전체가 기쁜소식선교회와 관련 있다고 볼 수는 없습니다. 운영진의 관계를 기준으로 보아야 합니다.",
+      "sources": [
+        { "outlet": "현대종교", "title": "기쁜소식선교회 유관기관 분석", "url": "http://www.hdjongkyo.co.kr/news/view.html?section=22&category=1007&item=1023&no=20665", "date": "2025-08-20" },
+        { "outlet": "부산성시화 이단상담소", "title": "기쁜소식선교회 유관기관 분석(현대종교 재게시)", "url": "https://www.savethecult.kr/post/%EA%B8%B0%EC%81%9C%EC%86%8C%EC%8B%9D%EC%84%A0%EA%B5%90%ED%9A%8C-%EC%9C%A0%EA%B4%80%EA%B8%B0%EA%B4%80-%EB%B6%84%EC%84%9D", "date": "2025-08-20" }
+      ]
+    },
+    {
+      "id": "mind-edu",
+      "name": "국제마인드교육원",
+      "nameEn": "International Mind Education Institute",
+      "aliases": ["국제마인드교육원", "마인드 교육", "마인드 강연"],
+      "orgId": "gnl",
+      "field": "education",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "2013",
+      "surface": "강사를 양성해 초·중·고와 공공기관에 인성·마인드 강연을 보내는 교육기관을 표방합니다.",
+      "link": "현대종교는 2013년 설립된 이 교육원의 원장이 기쁜소식양천교회 담임목사이고, 강사 다수가 기쁜소식선교회 목회자이며, 본부가 기쁜소식강남교회 인근에 있다고 적습니다. 종교색을 감추고 활동 범위를 넓혀 왔다고 지적합니다.",
+      "signals": [
+        "'마인드 교육' '인성교육'이라는 일반적 이름으로 학교·기관에 접근합니다.",
+        "강사 이력에 기쁜소식선교회 교회가 겹칩니다.",
+        "공식 홈페이지가 없거나 접속이 어려운 경우가 있습니다."
+      ],
+      "caution": "인성교육 자체를 문제 삼을 근거는 이 도감에 없습니다. 운영진·강사와 교회의 관계가 확인 포인트입니다.",
+      "sources": [
+        { "outlet": "현대종교", "title": "기쁜소식선교회 유관기관 분석", "url": "http://www.hdjongkyo.co.kr/news/view.html?section=22&category=1007&item=1023&no=20665", "date": "2025-08-20" }
+      ]
+    },
+    {
+      "id": "gimcheon",
+      "name": "김천대학교",
+      "nameEn": "Gimcheon University",
+      "aliases": ["김천대", "김천대학교"],
+      "orgId": "gnl",
+      "field": "education",
+      "relation": "corporate",
+      "certainty": "C",
+      "founded": "",
+      "surface": "경북 김천의 사립대학으로, 보건·간호·복지 계열을 내세웁니다.",
+      "link": "현대종교는 2024년 기쁜소식선교회가 김천대 경영권을 인수했고, 이후 입학식·채플에서 박옥수의 메시지가 전해지고 굿뉴스코 페스티벌이 열렸다고 적습니다. 2026년 IYF 공식 게시물은 박옥수를 'IYF 설립자 및 김천대 이사장'으로 표기합니다. 박은숙 그라시아스 단장도 김천대 이사로 이름을 올렸습니다.",
+      "signals": [
+        "입학식·축제에 굿뉴스코 공연과 기쁜소식 메시지가 등장합니다.",
+        "신학과 신설과 교수진 구성이 기쁜소식선교회와 겹칩니다.",
+        "이사장 표기가 IYF 설립자와 같습니다."
+      ],
+      "caution": "대학 경영권 인수는 보도로 확인된 사실이지만, 재학생·교직원 개개인의 종교와는 별개입니다.",
+      "sources": [
+        { "outlet": "현대종교", "title": "기쁜소식선교회 유관기관 분석", "url": "http://www.hdjongkyo.co.kr/news/view.html?section=22&category=1007&item=1023&no=20665", "date": "2025-08-20" },
+        { "outlet": "IYF", "title": "굿뉴스코 페스티벌 — 김천대학교 입학식", "url": "https://iyf.or.kr/board/view/BOD_ID/news/B_NO/49449", "date": "2026-03-02" },
+        { "outlet": "CBS노컷뉴스", "title": "여고생 학대 살해 기쁜소식선교회 합창단장 징역 25년 확정", "url": "https://www.nocutnews.co.kr/news/6464237", "date": "2026-01-29" }
+      ]
+    },
+
+    {
+      "id": "asez",
+      "name": "ASEZ (하나님의교회 대학생봉사단)",
+      "nameEn": "ASEZ — Save the Earth from A to Z",
+      "aliases": ["ASEZ", "아세즈", "대학생봉사단"],
+      "orgId": "wmscog",
+      "field": "volunteer",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "",
+      "surface": "범죄예방·기후변화대응·지역사회봉사·재해구호를 내세우고, UNCCD 사무총장상·미국 대통령 자원봉사상 수상과 151개 기관 MOU를 표방합니다.",
+      "link": "하나님의교회 공식 사이트가 ASEZ를 '하나님의교회 세계복음선교협회 대학생 봉사단'으로 명시합니다. ASEZ는 같은 교회의 직장인 봉사단 ASEZ WAO, 학생 봉사단 ASEZ STAR와 함께 3개 봉사단을 이룹니다.",
+      "signals": [
+        "'ASEZ' '아세즈' 이름으로 캠퍼스 환경정화·범죄예방 캠페인을 엽니다.",
+        "홈페이지 하단에 하나님의교회 세계복음선교협회 표기가 있습니다.",
+        "교회 이름 없이 봉사단 이름만으로 모집하는 경우가 많습니다."
+      ],
+      "caution": "봉사 실적과 수상은 공식 발표입니다. 봉사단 활동이 곧 포교라는 단정은 하지 않습니다.",
+      "official": { "label": "ASEZ 공식", "url": "https://asez.org/ko/" },
+      "sources": [
+        { "outlet": "하나님의교회 세계복음선교협회", "title": "청년봉사단 ASEZ·ASEZ WAO·ASEZ STAR", "url": "https://watv.org/ko/asez/", "date": "" },
+        { "outlet": "ASEZ", "title": "하나님의교회 대학생 봉사단 ASEZ", "url": "https://asez.org/ko/", "date": "" }
+      ]
+    },
+    {
+      "id": "asez-wao",
+      "name": "ASEZ WAO (하나님의교회 직장인청년봉사단)",
+      "nameEn": "ASEZ WAO — We Are One",
+      "aliases": ["ASEZ WAO", "아세즈 와오", "직장인청년봉사단"],
+      "orgId": "wmscog",
+      "field": "volunteer",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "",
+      "surface": "2040 플라스틱 프리·노 모어 GPGP·그린워크플레이스·마더스 포레스트 등 직장인 환경·복지 캠페인을 내세웁니다.",
+      "link": "하나님의교회 공식 사이트가 3개 봉사단 중 직장인 청년 봉사단으로 소개합니다. ASEZ WAO 홈페이지도 스스로를 '하나님의교회 세계복음선교협회 직장인청년봉사단'으로 표기합니다.",
+      "signals": [
+        "'ASEZ WAO' 이름으로 직장·관공서 환경 세미나를 엽니다.",
+        "플라스틱·나무 심기 캠페인이 교회 행사와 함께 열립니다.",
+        "직장인 네트워크를 통해 접근합니다."
+      ],
+      "sources": [
+        { "outlet": "하나님의교회 세계복음선교협회", "title": "청년봉사단 ASEZ·ASEZ WAO·ASEZ STAR", "url": "https://watv.org/ko/asez/", "date": "" },
+        { "outlet": "ASEZ WAO", "title": "ASEZ WAO 소개", "url": "https://asezwao.org/ko/", "date": "" }
+      ]
+    },
+    {
+      "id": "asez-star",
+      "name": "ASEZ STAR (하나님의교회 학생봉사단)",
+      "nameEn": "ASEZ STAR",
+      "aliases": ["ASEZ STAR", "아세즈 스타", "학생봉사단"],
+      "orgId": "wmscog",
+      "field": "volunteer",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "",
+      "surface": "Good Student·Good Neighbor·Green School·Green World를 내건 학생 봉사단입니다.",
+      "link": "하나님의교회 공식 사이트가 ASEZ·ASEZ WAO와 함께 3개 봉사단 중 학생 봉사단으로 소개합니다. 초·중·고 학생과 학부모를 통해 접근하는 창구입니다.",
+      "signals": [
+        "'ASEZ STAR' 이름으로 학교·지역 환경 캠페인을 엽니다.",
+        "학부모·학생 대상 봉사 모집으로 접근합니다.",
+        "교회 이름 없이 봉사단 이름만 노출됩니다."
+      ],
+      "caution": "미성년자가 참여하는 활동이므로 명칭만으로 단체를 단정하지 말고 보호자 동의와 주최를 확인해야 합니다.",
+      "sources": [
+        { "outlet": "하나님의교회 세계복음선교협회", "title": "청년봉사단 ASEZ·ASEZ WAO·ASEZ STAR", "url": "https://watv.org/ko/asez/", "date": "" }
+      ]
+    },
+    {
+      "id": "weloveu",
+      "name": "국제위러브유운동본부 (WeLoveU)",
+      "nameEn": "International WeLoveU Foundation",
+      "aliases": ["위러브유", "WeLoveU", "새생명복지회", "국제위러브유"],
+      "orgId": "wmscog",
+      "field": "volunteer",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "",
+      "surface": "전 세계 헌혈하나둘운동, 클린월드운동, 물펌프·교육 지원 등 국제 구호·복지 활동을 내세웁니다.",
+      "link": "하나님의교회 계열 새생명복지회로 출발해 2007년 국제위러브유운동본부로 이름을 바꿨습니다. 설립자 장길자는 하나님의교회에서 '어머니 하나님'으로 불리는 인물이고 명예회장을 맡고 있습니다. 2015년에는 후원회장이던 배우 이순재가 단체의 성격을 몰랐다며 사임했습니다.",
+      "signals": [
+        "'위러브유' 'WeLoveU' 이름으로 헌혈·환경·복지 캠페인을 엽니다.",
+        "유명인 홍보대사·후원회장을 앞세웁니다.",
+        "공식 홈페이지에는 교회 표기가 없습니다."
+      ],
+      "caution": "공식 사이트는 종교 색을 드러내지 않습니다. 관계는 언론 보도로 확인된 것이며, 봉사 활동 자체의 공익성을 부정하는 것은 아닙니다.",
+      "official": { "label": "국제위러브유 공식", "url": "https://intlweloveu.org/ko/" },
+      "sources": [
+        { "outlet": "데일리굿뉴스", "title": "이순재 씨, 하나님의교회 봉사단체 사임…모르고 한 일", "url": "https://www.goodnews1.com/news/articleView.html?idxno=60572", "date": "2015-01-14" },
+        { "outlet": "기독교포털뉴스", "title": "이순재 씨, 하나님의교회측 봉사 단체 사임", "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=13166", "date": "2015-01-13" }
+      ]
+    },
+    {
+      "id": "daejayon",
+      "name": "대자연 (국제대학생자원봉사연합)",
+      "nameEn": "DAEJAYON",
+      "aliases": ["대자연", "DAEJAYON", "국제대학생자원봉사연합", "대학생자원봉사연합"],
+      "orgId": "wmscog",
+      "field": "volunteer",
+      "relation": "alleged",
+      "certainty": "C",
+      "founded": "2008",
+      "surface": "대학생 중심 환경운동 단체로 Green School·Green Campus·Green World, IUCN 회원 활동을 내세웁니다.",
+      "link": "2001년 뉴스앤조이와 교회와신앙이 안상홍증인회(하나님의교회) 유관 대학생 봉사단으로 지적했습니다. 2023년 학원복음화협의회도 하나님의교회 관련 기관으로 대자연을 열거했습니다. 공식 사이트에는 교회 표기가 없습니다.",
+      "signals": [
+        "'대자연' 이름으로 캠퍼스 환경정화·환경교육을 엽니다.",
+        "환경단체로 보이지만 교회 관련 기관 목록에 함께 오릅니다.",
+        "학생 모집이 캠퍼스·SNS 중심입니다."
+      ],
+      "caution": "환경 활동 자체는 일반 환경단체와 같습니다. 2001년 지적은 당시 명칭·조직에 대한 것이므로 현재 운영 주체를 별도로 확인해야 합니다.",
+      "official": { "label": "대자연 공식", "url": "https://www.greatnature.org/" },
+      "sources": [
+        { "outlet": "뉴스앤조이", "title": "이단 동아리, 대학 캠퍼스마다 활개친다", "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=1631", "date": "2001-04-27" },
+        { "outlet": "컵뉴스", "title": "너무 많고 헷갈리는 선교단체들…안심할 수 있는 캠퍼스 선교단체 추천", "url": "http://www.cupnews.kr/news/articleView.html?idxno=20867", "date": "2023-02-16" },
+        { "outlet": "대자연", "title": "대자연 소개·연혁 (2008 환경운동 시작)", "url": "https://www.greatnature.org/", "date": "" }
+      ]
+    },
+
+    {
+      "id": "rutc",
+      "name": "RUTC (렘넌트 공동체 훈련장)",
+      "nameEn": "Remnant Unity Training Center",
+      "aliases": ["RUTC", "렘넌트", "덕평 RUTC", "237센터"],
+      "orgId": "darakbang",
+      "field": "education",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2005",
+      "surface": "경기 이천 덕평의 청소년 수련·훈련 시설로, 세계복음화를 위한 렘넌트 공동체 훈련 거점을 표방합니다.",
+      "link": "세계복음화전도협회(다락방)가 2005년 RUTC 위원회를 발족하고 건립 명목으로 후원금을 모금해 왔습니다. 류광수 총재가 협회 이사장과 렘넌트 학교장을 맡고 있습니다. 2025년 8월 경찰이 700억 원대 횡령 혐의로 덕평 RUTC 사무실과 서울 237센터를 압수수색했고, 류 총재는 출국금지됐습니다.",
+      "signals": [
+        "'RUTC' '렘넌트' '237' 이름으로 청소년·대학생 훈련을 모집합니다.",
+        "덕평 부지와 237센터가 거점으로 함께 언급됩니다.",
+        "후원금 모금에 백서·조감도가 쓰였습니다."
+      ],
+      "caution": "횡령 의혹은 고발·수사 단계이며 유죄가 확정되지 않았습니다. 이 항목의 법적 부분은 '수사 중'으로만 읽어야 합니다.",
+      "official": { "label": "RUTC·임마누엘교회", "url": "https://www.rutc24.kr/%EC%86%8C%EA%B0%9C/%EB%8B%B9%ED%9A%8C%EC%9E%A5-%EC%86%8C%EA%B0%9C/" },
+      "sources": [
+        { "outlet": "경기신문", "title": "경찰, 700억 헌금 편취 의혹 세계복음화전도협회 압수수색", "url": "https://www.kgnews.co.kr/news/article.html?no=862385", "date": "2025-09-01" },
+        { "outlet": "교회와신앙", "title": "경찰, 다락방 류광수 재정비리 관련 전격 압수수색", "url": "https://www.amennews.com/news/articleView.html?idxno=31091", "date": "2025-08-28" },
+        { "outlet": "RUTC", "title": "당회장 소개 — 세계복음화전도협회 이사장·렘넌트 학교장", "url": "https://www.rutc24.kr/%EC%86%8C%EA%B0%9C/%EB%8B%B9%ED%9A%8C%EC%9E%A5-%EC%86%8C%EA%B0%9C/", "date": "" }
+      ]
+    },
+    {
+      "id": "remnant-univ",
+      "name": "렘넌트대학교 (Remnant University)",
+      "nameEn": "Remnant University",
+      "aliases": ["Remnant University", "렘넌트대", "렘넌트대학교", "RU"],
+      "orgId": "darakbang",
+      "field": "education",
+      "relation": "disclosed",
+      "certainty": "A",
+      "founded": "2000",
+      "surface": "미국 텍사스 휴스트의 신학교로, 전도 훈련과 세계 전도자 양성을 내세웁니다.",
+      "link": "공식 사이트 설립자 인사말에 류광수가 나오고, 하단에 사단법인 세계복음화전도협회의 사업자등록번호와 서울 강서구 주소가 표기됩니다. 다락방 30년사 연혁은 2000년 American University of California 인수를 기록하며 이것이 현 Remnant University라고 적습니다.",
+      "signals": [
+        "'Remnant University' 'RU' 이름의 미국 신학교입니다.",
+        "설립자·운영 주체가 세계복음화전도협회로 표기됩니다.",
+        "국내 렘넌트 지도자학교·신학연구원과 과정이 이어집니다."
+      ],
+      "sources": [
+        { "outlet": "Remnant University", "title": "설립자 인사말", "url": "https://rtuniv.org/ko/address-of-the-founder/", "date": "" },
+        { "outlet": "세계복음화전도협회", "title": "다락방 30년사 — 2000년 American University of California 인수", "url": "https://j-remnant.net/Special/Data/PDF/30years-2019_KO.pdf", "date": "" }
+      ]
+    },
+
+    {
+      "id": "br-brain",
+      "name": "BR뇌교육",
+      "nameEn": "BR Brain Education",
+      "aliases": ["BR뇌교육", "브레인트레이너", "뇌교육"],
+      "orgId": "danworld",
+      "field": "education",
+      "relation": "corporate",
+      "certainty": "C",
+      "founded": "",
+      "surface": "유아·초·중등 두뇌개발 교육기업으로, 국가공인 브레인트레이너 자격과 두뇌 진단·트레이닝 프로그램을 내세웁니다.",
+      "link": "단월드 공식 사이트는 설립자 이승헌이 '단월드를 비롯해 BR뇌교육, 유답 등 뇌교육 전문기업의 경영권과 소유권을 20여 년 전 제자들에게 물려줬다'고 밝힙니다. 2010년 신동아는 BR뇌교육을 단월드가 부르는 BR그룹의 두뇌개발 교육기업으로 분류했습니다.",
+      "signals": [
+        "'BR뇌교육' '브레인트레이너' 이름으로 유치원·방과후 수업에 들어갑니다.",
+        "교재·강사가 단월드·국학원 계열과 공유됩니다.",
+        "법인은 단월드와 분리돼 있어 지분 관계만으로는 드러나지 않습니다."
+      ],
+      "caution": "현재 법인 소유 관계는 공개 자료로 확인하지 못했습니다. 단월드 설립자의 공개 발언과 2010년 보도를 근거로 한 항목입니다.",
+      "official": { "label": "단월드 공식 — 설립자와 BR뇌교육", "url": "https://dahn.world/" },
+      "sources": [
+        { "outlet": "단월드", "title": "설립자 — BR뇌교육 경영권 이전", "url": "https://dahn.world/", "date": "" },
+        { "outlet": "기독일보", "title": "신동아 1월호, 단월드 집중해부 — BR그룹 계열사", "url": "https://kr.christianitydaily.com/articles/35432/20100106/%EC%8B%A0%EB%8F%99%EC%95%84-1%EC%9B%94%ED%98%B8-%EB%8B%A8%EC%9B%94%EB%93%9C-%EC%A7%91%EC%A4%91%ED%95%B4%EB%B6%80.htm", "date": "2010-01-06" }
+      ]
+    },
+    {
+      "id": "kookhakwon",
+      "name": "사단법인 국학원",
+      "nameEn": "Kookhakwon",
+      "aliases": ["국학원", "일천궁", "한민족역사문화공원"],
+      "orgId": "danworld",
+      "field": "education",
+      "relation": "disclosed",
+      "certainty": "B",
+      "founded": "",
+      "surface": "충남 천안의 국학 연구·교육 NGO로, 선도문화 복원과 한민족역사문화공원·일천궁, 청소년 백일장·사생대회를 내세웁니다.",
+      "link": "국학원 공식 사이트가 이승헌을 '국학원 설립자'로 소개합니다. 신동아 인터뷰에서 단월드 대표는 국학원 설립에 140억 원을 들였고 그 대부분을 단월드가 냈다고 밝혔습니다. 글로벌사이버대학교·국제뇌교육종합대학원대학교와 같은 학교법인 한문화학원 계열로 묶입니다.",
+      "signals": [
+        "'국학원' '일천궁' 이름으로 국학·명상 프로그램을 엽니다.",
+        "설립자가 단월드 설립자와 같습니다.",
+        "행사·독서토론 교재에 이승헌 저서가 쓰입니다."
+      ],
+      "caution": "국학원은 사단법인 NGO로 등록돼 있고, 활동 자체는 일반 국학·문화 단체와 같습니다. 법인 관계는 공개 발언과 보도로 확인한 것입니다.",
+      "official": { "label": "국학원 공식", "url": "https://www.kookhakwon.org/" },
+      "sources": [
+        { "outlet": "국학원", "title": "국학원 소식 — 설립자 일지 이승헌", "url": "https://www.kookhakwon.org/", "date": "" },
+        { "outlet": "기독일보", "title": "신동아 1월호, 단월드 집중해부 — 국학원 설립 자금", "url": "https://kr.christianitydaily.com/articles/35432/20100106/%EC%8B%A0%EB%8F%99%EC%95%84-1%EC%9B%94%ED%98%B8-%EB%8B%A8%EC%9B%94%EB%93%9C-%EC%A7%91%EC%A4%91%ED%95%B4%EB%B6%80.htm", "date": "2010-01-06" }
+      ]
+    },
+    {
+      "id": "ube",
+      "name": "국제뇌교육종합대학원대학교",
+      "nameEn": "University of Brain Education",
+      "aliases": ["국제뇌교육종합대학원대", "UBE", "국제평화대학원대학교"],
+      "orgId": "danworld",
+      "field": "education",
+      "relation": "school",
+      "certainty": "A",
+      "founded": "2003",
+      "surface": "충남 천안의 전문대학원대학교로, 국학·뇌교육학·평화학 석·박사 과정을 내세웁니다.",
+      "link": "학교법인 한문화학원이 1999년 설립허가를 받고 2002년 국제평화대학원대학교로 설립인가, 2003년 개교했습니다. 이승헌이 2대 총장을 지냈고 현재 이사로 재직합니다. 같은 법인이 2009년 글로벌사이버대학교를 설립했습니다.",
+      "signals": [
+        "'뇌교육' '국학' '평화학' 과정이 단월드 계열 용어와 겹칩니다.",
+        "이사 명단에 단월드 설립자가 있습니다.",
+        "국학원·글로벌사이버대와 같은 학교법인입니다."
+      ],
+      "caution": "대학원은 교육부 인가를 받은 정규 교육기관입니다. 법인·이사 관계가 재학생·교수진 개개인의 종교를 뜻하지 않습니다.",
+      "official": { "label": "법인 연혁·임원현황", "url": "https://www.ube.ac.kr/hmpg/biz/kor/usgd/CorpHistory.do" },
+      "sources": [
+        { "outlet": "국제뇌교육종합대학원대학교", "title": "법인 연혁 및 임원현황", "url": "https://www.ube.ac.kr/hmpg/biz/kor/usgd/CorpHistory.do", "date": "" },
+        { "outlet": "글로벌사이버대학교", "title": "설립자 이사장 프로필", "url": "https://ilchi.global.ac.kr/user/nd79802.do", "date": "" }
+      ]
+    },
+    {
+      "id": "gcuf",
+      "name": "글로벌사이버대학교",
+      "nameEn": "Global Cyber University",
+      "aliases": ["글로벌사이버대", "GCU", "Global Cyber University"],
+      "orgId": "danworld",
+      "field": "education",
+      "relation": "school",
+      "certainty": "A",
+      "founded": "2010",
+      "surface": "원격 사이버대학으로, 상담·뇌교육·선도문화·복지 계열을 내세웁니다.",
+      "link": "학교법인 한문화학원이 2009년 설립인가를 받고 2010년 개교했습니다. 이승헌이 설립자·이사장이며 초대 총장을 맡았습니다. 국제뇌교육종합대학원대학교와 같은 법인입니다.",
+      "signals": [
+        "'뇌교육' '선도문화' 학과가 단월드 계열과 겹칩니다.",
+        "이사장이 단월드 설립자입니다.",
+        "원격 수업이라 캠퍼스 접점이 적습니다."
+      ],
+      "sources": [
+        { "outlet": "국제뇌교육종합대학원대학교", "title": "법인 연혁 — 2009년 글로벌사이버대학교 설립인가", "url": "https://www.ube.ac.kr/hmpg/biz/kor/usgd/CorpHistory.do", "date": "" },
+        { "outlet": "글로벌사이버대학교", "title": "설립자 이사장 프로필", "url": "https://ilchi.global.ac.kr/user/nd79802.do", "date": "" }
+      ]
+    },
+
+    {
+      "id": "stb",
+      "name": "STB상생방송",
+      "nameEn": "STB Sangsaeng Broadcasting",
+      "aliases": ["STB", "상생방송", "STB상생방송"],
+      "orgId": "jeungsando",
+      "field": "media",
+      "relation": "disclosed",
+      "certainty": "B",
+      "founded": "2007",
+      "surface": "'한문화 중심채널'을 표방하는 TV 방송으로, 개벽·상생·국학·역사 콘텐츠를 내세웁니다.",
+      "link": "한국민족문화대백과는 증산도가 2007년 상생방송(STB)을 설립해 운영한다고 적습니다. 공식 연혁도 2005년 상생방송(주) 법인 설립, 2007년 본방송 개국을 기록합니다.",
+      "signals": [
+        "'STB' '상생방송' 이름으로 개벽·국학 프로그램을 방송합니다.",
+        "증산도 행사·강연이 정규 편성에 오릅니다.",
+        "방송사 이름에는 종교 명칭이 없습니다."
+      ],
+      "sources": [
+        { "outlet": "한국민족문화대백과사전", "title": "증산도 — 상생방송 운영", "url": "https://encykorea.aks.ac.kr/Article/E0054025", "date": "" },
+        { "outlet": "STB상생방송", "title": "연혁", "url": "https://www.stb.co.kr/about/history", "date": "" }
+      ]
+    },
+    {
+      "id": "daejin",
+      "name": "대진대학교",
+      "nameEn": "Daejin University",
+      "aliases": ["대진대", "대진대학교", "학교법인 대진학원"],
+      "orgId": "daesoon",
+      "field": "education",
+      "relation": "school",
+      "certainty": "B",
+      "founded": "1992",
+      "surface": "경기 포천에 있는 사립 종합대학으로, 보건·간호·관광·디자인 계열을 두고 있습니다.",
+      "link": "한국민족문화대백과는 1992년 대순진리회가 세운 학교법인 대진학원이 대진대학교를 개교했다고 적습니다. 대순진리회 공식 연혁도 1984년 학교법인 대진학원 설립, 1992년 대진대학교 개교와 법인 명칭 변경을 기록합니다.",
+      "signals": [
+        "'대진' 이름이 대순진리회 학교법인과 같습니다.",
+        "대순진리회가 교육사업을 3대 중요사업의 하나로 둡니다.",
+        "일반 학사 운영은 여느 사립대와 같습니다."
+      ],
+      "sources": [
+        { "outlet": "한국민족문화대백과사전", "title": "대진대학교", "url": "https://encykorea.aks.ac.kr/Article/E0014813", "date": "" },
+        { "outlet": "대순진리회", "title": "연혁 — 학교법인 대진학원·대진대학교 개교", "url": "http://www.daesoon.org/m/about/history.php?tab-1=", "date": "" }
+      ]
+    }
+  ]
+}

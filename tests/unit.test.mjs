@@ -523,3 +523,106 @@ test("표식: 다락방(세계복음화전도협회) 원형 씰 도식", () => {
   assert.equal((svg.match(/<circle/g) || []).length >= 3, true, "고리·눈 원");
   assert.match(svg, /#FFFFFF/);
 });
+
+/* ---------- 위장·유관 도감 ---------- */
+const fronts = await read("public/data/front-groups.json");
+const frontGroups = fronts.groups;
+const frontFields = new Set(fronts.fields.map((f) => f.id));
+const frontLinks = new Set(fronts.linkTypes.map((l) => l.id));
+const frontIds = (ids) => C.filterFrontGroups(frontGroups, { orgLookup: byId, q: ids }).map((g) => g.id);
+const frontByOrg = (orgId) => C.filterFrontGroups(frontGroups, { orgLookup: byId, org: orgId }).map((g) => g.id);
+
+test("도감: 규모·모체 연결·id", () => {
+  assert.equal(frontGroups.length, 34);
+  const ids = frontGroups.map((g) => g.id);
+  assert.equal(new Set(ids).size, ids.length, "id 중복");
+  assert.ok(new Set(frontGroups.map((g) => g.orgId)).size >= 7);
+  for (const g of frontGroups) {
+    assert.ok(byId[g.orgId], g.id + " → " + g.orgId);
+    assert.ok(frontFields.has(g.field), g.id + " field " + g.field);
+    assert.ok(frontLinks.has(g.relation), g.id + " relation " + g.relation);
+    assert.ok("ABCD".includes(g.certainty), g.id + " certainty " + g.certainty);
+    assert.ok(g.surface.length >= 30, g.id + " surface");
+    assert.ok(g.link.length >= 50, g.id + " link");
+    assert.ok(g.signals.length >= 2, g.id + " signals");
+    assert.ok(g.sources.length >= 1, g.id + " sources");
+    for (const s of g.sources) {
+      assert.match(s.url, /^https?:\/\//, g.id + " url " + s.url);
+      assert.ok(s.outlet && s.title, g.id + " source field");
+    }
+    if (g.official) assert.match(g.official.url, /^https?:\/\//, g.id + " official");
+  }
+});
+
+test("도감: 분야·관계 유형 정의", () => {
+  const fieldIds = new Set(fronts.fields.map((f) => f.id));
+  const linkIds = new Set(fronts.linkTypes.map((l) => l.id));
+  assert.deepEqual([...linkIds].sort(), ["alleged", "corporate", "disclosed", "school"]);
+  assert.ok(fieldIds.has("education") && fieldIds.has("media") && fieldIds.has("volunteer"));
+  assert.deepEqual(Object.keys(fronts.certainties).sort(), ["A", "B", "C", "D"]);
+  assert.match(fronts.notice, /공식 산하·유관|법적/);
+  assert.match(fronts.caution, /판결/);
+});
+
+test("도감 검색: 모체 단체·초성·이름", () => {
+  const scj = frontIds("신천지");
+  for (const id of ["hwpl", "iwpg", "ipyg", "zion-center", "cheonji-ilbo", "zion-online", "unpo"]) {
+    assert.ok(scj.includes(id), id + "가 신천지 검색에 없음");
+  }
+  assert.deepEqual(frontIds("ㅅㅊㅈ").sort(), scj.sort());
+  assert.equal(frontIds("HWPL")[0], "hwpl");
+  assert.deepEqual(frontIds("ㅎㅇㅍ"), ["sunhak-up"], "ㅎㅇㅍ → 선학유피대학원대학교 별칭");
+  assert.equal(frontIds("국제위러브유")[0], "weloveu");
+  assert.ok(frontIds("통일교").includes("upf"));
+  assert.ok(frontIds("박옥수").includes("iyf"));
+  assert.deepEqual(frontIds("단월드").slice(0, 4).sort(), frontByOrg("danworld").sort());
+  assert.ok(frontIds("ㄷㅇㄷ").includes("br-brain"), "초성은 본문 부분 일치도 포함");
+  assert.equal(frontIds("없는기관이름").length, 0);
+});
+
+test("도감 검색: 여러 단어 AND", () => {
+  assert.ok(frontIds("신천지 성경교육").includes("zion-center"));
+  assert.equal(frontIds("신천지 성경교육").includes("hwpl"), false, "평화 기관은 성경교육 조건에서 제외");
+  assert.equal(frontIds("신천지 없는다른말").length, 0);
+});
+
+test("도감 필터: 분야·모체·관계 유형", () => {
+  const edu = C.filterFrontGroups(frontGroups, { orgLookup: byId, field: "education" }).map((g) => g.id);
+  assert.equal(edu.length, 13);
+  assert.ok(edu.includes("sunmoon") && edu.includes("rutc") && edu.includes("br-brain"));
+  assert.equal(frontByOrg("scj").length, 7);
+  assert.equal(frontByOrg("ffwpu").length, 8);
+  assert.equal(frontByOrg("gnl").length, 6);
+  const alleged = C.filterFrontGroups(frontGroups, { orgLookup: byId, link: "alleged" }).map((g) => g.id);
+  assert.equal(alleged.length, 7);
+  const school = C.filterFrontGroups(frontGroups, { orgLookup: byId, link: "school" }).map((g) => g.id);
+  assert.deepEqual(school.sort(), ["daejin", "gcuf", "sunhak-up", "sunmoon", "ube"]);
+  const combo = C.filterFrontGroups(frontGroups, { orgLookup: byId, org: "scj", field: "education" }).map((g) => g.id);
+  assert.deepEqual(combo.sort(), ["zion-center", "zion-online"]);
+  assert.equal(C.filterFrontGroups(frontGroups, { orgLookup: byId, field: "culture" })[0].id, "gracias");
+});
+
+test("도감: 개별 항목의 근거·주의 문구", () => {
+  const byIdFront = Object.fromEntries(frontGroups.map((g) => [g.id, g]));
+  assert.equal(byIdFront.hwpl.orgId, "scj");
+  assert.equal(byIdFront.hwpl.relation, "disclosed");
+  assert.equal(byIdFront.hwpl.certainty, "A");
+  assert.ok(byIdFront.hwpl.signals.length >= 3);
+  assert.match(byIdFront.hwpl.caution, /취소/);
+  assert.match(byIdFront["cheonji-ilbo"].caution, /기관지/);
+  assert.match(byIdFront.rutc.caution, /수사|확정/);
+  assert.match(byIdFront.gracias.caution, /판결/);
+  assert.ok(byIdFront.gracias.sources.some((s) => s.url.includes("6464237")), "대법원 확정 보도");
+  assert.equal(byIdFront["asez-star"].relation, "disclosed");
+  assert.match(byIdFront.weloveu.link, /새생명복지회/);
+  assert.match(byIdFront.segye.link, /유지재단/);
+});
+
+test("도감: 제외 매체 출처 없음", () => {
+  const banned = ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파뉴스", "민들레"];
+  for (const g of frontGroups) {
+    for (const s of g.sources) {
+      for (const b of banned) assert.ok(!s.outlet.includes(b), g.id + " ← " + s.outlet);
+    }
+  }
+});
