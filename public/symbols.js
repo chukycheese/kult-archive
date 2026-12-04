@@ -33,6 +33,14 @@
       (rot ? ' transform="rotate(' + rot + " " + f(cx) + " " + f(cy) + ')"' : "") + '></ellipse>';
   }
 
+  /* 어두운 카드 배경에서 읽히도록, 너무 어두운 색은 밝은 잉크로 바꾼다. */
+  function readable(hex) {
+    var h = String(hex || "").replace("#", "");
+    if (h.length !== 6) return INK;
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 70 ? INK : hex;
+  }
+
   var ART = {
     /* 표식이 확인되지 않은 단체 */
     none: function () {
@@ -414,6 +422,96 @@
       s += path("M79 43.5 L86 36 L85 48 Z", ink, 1.3, ink);
       /* 눈 */
       s += circle(54, 62, 1.5, ink, 0, ink);
+      return s;
+    },
+
+    /* 만민중앙교회 — 돔과 십자가 있는 성전 정면 실루엣 */
+    manminFacade: function (col) {
+      var b = c(col, 0, "#1F64C3");
+      var s = "";
+      /* 꼭대기 십자 */
+      s += line(50, 8, 50, 24, b, 3);
+      s += line(44.5, 14, 55.5, 14, b, 3);
+      /* 중앙 돔 */
+      s += path("M31 54 C33 37 41 27 50 26 C59 27 67 37 69 54", b, 2.6);
+      /* 돔 아래 띠 */
+      s += '<rect x="24" y="54" width="52" height="7" fill="none" stroke="' + b + '" stroke-width="2.2"></rect>';
+      /* 열주 — 기둥과 바닥 */
+      [29, 36, 43, 57, 64, 71].forEach(function (x) {
+        s += line(x, 61, x, 80, b, 1.8);
+      });
+      s += line(22, 80, 78, 80, b, 2.4);
+      s += line(20, 85, 80, 85, b, 1.6);
+      /* 좌우 탑 — 뾰족지붕과 기둥 */
+      [[15], [85]].forEach(function (p) {
+        var x = p[0];
+        s += path("M" + x + " 78 L" + x + " 50 L" + (x + (x < 50 ? 4 : -4)) + " 43 L" + (x + (x < 50 ? 4 : -4)) + " 50 L" + (x + (x < 50 ? 4 : -4)) + " 78", b, 2);
+      });
+      /* 좌우 난간 */
+      s += line(13, 61, 24, 61, b, 1.6) + line(76, 61, 87, 61, b, 1.6);
+      return s;
+    },
+
+    /* 평강제일교회 — 방패 문장: 펼친 책과 월계관, 아래 작은 성전 */
+    pyeonggangSeal: function (col) {
+      var k = readable(c(col, 0, "#231F20"));
+      var s = path("M50 15 L71 22 L71 44 C71 57 62 66 50 72 C38 66 29 57 29 44 L29 22 Z", k, 2.2);
+      /* 월계관 — 좌우 잎 5장씩 */
+      for (var i = 0; i < 5; i++) {
+        var y = 30 + i * 8;
+        s += ellipse(21 - i * 0.6, y, 4.4, 1.9, k, 1.2, -28);
+        s += ellipse(79 + i * 0.6, y, 4.4, 1.9, k, 1.2, 28);
+      }
+      s += path("M18 26 C14 38 15 52 21 62", k, 1.1);
+      s += path("M82 26 C86 38 85 52 79 62", k, 1.1);
+      /* 펼친 책 */
+      s += path("M50 49 C45 45 39 44 35 46 L35 60 C39 58 45 59 50 62 C55 59 61 58 65 60 L65 46 C61 44 55 45 50 49 Z", k, 1.8);
+      s += line(50, 49, 50, 62, k, 1.2);
+      s += line(35, 58, 47, 61, k, 0.9, ' opacity=".6"');
+      s += line(65, 58, 53, 61, k, 0.9, ' opacity=".6"');
+      /* 아래 작은 성전 */
+      s += '<rect x="42" y="78" width="16" height="9" fill="none" stroke="' + k + '" stroke-width="1.4"></rect>';
+      s += path("M40 78 L50 71 L60 78", k, 1.4);
+      s += line(50, 71, 50, 66, k, 1.4);
+      return s;
+    },
+
+    /* 서울성락교회(베뢰아) — 붉은 봉·11권의 책·푸른 봉이 만드는 펼친 두루마리 */
+    sungrakScroll: function (col) {
+      var red = c(col, 0, "#C2185B"), blue = c(col, 1, "#2E6DA4");
+      var palette = ["#C2185B", "#2E6DA4", "#4F9DA6", "#B9AE9A", "#6FA84A", "#8A8B3A",
+        "#9AA0A6", "#E08A2E", "#C9A227", "#F2C230", "#D98B6A", "#3F7FBF"];
+      var s = "";
+      /* 두루마리 선 — 왼쪽 */
+      s += line(6, 12, 30, 58, red, 1.2, ' opacity=".85"');
+      s += line(10, 24, 32, 60, red, 1, ' opacity=".5"');
+      s += line(14, 34, 30, 62, red, 1, ' opacity=".5"');
+      /* 책등 13 — 왼쪽에서 아래로 내려갔다가 오른쪽으로 올라간다 */
+      var books = [
+        [24, 34, 7, 32, -32], [30, 38, 6.5, 28, -24], [35, 43, 6, 25, -16],
+        [39, 49, 5.5, 22, -8], [43, 55, 5.5, 20, 0], [46, 61, 5, 19, 8],
+        [49, 67, 4.6, 17, 14], [52, 71, 4.2, 15, 20], [55, 74, 3.8, 13, 26],
+        [58, 77, 3.4, 11, 32], [61, 74, 4, 13, 38]
+      ];
+      books.forEach(function (b, i) {
+        var fill = palette[i % palette.length];
+        s += '<rect x="' + f(b[0] - b[2] / 2) + '" y="' + f(b[1] - b[3] / 2) + '" width="' + b[2] + '" height="' + b[3] +
+          '" fill="' + fill + '" opacity=".92" transform="rotate(' + b[4] + " " + b[0] + " " + b[1] + ')"></rect>';
+      });
+      /* 푸른 봉 */
+      s += '<rect x="69" y="52" width="7" height="34" fill="' + blue + '" transform="rotate(44 72.5 69)"></rect>';
+      /* 두루마리 선 — 오른쪽 */
+      s += line(64, 84, 78, 46, red, 1.2, ' opacity=".85"');
+      s += line(70, 86, 82, 54, red, 1, ' opacity=".5"');
+      return s;
+    },
+
+    /* 사랑하는교회(큰믿음교회) — 하트 안의 십자가 */
+    heartCross: function (col) {
+      var pink = c(col, 0, "#EF4378");
+      var s = path("M50 86 C22 66 12 48 22 35 C31 24 45 28 50 41 C55 28 69 24 78 35 C88 48 78 66 50 86 Z", pink, 0, pink);
+      s += '<rect x="47.6" y="36" width="4.8" height="30" rx=".6" fill="#ffffff"></rect>';
+      s += '<rect x="38.6" y="45" width="22.8" height="4.8" rx=".6" fill="#ffffff"></rect>';
       return s;
     }
   };
