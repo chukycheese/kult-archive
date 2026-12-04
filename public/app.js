@@ -608,6 +608,17 @@
     }).join("");
   }
 
+  /* 핀 이름표가 서로 겹치면 뒤에 오는 것을 숨긴다(확대하면 자리가 생겨 다시 나온다). */
+  function placeLabel(placed, x, baseline, w, h) {
+    var box = { x0: x, y0: baseline - h * 0.8, x1: x + w, y1: baseline + h * 0.25 };
+    for (var i = 0; i < placed.length; i++) {
+      var p = placed[i];
+      if (box.x0 < p.x1 && box.x1 > p.x0 && box.y0 < p.y1 && box.y1 > p.y0) return false;
+    }
+    placed.push(box);
+    return true;
+  }
+
   function renderMapPins() {
     var g = $("#kmap-pins");
     if (!g) return;
@@ -621,6 +632,31 @@
     state.mapClusters = clusters;
     var r = 5.2 * unit;
     var sw = 0.95 * unit;
+    var fs = 8.8 * unit;
+    /* 이름표 배치는 선택된 핀을 먼저 잡고, 나머지는 앞 순서부터 빈 자리에만 넣는다. */
+    var placed = [];
+    var labelOn = {};
+    /* 묶음 원과 다른 핀의 점 위에는 이름표를 올리지 않는다. */
+    pts.forEach(function (p) {
+      placed.push({ x0: p.x - r * 1.2, y0: p.y - r * 1.2, x1: p.x + r * 1.2, y1: p.y + r * 1.2 });
+    });
+    clusters.forEach(function (cl) {
+      if (cl.items.length < 2) return;
+      var n = cl.items.length;
+      var rr = 8.6 * unit * (n > 6 ? 1.45 : n > 3 ? 1.2 : 1);
+      placed.push({ x0: cl.x - rr, y0: cl.y - rr, x1: cl.x + rr, y1: cl.y + rr });
+    });
+    clusters.filter(function (cl) { return cl.items.length === 1; })
+      .sort(function (a, b) {
+        var sa = state.mapSelected === a.items[0].f.properties.id ? 0 : 1;
+        var sb = state.mapSelected === b.items[0].f.properties.id ? 0 : 1;
+        return sa - sb;
+      }).forEach(function (cl) {
+        var it = cl.items[0], pr = it.f.properties, org = orgById(pr.orgId) || {};
+        var short = org.short || pr.name;
+        if (unit >= 0.55 && state.mapSelected !== pr.id) { labelOn[pr.id] = false; return; }
+        labelOn[pr.id] = placeLabel(placed, it.x + r * 1.7, it.y + 3.1 * unit, short.length * fs * 0.92, fs);
+      });
     var out = [];
     clusters.forEach(function (cl, i) {
       if (cl.items.length > 1) {
@@ -640,7 +676,7 @@
         '<circle class="hit" cx="' + it.x + '" cy="' + it.y + '" r="' + (r * 2.6) + '" fill="transparent"></circle>' +
         (sel ? '<circle class="ring" cx="' + it.x + '" cy="' + it.y + '" r="' + (r * 2.1) + '" stroke-width="' + (1.3 * unit) + '"></circle>' : "") +
         '<circle class="dot" cx="' + it.x + '" cy="' + it.y + '" r="' + r + '" fill="' + kmapColor(pr.orgId) + '" stroke-width="' + sw + '"></circle>' +
-        (unit < 0.55 || sel ? '<text x="' + (it.x + r * 1.7) + '" y="' + (it.y + 3.1 * unit) + '" font-size="' + (8.8 * unit) +
+        (labelOn[pr.id] ? '<text x="' + (it.x + r * 1.7) + '" y="' + (it.y + 3.1 * unit) + '" font-size="' + fs +
           '" stroke-width="' + (1.9 * unit) + '">' + esc(org.short || pr.name) + "</text>" : "") + "</g>");
     });
     g.innerHTML = out.join("");
@@ -675,6 +711,24 @@
     }).join("") + '<span class="lg">〈숫자〉= 겹친 거점 묶음</span>';
   }
 
+  /* 거점 데이터가 없는 단체 — 목록은 데이터에서 계산하고, 사유만 여기에 적는다. */
+  var MAP_MISSING_REASON = {
+    jeonneung: "한국본부가 서울 구로동 소재 건물로만 보도되고 도로명주소는 공개되지 않았습니다",
+    odaeyang: "1987년 사건 뒤 공장 시설이 사라져 공개된 좌표가 없습니다",
+    bayside: "발현 운동의 본거지가 미국 뉴욕이고 국내 공식 거점이 없습니다",
+    choetaemin: "개인 중심의 소규모 활동으로 공식 거점 주소가 없습니다"
+  };
+  function mapMissingNote() {
+    var pinned = {};
+    state.locations.features.forEach(function (f) { pinned[f.properties.orgId] = 1; });
+    var rows = allItems().filter(function (o) { return !pinned[o.id]; }).map(function (o) {
+      return "<strong>" + esc(o.short || o.name) + "</strong> — " +
+        esc(MAP_MISSING_REASON[o.id] || "좌표를 확인하지 못했습니다") + ".";
+    });
+    return rows.length ? rows.join(" ") + " 개별 지부·사적 주소도 넣지 않았습니다."
+      : "모든 단체에 공개된 거점이 있습니다. 개별 지부·사적 주소는 넣지 않았습니다.";
+  }
+
   function mapQueryOf(pr) { return pr.name + " " + pr.address; }
   function naverUrl(pr) { return "https://map.naver.com/p/search/" + encodeURIComponent(mapQueryOf(pr)); }
   function kakaoUrl(pr) { return "https://map.kakao.com/?q=" + encodeURIComponent(mapQueryOf(pr)); }
@@ -701,7 +755,7 @@
         '<p class="ksrc">좌표 정밀도는 항목마다 다릅니다(건물 · 부지 · 동 · 일대). 각 거점의 정밀도와 출처는 핀을 누르거나 아래 목록에서 확인하세요.</p>' +
         '<div class="kacts" style="margin-top:12px"><a href="#export-box">GeoJSON · CSV 내려받기 ↓</a></div>' +
         '<h4 class="kmore-h">지도에 넣지 않은 단체</h4>' +
-        '<p class="ksrc">좌표를 확인하지 못했거나(만민중앙교회 · 전능신교 · 다락방 · 단월드 · 은혜로교회), 해외에 있거나(베이사이드), 국내 거점이 선교부 단위로만 공개된 곳(몰몬교), 시설이 사라진 곳(오대양)은 넣지 않았습니다. 개별 지부·사적 주소도 넣지 않았습니다.</p>' +
+        '<p class="ksrc">' + mapMissingNote() + "</p>" +
         '<h4 class="kmore-h">정밀도 표기</h4>' +
         '<p class="ksrc"><strong>건물</strong> 도로명주소 건물 단위 · <strong>부지</strong> 단지·부지 단위 · <strong>일대</strong> 보도 기반 추정(터 비정 불가) · <strong>동</strong> 행정동 단위</p>';
       return;
