@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "kult-archive-locations",
- "updated": "2026-11-23",
+ "updated": "2026-12-03",
  "license": "CC BY 4.0 — 출처(kult-archive)를 밝히면 자유롭게 쓸 수 있습니다.",
  "attribution": "kult-archive · https://kult-archive.inkstone.workers.dev/",
  "scope": "언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만 수록했습니다. 개별 지부와 사적 주소는 넣지 않았습니다.",
@@ -705,6 +705,41 @@
      }
     ],
     "updated": "2026-11-23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.7472,
+     35.2404
+    ]
+   },
+   "properties": {
+    "id": "yeongche-village",
+    "name": "지리산 영체마을 (영체갤러리)",
+    "orgId": "yeongche",
+    "kind": "연수원·수련원",
+    "status": "현존",
+    "region": "경남",
+    "address": "경남 하동군 청암면 고운동길",
+    "precision": "일대(추정)",
+    "basis": "공식 홈페이지 도로명주소 · 카카오 지오코딩(도로 중심)",
+    "note": "지리산 자락의 마음 수련원·갤러리. 마을 안에 지도자의 주거 공간이 있어 건물 좌표는 표시하지 않고, 공개된 도로명주소의 도로 일대 근사 좌표만 적었다. 2026년 11월 금전·폭행·성추행 의혹 보도와 경찰 수사가 진행 중이다(의혹 단계).",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "영체갤러리 — 주소·관람 안내",
+      "url": "https://youngche.com/youngche-gallery"
+     },
+     {
+      "outlet": "MBC 〈스트레이트〉",
+      "title": "신이 된 여자‥지리산 '영체님'의 실체",
+      "url": "https://imnews.imbc.com/replay/straight/6867660_28993.html"
+     }
+    ],
+    "updated": "2026-12-03"
    }
   }
  ]
