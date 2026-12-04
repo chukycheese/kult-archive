@@ -150,7 +150,7 @@ def run_desktop(browser, errors):
     # ---- 단체 아카이브 ----
     open_view(page, "archive")
     total = page.inner_text("#result-count")
-    check("전체 단체 카드 27", total.strip() == "27", total)
+    check("전체 단체 카드 28", total.strip() == "28", total)
 
     page.fill("#q", "신천지")
     page.wait_for_timeout(300)
@@ -166,7 +166,7 @@ def run_desktop(browser, errors):
 
     page.eval_on_selector("#q-clear", "e => e.click()")
     page.wait_for_timeout(250)
-    check("검색 지우기 → 27건", page.inner_text("#result-count").strip() == "27")
+    check("검색 지우기 → 28건", page.inner_text("#result-count").strip() == "28")
 
     # 신앙촌 — 천부교의 별칭·초성 검색
     page.fill("#q", "신앙촌")
@@ -179,6 +179,32 @@ def run_desktop(browser, errors):
     page.wait_for_timeout(300)
     sx2 = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
     check("초성 검색 'ㅅㅇㅊ' → 천부교", "cheonbu" in sx2, str(sx2))
+
+    # 지리산 영체마을 — 신규 비기독교 카드
+    page.fill("#q", "영체")
+    page.wait_for_timeout(300)
+    yc = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
+    check("검색 '영체' → 영체마을이 첫 카드", yc[:1] == ["yeongche"], str(yc))
+    yc_badges = page.eval_on_selector('#org-grid .card[data-org="yeongche"] .badge-set', "e => e.textContent")
+    check("영체마을 배지: 이단 없음 · 사회적 논란", "이단" not in yc_badges and "사회적 논란" in yc_badges, yc_badges)
+    page.fill("#q", "ㅇㅊㅁㅇ")
+    page.wait_for_timeout(300)
+    yc2 = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
+    check("초성 검색 'ㅇㅊㅁㅇ' → 영체마을", "yeongche" in yc2, str(yc2))
+    page.fill("#q", "영체마을")
+    page.wait_for_timeout(300)
+    page.eval_on_selector('#org-grid .card[data-org="yeongche"]', "e => e.click()")
+    page.wait_for_timeout(250)
+    ybody = page.inner_text("#detail-body")
+    check("영체마을 상세: 교리·주장·사건·판결", "교리·주장" in ybody and "사건·판결" in ybody, ybody[:80])
+    check("영체마을 상세: 미확정 주의 문구", "미확정" in ybody and "의혹" in ybody)
+    check("영체마을 상세: 전신 자운선가·스트레이트 보도", "자운선가" in ybody and "스트레이트" in ybody)
+    check("영체마을 상세: 개신교 교단 결의 없음", "기독교 교단 결의 없음" in ybody)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-yeongche-detail.png"))
+    page.click("#detail-close")
+    page.wait_for_timeout(150)
+    page.eval_on_selector("#q-clear", "e => e.click()")
+    page.wait_for_timeout(250)
 
     # 가톨릭 파생 — 천주교 교령으로 표기
     page.fill("#q", "나주")
@@ -215,7 +241,7 @@ def run_desktop(browser, errors):
     page.select_option("#f-tradition", "비기독교")
     page.wait_for_timeout(200)
     nc = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
-    check("계통 필터 비기독교 → 5건", sorted(nc) == sorted(["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo"]), str(nc))
+    check("계통 필터 비기독교 → 6건", sorted(nc) == sorted(["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo", "yeongche"]), str(nc))
     badges = page.eval_on_selector_all("#org-grid .badge", "els => els.map(e => e.textContent.trim())")
     check("비기독교 카드에 이단 배지 없음", "이단" not in badges, str(badges))
     check("비기독교 카드에 신흥종교 배지", "신흥종교" in badges, str(badges))
@@ -342,14 +368,15 @@ def run_desktop(browser, errors):
     pins0 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
     clust0 = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
     check("지도 핀 렌더", pins0 + clust0 > 0, f"pins {pins0} clusters {clust0}")
-    check("지도 목록 21행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 21,
+    check("지도 목록 22행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 22,
           str(page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")))
-    check("지도 요약 '공식 거점 21곳'", "공식 거점 21곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+    check("지도 요약 '공식 거점 22곳'", "공식 거점 22곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+    check("지도 목록에 영체마을", "영체마을" in page.inner_text("#kmap-list"))
 
     page.eval_on_selector("#kmap-seoul", "e => e.click()")
     page.wait_for_timeout(350)
     pins1 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
-    check("수도권 확대 → 묶음 풀림(핀 21)", pins1 == 21, str(pins1))
+    check("수도권 확대 → 묶음 풀림(핀 22)", pins1 == 22, str(pins1))
     check("확대 후 viewBox 축소", page.eval_on_selector("#kmap", "e => parseFloat(e.getAttribute('viewBox').split(' ')[2])") < 620)
 
     page.eval_on_selector('#kmap [data-loc="scj-hq"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
@@ -391,8 +418,8 @@ def run_desktop(browser, errors):
     page.select_option("#map-tradition", "비기독교")
     page.wait_for_timeout(250)
     nc = page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")
-    check("계통 필터(지도) 비기독교 4곳", nc == 4, str(nc))
-    check("지도 계통 필터가 아카이브와 연동", page.inner_text("#result-count").strip() == "5", page.inner_text("#result-count"))
+    check("계통 필터(지도) 비기독교 5곳", nc == 5, str(nc))
+    check("지도 계통 필터가 아카이브와 연동", page.inner_text("#result-count").strip() == "6", page.inner_text("#result-count"))
     page.select_option("#map-tradition", "all")
     page.wait_for_timeout(200)
 
@@ -401,7 +428,7 @@ def run_desktop(browser, errors):
     r = page.request.get(BASE + "data/locations.geojson")
     check("locations.geojson HTTP 200", r.status == 200, str(r.status))
     geo = r.json()
-    check("GeoJSON features 21", len(geo.get("features", [])) == 21, str(len(geo.get("features", []))))
+    check("GeoJSON features 22", len(geo.get("features", [])) == 22, str(len(geo.get("features", []))))
     r2 = page.request.get(BASE + "data/locations.csv")
     check("locations.csv HTTP 200", r2.status == 200, str(r2.status))
     check("라이브 URL 표시", "locations.geojson" in page.inner_text("#live-url"), page.inner_text("#live-url"))
@@ -463,7 +490,8 @@ def run_desktop(browser, errors):
     # ---- 포교 수법 ----
     open_view(page, "tactics")
     routes = page.eval_on_selector_all("#route-grid .route", "els => els.length")
-    check("포교 경로 카드", routes >= 8, str(routes))
+    check("포교 경로 카드 11종", routes == 11, str(routes))
+    check("포교 경로에 힐링·명상 추가", "힐링·명상" in page.inner_text("#route-grid"))
     page.eval_on_selector("#route-grid .route summary", "e => e.click()")
     page.wait_for_timeout(200)
     check("경로 카드 펼침", page.eval_on_selector_all("#route-grid .route[open]", "els => els.length") >= 1)
@@ -544,7 +572,7 @@ def run_mobile(browser, errors):
     mp = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
     mc = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
     check("모바일 지도 핀", mp + mc > 0, f"{mp}+{mc}")
-    check("모바일 지도 목록 21", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 21)
+    check("모바일 지도 목록 22", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 22)
     page.eval_on_selector('#kmap [data-loc="naju-mary"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
     page.wait_for_timeout(300)
     check("모바일 핀 탭 → 요약", "신광로" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
