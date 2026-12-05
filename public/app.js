@@ -16,6 +16,8 @@
     courtFilter: "all",
     map: null,
     checks: [],
+    tacticsByGroup: null,
+    quiz: { items: null, i: 0, answers: [], done: false, shared: false },
     symbols: null,
     locations: null,
     fronts: null,
@@ -164,6 +166,14 @@
       var ids = {};
       fronts.forEach(function (g) { ids[g.orgId] = 1; });
       fsub.textContent = fronts.length + "개 기관 · " + Object.keys(ids).length + "개 모체 단체";
+    }
+    var qstat = $("#stat-signals");
+    if (qstat && state.tacticsByGroup) {
+      var n = 0;
+      state.tacticsByGroup.groups.forEach(function (g) {
+        (g.signatures || []).forEach(function (s) { if (s.quiz) n++; });
+      });
+      qstat.textContent = String(n + (state.tacticsByGroup.shared || []).length);
     }
     var lsub = $("#lineage-sub");
     if (lsub) lsub.textContent = state.data.streams.length + "개 흐름 · " + state.data.lineage.nodes.length + "개 노드";
@@ -1002,6 +1012,203 @@
     $("#check-bar").style.width = Math.round((done / total) * 100) + "%";
   }
 
+  /* ---------- 수법 감별 퀴즈 ---------- */
+  var COMMON_KEY = C.QUIZ_COMMON;
+  var COMMON_LABEL = C.QUIZ_COMMON_LABEL;
+
+  function buildQuiz() {
+    var items = C.buildQuizItems(state.tacticsByGroup, { routes: state.data.tactics.routes });
+    if (!items.length) return null;
+    state.quiz.items = items;
+    state.quiz.i = 0;
+    state.quiz.answers = [];
+    state.quiz.done = false;
+    return state.quiz.items;
+  }
+  function resetQuiz() {
+    if (!buildQuiz()) return false;
+    renderQuiz();
+    return true;
+  }
+  function quizGradeChip(grade) {
+    var g = esc(grade || "-");
+    if (grade === "C" || grade === "D") {
+      return '<span class="badge mid q-grade">근거 낮음 · ' + g + "</span>";
+    }
+    return '<span class="badge low q-grade">근거 ' + g + "</span>";
+  }
+  function quizSourcesHtml(sources) {
+    if (!sources || !sources.length) return "";
+    return '<ul class="qr-src">' + sources.map(function (s) {
+      return "<li><span class=\"outlet\">" + esc(s.outlet) + "</span><a href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(s.title) + "</a>" +
+        (s.date ? ' <span class="when">' + esc(s.date) + "</span>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function renderQuizQuestion() {
+    var q = state.quiz.items[state.quiz.i];
+    var ans = state.quiz.answers[state.quiz.i];
+    var body = $("#quiz-body");
+    var actions = $("#quiz-actions");
+    var letters = ["A", "B", "C", "D"];
+    var html = '<article class="quiz-card" data-qid="' + esc(q.id) + '">' +
+      '<p class="quiz-kicker"><span class="qno">SIGNAL ' + String(state.quiz.i + 1).padStart(2, "0") + "</span>" +
+      (q.routeHint ? '<span class="qroute">' + esc(q.routeHint) + "</span>" : "") + "</p>" +
+      '<h3 class="quiz-q">' + esc(q.prompt) + "</h3>" +
+      '<div class="quiz-options" role="group" aria-label="보기 4개">' + q.choices.map(function (c, idx) {
+        var cls = "quiz-opt";
+        if (ans) {
+          if (c.key === q.correctKey) cls += " right";
+          else if (c.key === ans.key) cls += " wrong";
+          else cls += " dim";
+        }
+        return '<button type="button" class="' + cls + '" data-choice="' + esc(c.key) + '"' + (ans ? " disabled" : "") + ">" +
+          '<span class="k" aria-hidden="true">' + letters[idx] + '</span><span class="v">' + esc(c.label) + "</span></button>";
+      }).join("") + "</div></article>";
+
+    if (ans) {
+      var picked = null;
+      q.choices.forEach(function (c) { if (c.key === ans.key) picked = c; });
+      html += '<div class="quiz-result ' + (ans.ok ? "ok" : "no") + '" role="status">' +
+        '<p class="qr-verdict">' + (ans.ok ? "정답입니다" : "아쉽습니다") + ' — ' + esc(q.correctLabel) + "</p>" +
+        (ans.ok ? "" : '<p class="qr-picked">고른 보기 · ' + esc(picked ? picked.label : "-") + "</p>") +
+        '<p class="qr-line"><strong>' + (q.common ? "특정 단체에만 해당하지 않는 장면입니다" : esc(q.groupName)) + "</strong>" +
+        (q.intro ? " — " + esc(q.intro) : "") + "</p>" +
+        '<div class="qr-sig"><p class="qr-label">확인된 신호</p><p class="qr-text">' + esc(q.text) + "</p>" +
+        (q.why ? '<p class="qr-why">' + esc(q.why) + "</p>" : "") + "</div>" +
+        '<p class="qr-foot">' + quizGradeChip(q.grade) + (q.common ? "" : ' <a class="qr-org" href="#archive" data-org-link="' + esc(q.groupOrg) + '">단체 기록 열기 →</a>') + "</p>" +
+        quizSourcesHtml(q.sources) + "</div>";
+    }
+    body.innerHTML = html;
+
+    if (!ans) {
+      actions.innerHTML = '<p class="quiz-hint">보기를 고르면 정답과 근거가 열립니다 · 키보드 1~4</p>';
+    } else {
+      var last = state.quiz.i === state.quiz.items.length - 1;
+      actions.innerHTML = '<button type="button" class="quiz-next" data-act="' + (last ? "finish" : "next") + '">' +
+        (last ? "결과 보기" : "다음 문제") + ' <span aria-hidden="true">→</span></button>';
+      actions.querySelector(".quiz-next").focus();
+    }
+    var done = C.quizScore(state.quiz.items, state.quiz.answers);
+    $("#quiz-n").textContent = String(state.quiz.i + 1);
+    $("#quiz-total").textContent = String(state.quiz.items.length);
+    $("#quiz-score").textContent = "정답 " + done;
+    $("#quiz-bar").style.width = Math.round(((state.quiz.i + (ans ? 1 : 0)) / state.quiz.items.length) * 100) + "%";
+    $("#quiz-sub").textContent = state.quiz.items.length + "문제 · " + C.quizPool(state.tacticsByGroup).groups.length + "개 단체";
+  }
+  function renderQuizResult() {
+    var body = $("#quiz-body");
+    var actions = $("#quiz-actions");
+    var items = state.quiz.items;
+    var answers = state.quiz.answers;
+    var score = C.quizScore(items, answers);
+    var missed = items.filter(function (q, i) { return answers[i] && !answers[i].ok; });
+    var line = score === items.length ? "모든 신호를 알아봤습니다. 이 정도면 감별 준비는 된 셈입니다."
+      : score >= 7 ? "대부분 알아봤습니다. 놓친 신호만 다시 보면 충분합니다."
+      : score >= 4 ? "절반쯤 알아봤습니다. 아래 '놓친 신호'를 한 번 더 읽어 보세요."
+      : "처음이라면 정상입니다. 놓친 신호를 읽는 것만으로도 예방 효과가 있습니다.";
+    var html = '<article class="quiz-score-card">' +
+      '<p class="qs-kicker">RESULT</p>' +
+      '<p class="qs-number"><strong>' + score + "</strong><span>/ " + items.length + "</span></p>" +
+      '<p class="qs-line">' + esc(line) + "</p>" +
+      '<p class="qs-note">"공통 수법"은 여러 단체가 함께 쓰는 방식이라 어느 한 단체의 정답이 될 수 없습니다.</p>' +
+      "</article>" +
+      '<h3 class="block-title">' + (missed.length ? "내가 놓친 신호 <span class=\"mini\">" + missed.length + "건</span>" : "놓친 신호 <span class=\"mini\">없음</span>") + "</h3>" +
+      (missed.length ? '<ul class="quiz-missed">' + missed.map(function (q) {
+        return "<li><p class=\"qm-prompt\">" + esc(q.prompt) + "</p>" +
+          '<p class="qm-ans">정답 · ' + esc(q.correctLabel) + " " + quizGradeChip(q.grade) + "</p>" +
+          '<p class="qm-text">' + esc(q.text) + "</p>" + quizSourcesHtml(q.sources) + "</li>";
+      }).join("") + "</ul>" : '<p class="quiz-perfect">10문제를 모두 맞혔습니다. 그래도 낯선 모임에서는 체크리스트를 한 번 더 확인하세요.</p>');
+    body.innerHTML = html;
+    actions.innerHTML = '<button type="button" class="quiz-next" data-act="restart">다시 하기</button>' +
+      '<button type="button" class="quiz-ghost" data-act="share">공유 링크 복사</button>' +
+      '<button type="button" class="quiz-ghost" data-act="checklist">자가 점검 체크리스트</button>' +
+      '<button type="button" class="quiz-ghost" data-act="help">도움받을 곳</button>';
+    $("#quiz-n").textContent = String(items.length);
+    $("#quiz-score").textContent = "정답 " + score;
+    $("#quiz-bar").style.width = "100%";
+    actions.querySelector(".quiz-next").focus();
+  }
+  function renderQuiz() {
+    var body = $("#quiz-body");
+    if (!body) return;
+    if (!state.tacticsByGroup) {
+      body.innerHTML = '<p class="empty">퀴즈 데이터를 불러오지 못했습니다. 포교 수법 화면은 그대로 볼 수 있습니다.</p>';
+      $("#quiz-actions").innerHTML = '<button type="button" class="quiz-ghost" data-goto-view="tactics">포교 수법 · 예방으로 이동</button>';
+      return;
+    }
+    $("#quiz-sub").textContent = state.quiz.items ? state.quiz.items.length + "문제" : "10문제";
+    if (!state.quiz.items) { if (!buildQuiz()) return; }
+    if (state.quiz.done) renderQuizResult();
+    else renderQuizQuestion();
+  }
+  function answerQuiz(key) {
+    if (state.quiz.done || !state.quiz.items) return;
+    if (state.quiz.answers[state.quiz.i]) return;
+    var q = state.quiz.items[state.quiz.i];
+    state.quiz.answers[state.quiz.i] = { key: key, ok: key === q.correctKey };
+    renderQuizQuestion();
+  }
+  function nextQuiz() {
+    if (state.quiz.i >= state.quiz.items.length - 1) {
+      state.quiz.done = true;
+      renderQuizResult();
+    } else {
+      state.quiz.i += 1;
+      renderQuizQuestion();
+    }
+    var shell = $(".quiz-shell");
+    if (shell && shell.getBoundingClientRect().top < -80) {
+      var y = shell.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo(0, y);
+    }
+  }
+  function copyQuizLink(btn) {
+    var score = C.quizScore(state.quiz.items, state.quiz.answers);
+    var url = location.origin + location.pathname + "#quiz";
+    var text = "kult-archive 수법 감별 퀴즈 — " + state.quiz.items.length + "문제 중 " + score + "개 정답 · " + url;
+    var done = function () {
+      btn.textContent = "복사됨";
+      setTimeout(function () { btn.textContent = "공유 링크 복사"; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt("아래 링크를 복사하세요", text); });
+    } else {
+      window.prompt("아래 링크를 복사하세요", text);
+    }
+  }
+  function bindQuiz() {
+    var view = $("#view-quiz");
+    if (!view) return;
+    view.addEventListener("click", function (e) {
+      var opt = e.target.closest ? e.target.closest("[data-choice]") : null;
+      if (opt && !opt.disabled) { answerQuiz(opt.getAttribute("data-choice")); return; }
+      var org = e.target.closest ? e.target.closest("[data-org-link]") : null;
+      if (org) { e.preventDefault(); openOrgDetail(org.getAttribute("data-org-link")); return; }
+      var act = e.target.closest ? e.target.closest("[data-act]") : null;
+      if (!act) return;
+      var name = act.getAttribute("data-act");
+      if (name === "next" || name === "finish") nextQuiz();
+      else if (name === "restart") resetQuiz();
+      else if (name === "share") copyQuizLink(act);
+      else if (name === "checklist") { setView("tactics"); scrollToTactics(".checklist-wrap"); }
+      else if (name === "help") { setView("tactics"); scrollToTactics("#help-list"); }
+    });
+    view.addEventListener("keydown", function (e) {
+      if (state.quiz.done || !state.quiz.items || state.quiz.answers[state.quiz.i]) return;
+      if (e.key >= "1" && e.key <= "4") {
+        var q = state.quiz.items[state.quiz.i];
+        var choice = q.choices[Number(e.key) - 1];
+        if (choice) { e.preventDefault(); answerQuiz(choice.key); }
+      }
+    });
+  }
+  function scrollToTactics(sel) {
+    var el = $(sel);
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo(0, y);
+  }
+
   /* ---------- 상세 ---------- */
   function openDialog(html, kicker, title) {
     var dlg = $("#detail");
@@ -1156,7 +1363,7 @@
   }
 
   /* ---------- 보기 전환 ---------- */
-  var VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics"];
+  var VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics", "quiz"];
   function setView(view, opts) {
     if (VIEWS.indexOf(view) === -1) view = "lineage";
     state.view = view;
@@ -1429,7 +1636,8 @@
       load("data/symbols.json").catch(function () { return null; }),
       load("data/locations.geojson").catch(function () { return null; }),
       load("data/korea-map.json").catch(function () { return null; }),
-      load("data/front-groups.json").catch(function () { return null; })
+      load("data/front-groups.json").catch(function () { return null; }),
+      load("data/tactics-by-group.json").catch(function () { return null; })
     ]).then(function (res) {
       state.data = {
         orgs: res[0].orgs,
@@ -1444,6 +1652,7 @@
       state.locations = res[5];
       state.kmap = res[6];
       state.fronts = res[7];
+      state.tacticsByGroup = res[8];
       normalizeAppendix();
       renderStats();
       renderFilterOptions();
@@ -1454,7 +1663,9 @@
       renderMapBase();
       renderRulings();
       renderTactics();
+      renderQuiz();
       bind();
+      bindQuiz();
 
       var v = location.hash.replace("#", "");
       setView(VIEWS.indexOf(v) !== -1 ? v : "lineage", { silent: true });

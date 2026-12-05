@@ -329,10 +329,10 @@ if (kmap) {
 }
 
 /* ---------- 5.3 내보내기 링크 ---------- */
-for (const href of ["data/locations.geojson", "data/locations.csv", "data/orgs.json", "data/symbols.json", "data/front-groups.json"]) {
+for (const href of ["data/locations.geojson", "data/locations.csv", "data/orgs.json", "data/symbols.json", "data/front-groups.json", "data/tactics-by-group.json"]) {
   if (!indexHtml.includes(`href="${href}"`)) fail("내보내기 링크", href);
 }
-ok("내보내기 링크 5종(GeoJSON·CSV·orgs·symbols·front-groups)");
+ok("내보내기 링크 6종(GeoJSON·CSV·orgs·symbols·front-groups·tactics-by-group)");
 
 /* ---------- 5.4 위장·유관 도감 ---------- */
 let fronts = null;
@@ -393,7 +393,95 @@ if (fronts) {
 if (!/locations\.geojson/.test(appJs) || !/data\/korea-map\.json/.test(appJs)) fail("앱 데이터 로드", "locations/korea-map");
 else ok("앱이 거점·지도 데이터를 불러옴");
 
-/* ---------- 5.5 배포 설정 ---------- */
+/* ---------- 5.6 단체별 포교 수법 · 감별 신호 ---------- */
+const tbg = await json("public/data/tactics-by-group.json").catch(() => null);
+if (!tbg) fail("tactics-by-group.json", "파일 없음/파싱 실패");
+else {
+  const groups = tbg.groups || [];
+  groups.length >= 12 ? ok(`단체별 포교 수법 ${groups.length}개 단체`) : fail("단체별 포교 수법 단체 수", String(groups.length));
+  const routeIds = new Set((tactics?.routes || []).map((r) => r.id));
+  const gradeSet = new Set(["A", "B", "C", "D"]);
+  const seenOrg = new Set();
+  let quizSigs = 0;
+  const allTexts = [];
+  const allSources = [];
+  for (const g of groups) {
+    const tag = g.org || g.name || "(id 없음)";
+    if (!g.org) fail("단체별 수법 org 누락", g.name);
+    if (!ALL_ORG_IDS.has(g.org)) fail(`단체별 수법 orgId ${tag}`, String(g.org));
+    if (seenOrg.has(g.org)) fail("단체별 수법 org 중복", g.org);
+    seenOrg.add(g.org);
+    if (!g.name || g.name.length < 2) fail(`단체별 수법 이름 ${tag}`, String(g.name || ""));
+    if (!g.short || g.short.length < 2) fail(`단체별 보기 이름 ${tag}`, String(g.short || ""));
+    if (!Array.isArray(g.routes)) fail(`포교 경로 목록 ${tag}`, "routes");
+    else for (const r of g.routes) if (!routeIds.has(r)) fail(`포교 경로 참조 ${tag}`, String(r));
+    if (!g.intro || g.intro.length < 40) fail(`첫 접근 설명 부족 ${tag}`, String((g.intro || "").length));
+    if (!gradeSet.has(g.evidence)) fail(`근거 등급 ${tag}`, String(g.evidence));
+    if (typeof g.common !== "boolean") fail(`공통 여부 ${tag}`, String(g.common));
+    if (!Array.isArray(g.sources) || g.sources.length === 0) fail(`단체 출처 없음 ${tag}`, "sources");
+    const sigs = g.signatures || [];
+    if (sigs.length < 3 || sigs.length > 6) fail(`감별 신호 수 ${tag}`, String(sigs.length));
+    const sigIds = new Set();
+    for (const s of sigs) {
+      const stag = `${tag}/${s.id || "(id 없음)"}`;
+      if (!s.id) fail("감별 신호 id 누락", tag);
+      if (sigIds.has(s.id)) fail("감별 신호 id 중복", stag);
+      sigIds.add(s.id);
+      if (!s.text || s.text.length < 30) fail(`감별 신호 설명 부족 ${stag}`, String((s.text || "").length));
+      if (!gradeSet.has(s.grade)) fail(`감별 신호 등급 ${stag}`, String(s.grade));
+      if (!Array.isArray(s.sources) || s.sources.length === 0) fail(`감별 신호 출처 없음 ${stag}`, "sources");
+      for (const src of s.sources || []) {
+        if (!src.outlet || !src.title) fail(`감별 신호 출처 필드 ${stag}`, JSON.stringify(src).slice(0, 50));
+        if (!isUrl(src.url)) fail(`감별 신호 출처 URL ${stag}`, String(src.url));
+        if (src.date && !isDate(src.date)) fail(`감별 신호 출처 날짜 ${stag}`, String(src.date));
+        if (!(g.sources || []).some((x) => x.url === src.url)) fail(`단체 출처 목록 누락 ${stag}`, String(src.url));
+        allSources.push({ outlet: src.outlet, url: src.url });
+      }
+      allTexts.push(String(s.text || ""));
+      if (s.quiz) {
+        quizSigs++;
+        if (!s.prompt || s.prompt.length < 20) fail(`퀴즈 문장 부족 ${stag}`, String((s.prompt || "").length));
+        if (s.grade === "D") fail(`퀴즈에 D 등급 사용 ${stag}`, "quiz");
+      }
+    }
+  }
+  seenOrg.size >= 12 ? ok(`감별 신호가 있는 단체 ${seenOrg.size}`) : fail("감별 신호 단체 수", String(seenOrg.size));
+  quizSigs >= 30 ? ok(`퀴즈용 감별 신호 ${quizSigs}건`) : fail("퀴즈용 감별 신호", String(quizSigs));
+
+  const shared = tbg.shared || [];
+  shared.length >= 3 ? ok(`공통 수법 ${shared.length}건`) : fail("공통 수법", String(shared.length));
+  const sharedIds = new Set();
+  for (const s of shared) {
+    const stag = `공통/${s.id || "(id 없음)"}`;
+    if (!s.id || sharedIds.has(s.id)) fail("공통 수법 id", stag);
+    sharedIds.add(s.id);
+    if (!s.text || s.text.length < 20) fail(`공통 수법 문장 ${stag}`, String((s.text || "").length));
+    if (!s.why || s.why.length < 20) fail(`공통 수법 설명 ${stag}`, String((s.why || "").length));
+    if (!gradeSet.has(s.grade) || s.grade === "D") fail(`공통 수법 등급 ${stag}`, String(s.grade));
+    if (!Array.isArray(s.sources) || s.sources.length === 0) fail(`공통 수법 출처 ${stag}`, "sources");
+    for (const src of s.sources || []) {
+      if (!isUrl(src.url)) fail(`공통 수법 출처 URL ${stag}`, String(src.url));
+      allSources.push({ outlet: src.outlet, url: src.url });
+    }
+    allTexts.push(String(s.text || ""));
+  }
+  const dup = allTexts.filter((t, i) => allTexts.indexOf(t) !== i);
+  dup.length === 0 ? ok("감별 신호 문장 중복 0") : fail("감별 신호 문장 중복", String(dup.length));
+
+  const BANNED_HOSTS = ["wikitree.co.kr", "huffingtonpost.kr", "insight.co.kr", "newdaily.co.kr", "dailian.co.kr", "sisatapa.com", "mindlenews.com"];
+  const banned = allSources.filter((s) => BANNED_HOSTS.some((h) => String(s.url).includes(h)) || ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파", "민들레"].some((n) => String(s.outlet).includes(n)));
+  banned.length === 0 ? ok(`제외 매체 출처 0 (감별 신호 출처 ${allSources.length}건)`) : fail("감별 신호 제외 매체", banned.map((b) => b.outlet).join(", "));
+  const uniqUrls = new Set(allSources.map((s) => s.url));
+  ok(`감별 신호 출처 URL ${uniqUrls.size}종`);
+  if (!tbg.gradeScale || !["A", "B", "C", "D"].every((k) => tbg.gradeScale[k])) fail("근거 등급 설명", "gradeScale");
+  else ok("근거 등급 A~D 설명");
+  if (!tbg.scopeNote || tbg.scopeNote.length < 20) fail("감별 신호 수록 범위 설명", "scopeNote");
+  else ok("감별 신호 수록 범위 설명");
+  if (!/tactics-by-group\.json/.test(appJs)) fail("앱 감별 데이터 로드", "tactics-by-group.json");
+  else ok("앱이 감별 데이터를 불러옴");
+}
+
+/* ---------- 5.7 배포 설정 ---------- */
 if (/"?name"?\s*:\s*"kult-archive"/.test(wranglerRaw)) ok("wrangler name = kult-archive");
 else fail("wrangler name", "kult-archive 아님");
 if (/"?assets"?\s*:\s*\{[^}]*"?directory"?\s*:\s*"\.\/public"/s.test(wranglerRaw)) ok("wrangler assets = ./public");
@@ -470,11 +558,11 @@ for (const f of files) {
 leaks.length === 0 ? ok(`개인정보 문자열 0 (public/ ${files.length}개 파일)`) : fail("개인정보 노출", leaks.join(" | "));
 
 /* ---------- 8. 접근성·구조 기초 ---------- */
-for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "front-count", "front-legend", "front-notes"]) {
+for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "tab-quiz", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "view-quiz", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "front-count", "front-legend", "front-notes", "quiz-body", "quiz-actions", "quiz-n", "quiz-total", "quiz-score", "quiz-bar", "quiz-sub", "stat-signals"]) {
   if (!indexHtml.includes(`id="${id}"`)) fail("필수 요소 id", id);
 }
 ok("필수 탭·뷰·다이얼로그 id 존재");
-if ((indexHtml.match(/role="tab"/g) || []).length === 6) ok("탭 role 6개");
+if ((indexHtml.match(/role="tab"/g) || []).length === 7) ok("탭 role 7개");
 else fail("탭 role", String((indexHtml.match(/role="tab"/g) || []).length));
 if (!/data\/front-groups\.json/.test(appJs)) fail("앱 도감 데이터 로드", "front-groups.json");
 else ok("앱이 도감 데이터를 불러옴");

@@ -1,0 +1,1868 @@
+{
+  "updated": "2026-12-05",
+  "intro": "단체별 포교 접근 방식과 '이 단체에서만 확인된' 식별 신호를 공적 보도로 정리한 데이터입니다. 수법 학습용이 아니라 피해 예방·감별용이며, 인용한 출처는 모두 확인 시점에 HTTP 200으로 열렸습니다. 특정 단체에만 해당하지 않는 특징은 '공통 수법'으로 따로 모았습니다.",
+  "gradeScale": {
+    "A": "복수 매체 보도·교단 연구보고서·공식 문서로 확인",
+    "B": "단일 매체 보도 또는 단체 공식 자료로 확인",
+    "C": "탈퇴자·피해자 증언에 기반한 단일 보도",
+    "D": "정황·추정 (퀴즈에는 쓰지 않음)"
+  },
+  "excludedOutlets": [
+    "위키트리",
+    "허프포스트",
+    "인사이트",
+    "뉴데일리",
+    "데일리안",
+    "시사타파뉴스",
+    "민들레"
+  ],
+  "scopeNote": "개인 실명은 공적 보도에 나온 단체·직책만 적었고, 주소·연락처는 넣지 않았습니다. 재판 중 사안은 확정 판결이 아닙니다.",
+  "shared": [
+    {
+      "id": "share-funnel",
+      "text": "관심사(운동·취미·심리검사)를 매개로 3~8개월 친분을 쌓은 뒤에야 성경공부를 꺼낸다.",
+      "why": "특정 단체의 고유 표지가 아니라, 최근 보도에서 여러 단체에 반복 확인된 퍼널(친절한 접근 → 친밀한 관계 → 성경공부)의 1~2단계다.",
+      "grade": "A",
+      "sources": [
+        {
+          "outlet": "주간기독신문",
+          "title": "대학 신입생 노리는 신천지, 위험한 접촉을 차단하라",
+          "date": "2020-03-02",
+          "url": "https://www.kidok.com/news/articleView.html?idxno=205589"
+        },
+        {
+          "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+          "title": "하나님의교회 포교 전략",
+          "date": "2025-02-17",
+          "url": "https://www.savethecult.kr/post/%ED%95%98%EB%82%98%EB%8B%98%EC%9D%98%EA%B5%90%ED%9A%8C-%ED%8F%AC%EA%B5%90-%EC%A0%84%EB%9E%B5"
+        }
+      ]
+    },
+    {
+      "id": "share-hidden",
+      "text": "처음 만날 때 소속 단체 이름을 밝히지 않고, 나중에야 알려 준다.",
+      "why": "신천지·JMS·전능신교 등 여러 단체에서 확인된 공통 방식이다. 한 단체의 고유 신호로 볼 수 없다.",
+      "grade": "A",
+      "sources": [
+        {
+          "outlet": "서울신문",
+          "title": "“신천지는 종교 사기” 신천지 탈퇴 전도사가 말하는 신천지",
+          "date": "2020-03-11",
+          "url": "https://www.seoul.co.kr/news/society/2020/03/11/20200311500018"
+        },
+        {
+          "outlet": "파이낸셜뉴스(뉴스1)",
+          "title": "“도와주고 싶어” 새내기에게 다가온 친절한 선배… JMS는 이렇게 접근했다",
+          "date": "2023-03-20",
+          "url": "https://www.fnnews.com/news/202303201345314348"
+        }
+      ]
+    },
+    {
+      "id": "share-place",
+      "text": "만남 장소가 학교·직장 밖 특정 건물(센터·교육관·수련원)로 고정된다.",
+      "why": "여러 단체가 자체 센터·수련원으로 사람을 옮긴다. 장소 자체보다 '왜 여기서만 만나자고 하는가'가 신호다.",
+      "grade": "B",
+      "sources": [
+        {
+          "outlet": "서울신문",
+          "title": "“신천지는 종교 사기” 신천지 탈퇴 전도사가 말하는 신천지",
+          "date": "2020-03-11",
+          "url": "https://www.seoul.co.kr/news/society/2020/03/11/20200311500018"
+        },
+        {
+          "outlet": "종교와 진리",
+          "title": "“나는 인터콥('BTJ 열방센터' 운영)에 속았습니다” — 전 훈련생 피해사례",
+          "date": "2022-05-09",
+          "url": "https://www.churchheresy.com/news/articleView.html?idxno=1154"
+        }
+      ]
+    },
+    {
+      "id": "share-question",
+      "text": "질문에 질문으로 답하거나, 비판 자료를 읽지 말라고 한다.",
+      "why": "교리 방어의 공통 패턴이다. 특정 단체에만 있는 특징이 아니므로 '공통 수법'으로 묶는다.",
+      "grade": "B",
+      "sources": [
+        {
+          "outlet": "노컷뉴스",
+          "title": "신천지·JMS가 파고든 '성경 비유풀이'… 대응 훈련 마련해야",
+          "date": "2026-12-03",
+          "url": "https://www.nocutnews.co.kr/news/6616812"
+        },
+        {
+          "outlet": "노컷뉴스",
+          "title": "제주CBS 이단 사이비 대책 세미나 — 변상욱",
+          "date": "2026-11-19",
+          "url": "https://www.nocutnews.co.kr/news/6609306"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "org": "scj",
+      "name": "신천지예수교증거장막성전",
+      "short": "신천지",
+      "routes": [
+        "everytime",
+        "psych",
+        "running",
+        "game"
+      ],
+      "intro": "대학 캠퍼스와 동네 모임에서 '선배'·'동아리'로 접근해 6개월에서 1년을 관계로 쌓은 뒤, 소속을 밝히지 않은 채 '무료 성경공부'로 넘어간다. 공부는 비유풀이를 먼저 가르쳐 재미를 붙인 뒤 요한계시록으로 이어지는 순서로 짜여 있다.",
+      "evidence": "A",
+      "note": "캠퍼스에서는 신입생 오리엔테이션과 시험 기간이 접점으로 보고된다. 만국회의(HWPL) 등 유관 명칭을 함께 쓴다. 2026년 현재 이만희 총회장은 정당법 위반 등 사건으로 재판 중이며, 확정 판결이 아니다.",
+      "signatures": [
+        {
+          "id": "scj-parable",
+          "quiz": true,
+          "grade": "A",
+          "text": "성경공부라며 '비유'부터 풀어 준다. 씨·밭·해·달 같은 단어를 다른 구절과 짝지어 설명하고, 몇 달 뒤 요한계시록으로 넘어간다.",
+          "sources": [
+            {
+              "outlet": "노컷뉴스",
+              "title": "신천지·JMS가 파고든 '성경 비유풀이'… 대응 훈련 마련해야",
+              "date": "2026-12-03",
+              "url": "https://www.nocutnews.co.kr/news/6616812"
+            },
+            {
+              "outlet": "서울신문",
+              "title": "“신천지는 종교 사기” 신천지 탈퇴 전도사가 말하는 신천지",
+              "date": "2020-03-11",
+              "url": "https://www.seoul.co.kr/news/society/2020/03/11/20200311500018"
+            }
+          ],
+          "prompt": "성경공부를 시작했는데, 첫 시간부터 '씨·밭·해·달' 같은 단어를 다른 구절과 짝지어 설명해 준다."
+        },
+        {
+          "id": "scj-center",
+          "quiz": true,
+          "grade": "B",
+          "text": "성경공부를 권할 때 소속을 밝히지 않고 '무료 성경 아카데미'·'센터' 같은 이름을 쓴다. 나중에 교재비 명목으로 5만~7만 원을 받는 경우가 있다.",
+          "sources": [
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "[기고] 신천지의 포교전략 ATOZ 4편 (전 전도교관)",
+              "date": "2019-07-21",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=14441"
+            },
+            {
+              "outlet": "서울신문",
+              "title": "“신천지는 종교 사기” 신천지 탈퇴 전도사가 말하는 신천지",
+              "date": "2020-03-11",
+              "url": "https://www.seoul.co.kr/news/society/2020/03/11/20200311500018"
+            }
+          ],
+          "prompt": "성경공부를 권하는데 소속을 묻자 '무료 성경 아카데미'라고만 답하고, 나중에 교재비 5만 원을 요구했다."
+        },
+        {
+          "id": "scj-club",
+          "quiz": true,
+          "grade": "A",
+          "text": "봉사동아리·조별과제·설문조사로 접근한다. 동아리 가입 면접으로 대상을 고르고, 간부와 회원 상당수가 이미 신도다.",
+          "sources": [
+            {
+              "outlet": "주간기독신문",
+              "title": "대학 신입생 노리는 신천지, 위험한 접촉을 차단하라",
+              "date": "2020-03-02",
+              "url": "https://www.kidok.com/news/articleView.html?idxno=205589"
+            }
+          ],
+          "prompt": "봉사점수를 채우려 가입한 동아리인데, 가입 면접이 있고 회원 상당수가 같은 교회 사람이다."
+        },
+        {
+          "id": "scj-everytime",
+          "quiz": true,
+          "grade": "A",
+          "text": "에브리타임·오픈채팅에서 스터디·취미 모임을 만들고, 시험 기간·취업 고민을 매개로 접근한다.",
+          "sources": [
+            {
+              "outlet": "주간기독신문",
+              "title": "현대종교 '2025년 캠퍼스 이단 현황' 발표",
+              "date": "2025-03-06",
+              "url": "https://www.kidok.com/news/articleView.html?idxno=500743"
+            },
+            {
+              "outlet": "주간기독신문",
+              "title": "대학 신입생 노리는 신천지, 위험한 접촉을 차단하라",
+              "date": "2020-03-02",
+              "url": "https://www.kidok.com/news/articleView.html?idxno=205589"
+            }
+          ],
+          "prompt": "에브리타임에서 본 '스터디' 모임에 나갔더니 시험 기간 고민 상담이 시작되고, 나중에 성경공부를 권한다."
+        },
+        {
+          "id": "scj-onlytarget",
+          "quiz": true,
+          "grade": "C",
+          "text": "모임에 나가 보면 참석자 대부분이 이미 신도이고, 나만 '대상자'인 구성이 나중에 드러난다.",
+          "sources": [
+            {
+              "outlet": "서울신문",
+              "title": "“신천지는 종교 사기” 신천지 탈퇴 전도사가 말하는 신천지",
+              "date": "2020-03-11",
+              "url": "https://www.seoul.co.kr/news/society/2020/03/11/20200311500018"
+            }
+          ],
+          "prompt": "친해진 모임에서 나중에 알게 됐는데, 그 모임 7명 중 6명이 이미 그 단체 신도였다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "노컷뉴스",
+          "title": "신천지·JMS가 파고든 '성경 비유풀이'… 대응 훈련 마련해야",
+          "date": "2026-12-03",
+          "url": "https://www.nocutnews.co.kr/news/6616812"
+        },
+        {
+          "outlet": "서울신문",
+          "title": "“신천지는 종교 사기” 신천지 탈퇴 전도사가 말하는 신천지",
+          "date": "2020-03-11",
+          "url": "https://www.seoul.co.kr/news/society/2020/03/11/20200311500018"
+        },
+        {
+          "outlet": "기독교포털뉴스",
+          "title": "[기고] 신천지의 포교전략 ATOZ 4편 (전 전도교관)",
+          "date": "2019-07-21",
+          "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=14441"
+        },
+        {
+          "outlet": "주간기독신문",
+          "title": "대학 신입생 노리는 신천지, 위험한 접촉을 차단하라",
+          "date": "2020-03-02",
+          "url": "https://www.kidok.com/news/articleView.html?idxno=205589"
+        },
+        {
+          "outlet": "주간기독신문",
+          "title": "현대종교 '2025년 캠퍼스 이단 현황' 발표",
+          "date": "2025-03-06",
+          "url": "https://www.kidok.com/news/articleView.html?idxno=500743"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "신천지 이만희 총회장 보석 석방… 보증금 500만 원·전자발찌(종합)",
+          "date": "2026-12-02",
+          "url": "https://www.yna.co.kr/view/AKR20261202033351004"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "jms",
+      "name": "기독교복음선교회",
+      "short": "JMS",
+      "routes": [
+        "everytime",
+        "class",
+        "psych",
+        "dating"
+      ],
+      "intro": "대학가에서 댄스·뷰티·스냅촬영·심리테스트 같은 '관심사 수업'이나 동아리로 접근해 수개월 관계를 만든 뒤, '훌륭한 선생님'을 언급하며 교재 학습으로 넘어간다.",
+      "evidence": "A",
+      "note": "핵심 교재 《30개론》은 통일교 《원리강론》을 토대로 한다는 분석이 있다. 정명석은 2025년 1월 징역 17년이 확정됐고, 2026년 10월 별건 1심에서 징역 33년이 선고됐다(항소 여부는 별도 확인 필요).",
+      "signatures": [
+        {
+          "id": "jms-mentor",
+          "quiz": true,
+          "grade": "A",
+          "text": "'선배'나 '멘토'를 자처하며 진로·고민 상담을 해 주다가, 어느 순간 '훌륭한 선생님'·'스승님'을 꺼낸다.",
+          "sources": [
+            {
+              "outlet": "파이낸셜뉴스(뉴스1)",
+              "title": "“도와주고 싶어” 새내기에게 다가온 친절한 선배… JMS는 이렇게 접근했다",
+              "date": "2023-03-20",
+              "url": "https://www.fnnews.com/news/202303201345314348"
+            },
+            {
+              "outlet": "매일신문",
+              "title": "`대외활동으로 대학생 노려`… 180만 유튜버 JMS 포교 수법 폭로",
+              "date": "2023-05-03",
+              "url": "https://www.imaeil.com/page/view/2023050316302060341"
+            }
+          ],
+          "prompt": "학교 선배가 진로 상담을 해 주다가, 어느 순간 '훌륭한 선생님' 이야기를 꺼낸다."
+        },
+        {
+          "id": "jms-club",
+          "quiz": true,
+          "grade": "A",
+          "text": "동아리가 댄스·재즈·응원단·무술·봉사 등 겉으로는 취미 모임인데, 신입 부원 모집을 거의 홍보하지 않는다.",
+          "sources": [
+            {
+              "outlet": "서울경제",
+              "title": "여대에 숨어든 JMS 동아리… 17년간 아무도 몰랐다",
+              "date": "2023-03-09",
+              "url": "https://www.sedaily.com/article/13611687"
+            },
+            {
+              "outlet": "데일리굿뉴스",
+              "title": "개강 맞은 캠퍼스 이단 포교 활개… 학기초 대학생 집중 공략",
+              "date": "2024-09-03",
+              "url": "https://www.goodnews1.com/news/articleView.html?idxno=438470"
+            }
+          ],
+          "prompt": "댄스 동아리가 17년째 같은 이름으로 유지되고, 신입 부원 모집은 거의 홍보하지 않는다."
+        },
+        {
+          "id": "jms-beauty",
+          "quiz": true,
+          "grade": "B",
+          "text": "스냅 촬영·퍼스널컬러·무료 뷰티 클래스처럼 사진과 외모를 매개로 접근한다.",
+          "sources": [
+            {
+              "outlet": "매일신문",
+              "title": "`대외활동으로 대학생 노려`… 180만 유튜버 JMS 포교 수법 폭로",
+              "date": "2023-05-03",
+              "url": "https://www.imaeil.com/page/view/2023050316302060341"
+            },
+            {
+              "outlet": "서울경제",
+              "title": "여대에 숨어든 JMS 동아리… 17년간 아무도 몰랐다",
+              "date": "2023-03-09",
+              "url": "https://www.sedaily.com/article/13611687"
+            }
+          ],
+          "prompt": "무료 스냅 촬영·퍼스널컬러 수업을 해 준다며 접근하고, 수업이 끝나면 개인 상담을 제안한다."
+        },
+        {
+          "id": "jms-isolate",
+          "quiz": true,
+          "grade": "A",
+          "text": "관계가 깊어지면 '핸드폰을 정지하라', '부모·친구에게 말하지 마라', '다른 학교 사람을 만나지 마라'고 요구한다.",
+          "sources": [
+            {
+              "outlet": "매일신문",
+              "title": "`대외활동으로 대학생 노려`… 180만 유튜버 JMS 포교 수법 폭로",
+              "date": "2023-05-03",
+              "url": "https://www.imaeil.com/page/view/2023050316302060341"
+            },
+            {
+              "outlet": "파이낸셜뉴스(뉴스1)",
+              "title": "“도와주고 싶어” 새내기에게 다가온 친절한 선배… JMS는 이렇게 접근했다",
+              "date": "2023-03-20",
+              "url": "https://www.fnnews.com/news/202303201345314348"
+            }
+          ],
+          "prompt": "만난 지 몇 달 만에 '핸드폰을 정지하라', '부모님께는 말하지 마라'고 요구한다."
+        },
+        {
+          "id": "jms-letter",
+          "quiz": true,
+          "grade": "B",
+          "text": "남자친구가 있으면 안 된다며 헤어짐을 종용하거나, 편지·사진을 특정 인물에게 보내라고 한다.",
+          "sources": [
+            {
+              "outlet": "매일신문",
+              "title": "`대외활동으로 대학생 노려`… 180만 유튜버 JMS 포교 수법 폭로",
+              "date": "2023-05-03",
+              "url": "https://www.imaeil.com/page/view/2023050316302060341"
+            },
+            {
+              "outlet": "파이낸셜뉴스(뉴스1)",
+              "title": "“도와주고 싶어” 새내기에게 다가온 친절한 선배… JMS는 이렇게 접근했다",
+              "date": "2023-03-20",
+              "url": "https://www.fnnews.com/news/202303201345314348"
+            }
+          ],
+          "prompt": "'남자친구가 있으면 안 된다'며 헤어지라고 하고, 편지와 사진을 어느 인물에게 보내라고 한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "파이낸셜뉴스(뉴스1)",
+          "title": "“도와주고 싶어” 새내기에게 다가온 친절한 선배… JMS는 이렇게 접근했다",
+          "date": "2023-03-20",
+          "url": "https://www.fnnews.com/news/202303201345314348"
+        },
+        {
+          "outlet": "매일신문",
+          "title": "`대외활동으로 대학생 노려`… 180만 유튜버 JMS 포교 수법 폭로",
+          "date": "2023-05-03",
+          "url": "https://www.imaeil.com/page/view/2023050316302060341"
+        },
+        {
+          "outlet": "서울경제",
+          "title": "여대에 숨어든 JMS 동아리… 17년간 아무도 몰랐다",
+          "date": "2023-03-09",
+          "url": "https://www.sedaily.com/article/13611687"
+        },
+        {
+          "outlet": "데일리굿뉴스",
+          "title": "개강 맞은 캠퍼스 이단 포교 활개… 학기초 대학생 집중 공략",
+          "date": "2024-09-03",
+          "url": "https://www.goodnews1.com/news/articleView.html?idxno=438470"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "정명석 징역 17년 확정",
+          "date": "2025-01-09",
+          "url": "https://www.yna.co.kr/view/AKR20250109057952004"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "정명석 별건 1심 징역 33년",
+          "date": "2026-10-19",
+          "url": "https://www.yna.co.kr/view/AKR20261019085552063"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "wmscog",
+      "name": "하나님의교회 세계복음선교협회",
+      "short": "하나님의교회",
+      "routes": [
+        "exhibit",
+        "class",
+        "running"
+      ],
+      "intro": "길거리 전단지와 가정·가게 방문으로 '안식일·유월절' 이야기를 꺼내고, '어머니의 사랑' 전시회와 봉사활동으로 관계를 이어 간다.",
+      "evidence": "A",
+      "note": "위러브유·ASEZ 같은 봉사단과 '어머니의 사랑' 전시회가 포교의 접점으로 보고된다. 예장통합·합동·합신 등 주요 교단이 이단으로 규정했다.",
+      "signatures": [
+        {
+          "id": "wmscog-sabbath",
+          "quiz": true,
+          "grade": "A",
+          "text": "안식일은 토요일이고 유월절을 지켜야 구원받는다는 이야기로 관심을 끈다.",
+          "sources": [
+            {
+              "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+              "title": "하나님의교회 포교 전략",
+              "date": "2025-02-17",
+              "url": "https://www.savethecult.kr/post/%ED%95%98%EB%82%98%EB%8B%98%EC%9D%98%EA%B5%90%ED%9A%8C-%ED%8F%AC%EA%B5%90-%EC%A0%84%EB%9E%B5"
+            },
+            {
+              "outlet": "국민일보",
+              "title": "하나님의교회 '가가호호 방문 포교' 주의를",
+              "date": "2024-12-03",
+              "url": "https://www.kmib.co.kr/article/20241203500181"
+            },
+            {
+              "outlet": "크리스천투데이",
+              "title": "'어머니 하나님' 믿고, 안식일·유월절 지켜야 구원받는다?",
+              "date": "2022-12-20",
+              "url": "https://www.christiantoday.co.kr/news/351732"
+            }
+          ],
+          "prompt": "길에서 전단지를 받았는데, '안식일은 토요일이고 유월절을 지켜야 구원받는다'는 말로 시작한다."
+        },
+        {
+          "id": "wmscog-mother",
+          "quiz": true,
+          "grade": "A",
+          "text": "'어머니 하나님'을 강조하고, 여성 잡지·전시회·가족 개념도로 감성적으로 접근한다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "'어머니 하나님' 내세워 3040 여성 노려",
+              "date": "2022-01-09",
+              "url": "https://www.kmib.co.kr/article/20220110500038"
+            },
+            {
+              "outlet": "국민일보",
+              "title": "교주 안상홍 신격화 기사, 위기감 조성하는 재앙 사진…",
+              "date": "2014-10-28",
+              "url": "https://www.kmib.co.kr/article/20141029500142"
+            }
+          ],
+          "prompt": "전시회와 잡지에서 '어머니 하나님'을 강조하고, 가족 개념도로 설명한다."
+        },
+        {
+          "id": "wmscog-disaster",
+          "quiz": true,
+          "grade": "A",
+          "text": "지진·전쟁·핵폭발 사진을 보여 주며 '재앙에서 살려면 유월절'이라고 몰아간다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "교주 안상홍 신격화 기사, 위기감 조성하는 재앙 사진…",
+              "date": "2014-10-28",
+              "url": "https://www.kmib.co.kr/article/20141029500142"
+            },
+            {
+              "outlet": "노컷뉴스",
+              "title": "“하나님의교회 빠지면 평생 종의 굴레”… '두려움' 이용 포교",
+              "date": "2014-02-28",
+              "url": "https://www.nocutnews.co.kr/news/1193907"
+            }
+          ],
+          "prompt": "지진·전쟁 사진을 보여 주며 '이 재앙에서 살려면 유월절을 지켜야 한다'고 말한다."
+        },
+        {
+          "id": "wmscog-shop",
+          "quiz": true,
+          "grade": "B",
+          "text": "개업한 가게·미용실·편의점처럼 혼자 근무하는 자영업장을 두 사람이 짝을 지어 방문한다.",
+          "sources": [
+            {
+              "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+              "title": "하나님의교회 포교 전략",
+              "date": "2025-02-17",
+              "url": "https://www.savethecult.kr/post/%ED%95%98%EB%82%98%EB%8B%98%EC%9D%98%EA%B5%90%ED%9A%8C-%ED%8F%AC%EA%B5%90-%EC%A0%84%EB%9E%B5"
+            }
+          ],
+          "prompt": "혼자 가게를 보는 미용실에 두 사람이 번갈아 와서 물건을 사고, 전시회를 권한다."
+        },
+        {
+          "id": "wmscog-volunteer",
+          "quiz": true,
+          "grade": "B",
+          "text": "봉사단·청년 봉사 이름으로 대학생을 모으고, 그 자리에서 성경 이야기로 넘어간다.",
+          "sources": [
+            {
+              "outlet": "노컷뉴스",
+              "title": "“하나님의교회 빠지면 평생 종의 굴레”… '두려움' 이용 포교",
+              "date": "2014-02-28",
+              "url": "https://www.nocutnews.co.kr/news/1193907"
+            },
+            {
+              "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+              "title": "하나님의교회 포교 전략",
+              "date": "2025-02-17",
+              "url": "https://www.savethecult.kr/post/%ED%95%98%EB%82%98%EB%8B%98%EC%9D%98%EA%B5%90%ED%9A%8C-%ED%8F%AC%EA%B5%90-%EC%A0%84%EB%9E%B5"
+            }
+          ],
+          "prompt": "청년 봉사단 이름으로 모집한 자리에서, 자연스럽게 성경 이야기와 절기 설명이 시작된다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+          "title": "하나님의교회 포교 전략",
+          "date": "2025-02-17",
+          "url": "https://www.savethecult.kr/post/%ED%95%98%EB%82%98%EB%8B%98%EC%9D%98%EA%B5%90%ED%9A%8C-%ED%8F%AC%EA%B5%90-%EC%A0%84%EB%9E%B5"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "하나님의교회 '가가호호 방문 포교' 주의를",
+          "date": "2024-12-03",
+          "url": "https://www.kmib.co.kr/article/20241203500181"
+        },
+        {
+          "outlet": "크리스천투데이",
+          "title": "'어머니 하나님' 믿고, 안식일·유월절 지켜야 구원받는다?",
+          "date": "2022-12-20",
+          "url": "https://www.christiantoday.co.kr/news/351732"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "'어머니 하나님' 내세워 3040 여성 노려",
+          "date": "2022-01-09",
+          "url": "https://www.kmib.co.kr/article/20220110500038"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "교주 안상홍 신격화 기사, 위기감 조성하는 재앙 사진…",
+          "date": "2014-10-28",
+          "url": "https://www.kmib.co.kr/article/20141029500142"
+        },
+        {
+          "outlet": "노컷뉴스",
+          "title": "“하나님의교회 빠지면 평생 종의 굴레”… '두려움' 이용 포교",
+          "date": "2014-02-28",
+          "url": "https://www.nocutnews.co.kr/news/1193907"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "이단 하나님의교회, 대대적 전도축제… 각별한 주의를",
+          "date": "2025-04-09",
+          "url": "https://www.kmib.co.kr/article/20250409500252"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "ffwpu",
+      "name": "세계평화통일가정연합",
+      "short": "통일교",
+      "routes": [
+        "dating",
+        "class",
+        "exhibit"
+      ],
+      "intro": "대학가에서는 '원리연구회(W-CARP)'나 봉사·학술 동아리로 접근하고, '순결운동·참가정운동' 같은 문화 캠페인과 마라톤·무료 관광으로 관계를 만든 뒤 원리 강의로 넘어간다.",
+      "evidence": "A",
+      "note": "일본에서는 2026년 6월 해산이 확정됐다. 원모평애재단 장학금처럼 유관 재단 이름으로 대학생에게 접근하는 사례가 보고된다.",
+      "signatures": [
+        {
+          "id": "ffwpu-carp",
+          "quiz": true,
+          "grade": "A",
+          "text": "동아리 이름이 '원리연구회'·'월드카프(W-CARP)'이거나, 통일·평화를 내건 학술·봉사 모임을 연다.",
+          "sources": [
+            {
+              "outlet": "기독일보",
+              "title": "통대협 “통일교, 장학금 지원 등 주의해야”",
+              "date": "2014-03-20",
+              "url": "https://www.christiandaily.co.kr/news/34964"
+            },
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "하늘부모님성회 — 원리연구회·합동축복결혼식",
+              "date": "2025-06-04",
+              "url": "https://encykorea.aks.ac.kr/Article/E0029768"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "“특별히 통일교 신천지 IYF 요주의!” — 학복협 새 학기 이단 경계",
+              "date": "2008-03-07",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=8467"
+            }
+          ],
+          "prompt": "대학 동아리 이름이 '원리연구회'이고, 활동이 통일·평화·순결 캠페인으로 이어진다."
+        },
+        {
+          "id": "ffwpu-purity",
+          "quiz": true,
+          "grade": "B",
+          "text": "'순결'을 주제로 한 교육·캔디·서약식을 학교나 지역 행사에 제안한다.",
+          "sources": [
+            {
+              "outlet": "크리스천투데이",
+              "title": "통일교, 순결캔디 비판글 올린 학생들 고소",
+              "date": "2004-05-15",
+              "url": "https://www.christiantoday.co.kr/news/139332"
+            },
+            {
+              "outlet": "세계일보",
+              "title": "“CARP 반세기는 통일가의 역사”",
+              "date": "2016-09-26",
+              "url": "https://www.segye.com/newsView/20160925002221"
+            }
+          ],
+          "prompt": "학교나 지역 행사에서 '순결교육'과 순결 서약·캔디를 제안한다."
+        },
+        {
+          "id": "ffwpu-event",
+          "quiz": true,
+          "grade": "B",
+          "text": "마라톤·낚시대회·무료 관광·대형 세미나로 모집한 뒤 간담회와 축복식으로 이어진다.",
+          "sources": [
+            {
+              "outlet": "기독일보",
+              "title": "통대협 “통일교, 장학금 지원 등 주의해야”",
+              "date": "2014-03-20",
+              "url": "https://www.christiandaily.co.kr/news/34964"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "“특별히 통일교 신천지 IYF 요주의!” — 학복협 새 학기 이단 경계",
+              "date": "2008-03-07",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=8467"
+            }
+          ],
+          "prompt": "마라톤·무료 관광·대형 세미나로 모은 뒤, 별도 간담회와 축복식을 권한다."
+        },
+        {
+          "id": "ffwpu-blessing",
+          "quiz": true,
+          "grade": "A",
+          "text": "결혼을 '축복'이라 부르고, 배우자를 조직이 정하는 합동결혼식 참여를 권한다.",
+          "sources": [
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "합동결혼식(축복결혼식)",
+              "date": "2023-05-23",
+              "url": "https://encykorea.aks.ac.kr/Article/E0076103"
+            },
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "하늘부모님성회 — 원리연구회·합동축복결혼식",
+              "date": "2025-06-04",
+              "url": "https://encykorea.aks.ac.kr/Article/E0029768"
+            }
+          ],
+          "prompt": "결혼을 '축복'이라 부르고, 배우자를 조직이 정해 주는 합동결혼식 참여를 권한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "기독일보",
+          "title": "통대협 “통일교, 장학금 지원 등 주의해야”",
+          "date": "2014-03-20",
+          "url": "https://www.christiandaily.co.kr/news/34964"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "하늘부모님성회 — 원리연구회·합동축복결혼식",
+          "date": "2025-06-04",
+          "url": "https://encykorea.aks.ac.kr/Article/E0029768"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "“특별히 통일교 신천지 IYF 요주의!” — 학복협 새 학기 이단 경계",
+          "date": "2008-03-07",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=8467"
+        },
+        {
+          "outlet": "크리스천투데이",
+          "title": "통일교, 순결캔디 비판글 올린 학생들 고소",
+          "date": "2004-05-15",
+          "url": "https://www.christiantoday.co.kr/news/139332"
+        },
+        {
+          "outlet": "세계일보",
+          "title": "“CARP 반세기는 통일가의 역사”",
+          "date": "2016-09-26",
+          "url": "https://www.segye.com/newsView/20160925002221"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "합동결혼식(축복결혼식)",
+          "date": "2023-05-23",
+          "url": "https://encykorea.aks.ac.kr/Article/E0076103"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "일본 최고재판소 통일교 해산 확정",
+          "date": "2026-06-23",
+          "url": "https://www.yna.co.kr/view/AKR20260623158400073"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "gnl",
+      "name": "기쁜소식선교회 · IYF",
+      "short": "IYF·기쁜소식",
+      "routes": [
+        "exhibit",
+        "class",
+        "everytime"
+      ],
+      "intro": "청소년·대학생을 '월드캠프'·'굿뉴스코 해외봉사'·'마인드교육'으로 모은다. 행사는 국제교류·인성교육으로 홍보되지만, 강연은 박옥수가 맡는다.",
+      "evidence": "A",
+      "note": "구원파 3파 중 박옥수 계열. IYF는 기독 대학생 단체 IVF와 이름이 비슷해 혼동되며, 김천대 인수 이후 대학을 통한 접근도 보고됐다.",
+      "signatures": [
+        {
+          "id": "gnl-camp",
+          "quiz": true,
+          "grade": "A",
+          "text": "청소년 캠프·해외봉사단을 '인성교육(마인드교육)'·'국제교류'로 홍보하고, 7박8일 참가비를 완납하게 한다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "부산 벡스코서 열리는 'IYF 월드캠프' 주의하라",
+              "date": "2024-07-09",
+              "url": "https://www.kmib.co.kr/article/20240709500103"
+            },
+            {
+              "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+              "title": "이단들의 여름나기 — IYF 월드캠프·김천대",
+              "date": "2025-09-16",
+              "url": "https://www.savethecult.kr/post/%EC%9D%B4%EB%8B%A8%EB%93%A4%EC%9D%98-%EC%97%AC%EB%A6%84%EB%82%98%EA%B8%B0"
+            }
+          ],
+          "prompt": "청소년 캠프가 '인성교육·국제교류'로 홍보되고, 7박8일 참가비를 먼저 완납하라고 한다."
+        },
+        {
+          "id": "gnl-tabernacle",
+          "quiz": true,
+          "grade": "A",
+          "text": "'성막전시회' 같은 문화 전시로 교리를 자연스럽게 노출한다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "성막전시회와 기쁜소식",
+              "date": "2026-10-14",
+              "url": "https://www.kmib.co.kr/article/20261013502087"
+            }
+          ],
+          "prompt": "'성막전시회'라는 문화 행사에 갔더니 해설이 특정 인물의 구원론으로 이어진다."
+        },
+        {
+          "id": "gnl-institution",
+          "quiz": true,
+          "grade": "B",
+          "text": "합창단·대안학교·대학 같은 교육·문화 사업 이름으로 접근한다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "부산 벡스코서 열리는 'IYF 월드캠프' 주의하라",
+              "date": "2024-07-09",
+              "url": "https://www.kmib.co.kr/article/20240709500103"
+            },
+            {
+              "outlet": "국민일보",
+              "title": "[구원파를 해부한다] 〈하〉 전방위 포교 경계령",
+              "date": "2024-06-17",
+              "url": "https://www.kmib.co.kr/article/20240617500114"
+            }
+          ],
+          "prompt": "합창단·대안학교·대학 이름으로 청소년과 학부모에게 접근한다."
+        },
+        {
+          "id": "gnl-revival",
+          "quiz": true,
+          "grade": "B",
+          "text": "부흥성회 제목이 '죄사함과 거듭남의 비밀'처럼 회개와 구원 확신을 겨냥한다.",
+          "sources": [
+            {
+              "outlet": "한국장로신문",
+              "title": "[이단사이비] 대한예수교침례회/기쁜소식선교회 박옥수",
+              "date": "2022-08-30",
+              "url": "https://jangro.kr/2022/08/30/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EB%8C%80%ED%95%9C%EC%98%88%EC%88%98%EA%B5%90%EC%B9%A8%EB%A1%80%ED%9A%8C-%EA%B8%B0%EC%81%9C%EC%86%8C%EC%8B%9D%EC%84%A0%EA%B5%90%ED%9A%8C-%EB%B0%95/"
+            }
+          ],
+          "prompt": "부흥성회 제목이 '죄사함과 거듭남의 비밀'이고, 회개 대신 '거듭남' 체험을 강조한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "국민일보",
+          "title": "부산 벡스코서 열리는 'IYF 월드캠프' 주의하라",
+          "date": "2024-07-09",
+          "url": "https://www.kmib.co.kr/article/20240709500103"
+        },
+        {
+          "outlet": "현대종교 (부산성시화 이단상담소 전재)",
+          "title": "이단들의 여름나기 — IYF 월드캠프·김천대",
+          "date": "2025-09-16",
+          "url": "https://www.savethecult.kr/post/%EC%9D%B4%EB%8B%A8%EB%93%A4%EC%9D%98-%EC%97%AC%EB%A6%84%EB%82%98%EA%B8%B0"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "성막전시회와 기쁜소식",
+          "date": "2026-10-14",
+          "url": "https://www.kmib.co.kr/article/20261013502087"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "[구원파를 해부한다] 〈하〉 전방위 포교 경계령",
+          "date": "2024-06-17",
+          "url": "https://www.kmib.co.kr/article/20240617500114"
+        },
+        {
+          "outlet": "한국장로신문",
+          "title": "[이단사이비] 대한예수교침례회/기쁜소식선교회 박옥수",
+          "date": "2022-08-30",
+          "url": "https://jangro.kr/2022/08/30/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EB%8C%80%ED%95%9C%EC%98%88%EC%88%98%EA%B5%90%EC%B9%A8%EB%A1%80%ED%9A%8C-%EA%B8%B0%EC%81%9C%EC%86%8C%EC%8B%9D%EC%84%A0%EA%B5%90%ED%9A%8C-%EB%B0%95/"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "gbcc",
+      "name": "기독교복음침례회",
+      "short": "기독교복음침례회",
+      "routes": [],
+      "intro": "권신찬·유병언 계열. 기존 교회 성도에게 '구원의 확신'을 묻는 질문으로 접근하고, 교회 자금과 계열 사업이 분리되지 않는 구조가 사건으로 드러났다.",
+      "evidence": "B",
+      "note": "구원파 3파가 공유하는 '구원의 확신' 질문·'깨달음' 교리는 고유 신호가 아니어서 퀴즈 정답에서는 제외하고, 이 단체만의 '교회-기업 자금 경계' 1건만 남겼다. 유병언은 2014년 세월호 사고 후 수사 중 변사체로 발견됐다.",
+      "signatures": [
+        {
+          "id": "gbcc-money",
+          "quiz": true,
+          "grade": "B",
+          "text": "교회가 운영하는 사업체(수산·건설·출판 등)와 교회 자금의 경계가 없고, 헌금이 사업 투자처럼 설명된다.",
+          "sources": [
+            {
+              "outlet": "경향신문",
+              "title": "오대양 사건 재조명",
+              "date": "2017-08-31",
+              "url": "https://www.khan.co.kr/article/201708310000001"
+            },
+            {
+              "outlet": "한겨레",
+              "title": "오대양 사건 30년",
+              "date": "2018-07-11",
+              "url": "https://www.hani.co.kr/arti/society/society_general/852823.html"
+            }
+          ],
+          "prompt": "교회가 운영하는 사업체에 신도들이 투자·취업하고, 헌금과 회사 자금의 경계가 없다."
+        },
+        {
+          "id": "gbcc-assurance",
+          "quiz": false,
+          "grade": "A",
+          "text": "기존 교회 성도에게 '당신은 구원의 확신이 있습니까'·'거듭났습니까'라고 질문지로 물으며 접근한다.",
+          "sources": [
+            {
+              "outlet": "코람데오닷컴",
+              "title": "[이단성 핵심체크] 구원파",
+              "date": "2010-02-01",
+              "url": "http://www.kscoramdeo.com/news/articleView.html?idxno=3022"
+            },
+            {
+              "outlet": "한국장로신문",
+              "title": "[이단사이비] 구원파 (1)",
+              "date": "2022-05-03",
+              "url": "https://jangro.kr/2022/05/03/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EA%B5%AC%EC%9B%90%ED%8C%8C-1/"
+            }
+          ]
+        },
+        {
+          "id": "gbcc-birthday",
+          "quiz": false,
+          "grade": "A",
+          "text": "'깨달아야 구원받는다'며 구원받은 날(영적 생일)을 기억해야 한다고 요구한다.",
+          "sources": [
+            {
+              "outlet": "코람데오닷컴",
+              "title": "[이단성 핵심체크] 구원파",
+              "date": "2010-02-01",
+              "url": "http://www.kscoramdeo.com/news/articleView.html?idxno=3022"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "경향신문",
+          "title": "오대양 사건 재조명",
+          "date": "2017-08-31",
+          "url": "https://www.khan.co.kr/article/201708310000001"
+        },
+        {
+          "outlet": "한겨레",
+          "title": "오대양 사건 30년",
+          "date": "2018-07-11",
+          "url": "https://www.hani.co.kr/arti/society/society_general/852823.html"
+        },
+        {
+          "outlet": "코람데오닷컴",
+          "title": "[이단성 핵심체크] 구원파",
+          "date": "2010-02-01",
+          "url": "http://www.kscoramdeo.com/news/articleView.html?idxno=3022"
+        },
+        {
+          "outlet": "한국장로신문",
+          "title": "[이단사이비] 구원파 (1)",
+          "date": "2022-05-03",
+          "url": "https://jangro.kr/2022/05/03/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EA%B5%AC%EC%9B%90%ED%8C%8C-1/"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "유병언 변사체 신원 확인",
+          "date": "2014-07-22",
+          "url": "https://www.yna.co.kr/view/AKR20140722102100004"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "lwm",
+      "name": "생명의말씀선교회 (대한예수교침례회)",
+      "short": "생명의말씀선교회",
+      "routes": [],
+      "intro": "'성경강연회'라는 이름의 집회로 모은다. 임박한 종말을 강조하고, 예배 대신 '교제'라는 이름의 모임에서 성경을 1시간 30분쯤 함께 본다.",
+      "evidence": "B",
+      "note": "이요한(본명 이복칠) 계열. 1992년 예장합동 총회가 구원파 3계열을 이단으로 결의했고, 예장통합도 같은 해 구원관 차이로 규정했다. '대한예수교침례회'라는 같은 이름을 쓰는 박옥수 계열(기쁜소식)과는 별개 교단이다.",
+      "signatures": [
+        {
+          "id": "lwm-lecture",
+          "quiz": false,
+          "grade": "B",
+          "text": "집회 이름이 '성경강연회'이고, 예배 형식 없이 성경만 1시간 30분쯤 함께 본다.",
+          "sources": [
+            {
+              "outlet": "현대종교",
+              "title": "단체 소개 — 대한예수교침례회(생명의말씀선교회)",
+              "date": "2026",
+              "url": "http://www.hdjk.co.kr/main/sub/news_index_detail.html?category=42265&num=126&section=42264"
+            }
+          ]
+        },
+        {
+          "id": "lwm-prayer",
+          "quiz": true,
+          "grade": "B",
+          "text": "주기도문을 외우지 않고, 십일조·연보·예배 형식도 '율법적'이라며 도외시한다.",
+          "sources": [
+            {
+              "outlet": "현대종교",
+              "title": "단체 소개 — 대한예수교침례회(생명의말씀선교회)",
+              "date": "2026",
+              "url": "http://www.hdjk.co.kr/main/sub/news_index_detail.html?category=42265&num=126&section=42264"
+            }
+          ],
+          "prompt": "주기도문을 외우지 말라고 하고, 십일조·연보도 '율법적'이라며 내지 않는다."
+        },
+        {
+          "id": "lwm-fellowship",
+          "quiz": true,
+          "grade": "B",
+          "text": "저녁 모임을 '예배'가 아니라 '교제'라고 부르고, 그 자리에서 교육과 개인 이야기를 나눈다.",
+          "sources": [
+            {
+              "outlet": "현대종교",
+              "title": "단체 소개 — 대한예수교침례회(생명의말씀선교회)",
+              "date": "2026",
+              "url": "http://www.hdjk.co.kr/main/sub/news_index_detail.html?category=42265&num=126&section=42264"
+            }
+          ],
+          "prompt": "저녁 모임을 '예배'가 아니라 '교제'라고 부르고, 그 자리에서 교육과 개인 이야기를 나눈다."
+        },
+        {
+          "id": "lwm-end",
+          "quiz": false,
+          "grade": "B",
+          "text": "천재지변·이상기후·지진·전쟁 사례로 임박한 종말을 강조한다.",
+          "sources": [
+            {
+              "outlet": "현대종교",
+              "title": "단체 소개 — 대한예수교침례회(생명의말씀선교회)",
+              "date": "2026",
+              "url": "http://www.hdjk.co.kr/main/sub/news_index_detail.html?category=42265&num=126&section=42264"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "현대종교",
+          "title": "단체 소개 — 대한예수교침례회(생명의말씀선교회)",
+          "date": "2026",
+          "url": "http://www.hdjk.co.kr/main/sub/news_index_detail.html?category=42265&num=126&section=42264"
+        },
+        {
+          "outlet": "예장합동 총회",
+          "title": "[이단사이비 총회 주요결의] 권신찬·이요한·박옥수씨(구원파) 77회 1992년",
+          "date": "1992",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=19"
+        },
+        {
+          "outlet": "데일리굿뉴스",
+          "title": "캠프 참석했는데 이단 주최?… 여름철 '이단 주의보'",
+          "date": "2022-07-07",
+          "url": "https://www.goodnews1.com/news/articleView.html?idxno=410272"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "darakbang",
+      "name": "다락방 (대한예수교장로회 전도총회)",
+      "short": "다락방",
+      "routes": [
+        "class",
+        "everytime"
+      ],
+      "intro": "'다락방 전도훈련'을 받은 요원이 학교·직장·동네에 들어가 소그룹 성경공부('다락방')를 연다. 훈련은 합숙 4단계로 이어지고 단계마다 비용을 현금으로 받는다.",
+      "evidence": "A",
+      "note": "류광수 계열, 대한예수교장로회 전도총회. 1996년 예장합동 총회가 이단으로 결의했다. 훈련비는 1단계 20만 원·2단계 15만 원·4단계 10만 원으로 보고됐다(2000년대 초 자료).",
+      "signatures": [
+        {
+          "id": "darakbang-training",
+          "quiz": true,
+          "grade": "A",
+          "text": "평범한 소그룹 성경공부처럼 시작했는데, 운영자가 '전도훈련'을 받았다며 참석자에게도 훈련을 권한다.",
+          "sources": [
+            {
+              "outlet": "계명대학교 교목실",
+              "title": "주요 이단 사이비 안내 [이단정보7] — 다락방(류광수)",
+              "url": "https://chapel.kmcu.ac.kr/chapel/index.php?idx=153980&mode=view&pCode=MN9000048"
+            },
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 류광수(다락방전도운동) 81회 1996년",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=10"
+            }
+          ],
+          "prompt": "소그룹 성경공부를 하던 운영자가 '전도훈련'을 받았다며 나에게도 훈련을 권한다."
+        },
+        {
+          "id": "darakbang-cash",
+          "quiz": true,
+          "grade": "B",
+          "text": "전도 훈련이 합숙 1단계 → 팀사역자 → 전도신학원 → 70인 요원 순으로 이어지고, 단계마다 참가비를 현금으로 낸다.",
+          "sources": [
+            {
+              "outlet": "계명대학교 교목실",
+              "title": "주요 이단 사이비 안내 [이단정보7] — 다락방(류광수)",
+              "url": "https://chapel.kmcu.ac.kr/chapel/index.php?idx=153980&mode=view&pCode=MN9000048"
+            },
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 류광수(다락방전도운동) 81회 1996년",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=10"
+            }
+          ],
+          "prompt": "전도 훈련이 합숙 1단계 → 팀사역자 → 전도신학원 → 70인 요원으로 이어지고, 단계마다 현금을 낸다."
+        },
+        {
+          "id": "darakbang-material",
+          "quiz": true,
+          "grade": "A",
+          "text": "모임 이름이 '다락방'이고, 교재·테이프·영상('영상다락방')을 따로 판매한다.",
+          "sources": [
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 류광수(다락방전도운동) 81회 1996년",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=10"
+            },
+            {
+              "outlet": "한국기독일보",
+              "title": "[신학특집] “다락방전도는 성경적이다”(6): 개혁총회 신학위원회 보고서",
+              "date": "2023-03-10",
+              "url": "http://kidokilbo.com/news/view.php?id=theology&wr_id=294"
+            }
+          ],
+          "prompt": "모임 이름이 '다락방'이고, 교재·테이프·영상을 따로 사라고 한다."
+        },
+        {
+          "id": "darakbang-receive",
+          "quiz": true,
+          "grade": "A",
+          "text": "기성 교회 성도에게 '구원받았는지 확신이 없지 않나'라며 다락방식 '영접'을 권한다.",
+          "sources": [
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 류광수(다락방전도운동) 81회 1996년",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=10"
+            }
+          ],
+          "prompt": "이미 교회에 다니는데도 '예수를 아는 것과 영접하는 것은 다르다'며 다락방식 영접을 다시 하라고 권한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "계명대학교 교목실",
+          "title": "주요 이단 사이비 안내 [이단정보7] — 다락방(류광수)",
+          "url": "https://chapel.kmcu.ac.kr/chapel/index.php?idx=153980&mode=view&pCode=MN9000048"
+        },
+        {
+          "outlet": "예장합동 총회",
+          "title": "[이단사이비 총회 주요결의] 류광수(다락방전도운동) 81회 1996년",
+          "date": "2022-11-10",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=10"
+        },
+        {
+          "outlet": "한국기독일보",
+          "title": "[신학특집] “다락방전도는 성경적이다”(6): 개혁총회 신학위원회 보고서",
+          "date": "2023-03-10",
+          "url": "http://kidokilbo.com/news/view.php?id=theology&wr_id=294"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "intercop",
+      "name": "인터콥 (전문인국제협력단)",
+      "short": "인터콥",
+      "routes": [
+        "everytime",
+        "class"
+      ],
+      "intro": "캠퍼스 동아리('인터콥캠퍼스')와 12주 '비전스쿨'로 모집해, BTJ 열방센터 합숙 캠프와 해외 단기선교(FO·MIT·SM)로 이끈다.",
+      "evidence": "A",
+      "note": "최바울(최한우) 대표. 예장통합 재심 보고서와 한교총·기침의 '참여 제한' 결정이 있다. BTJ 열방센터는 경북 상주에 있다.",
+      "signatures": [
+        {
+          "id": "intercop-school",
+          "quiz": true,
+          "grade": "A",
+          "text": "12주 '비전스쿨'을 들은 뒤 1박2일 캠프 3회가 의무이고, 수료하면 단기선교를 권한다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "“나는 인터콥('BTJ 열방센터' 운영)에 속았습니다” — 전 훈련생 피해사례",
+              "date": "2022-05-09",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1154"
+            },
+            {
+              "outlet": "예장통합 총회",
+              "title": "인터콥 재심 연구보고서 (제107회 총회)",
+              "date": "2022-09-30",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=160"
+            }
+          ],
+          "prompt": "12주 '비전스쿨'을 들었더니 1박2일 캠프 3회가 의무이고, 수료 후 단기선교를 권한다."
+        },
+        {
+          "id": "intercop-fee",
+          "quiz": true,
+          "grade": "B",
+          "text": "단기선교 참가비를 본인이 부담하고, 오지에서 '가정 침투'식 방문 전도를 한다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "“나는 인터콥('BTJ 열방센터' 운영)에 속았습니다” — 전 훈련생 피해사례",
+              "date": "2022-05-09",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1154"
+            },
+            {
+              "outlet": "국민일보",
+              "title": "“열심만 있다보니 부작용 생겨…” 인터콥 최바울 본부장 인터뷰",
+              "date": "2020-02-26",
+              "url": "https://www.kmib.co.kr/article/20200227500020"
+            }
+          ],
+          "prompt": "단기선교 참가비를 본인이 내고, 오지 가정을 방문해 전도하는 일을 맡는다."
+        },
+        {
+          "id": "intercop-club",
+          "quiz": false,
+          "grade": "A",
+          "text": "캠퍼스 동아리가 정식 등록돼 있고, 봉사시간·스펙·제2외국어를 내세워 가입을 권한다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "“이번 방학 때도 열방으로?”… 참여금지 된 '인터콥', 캠퍼스에선 여전",
+              "date": "2022-06-13",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1167"
+            }
+          ]
+        },
+        {
+          "id": "intercop-secret",
+          "quiz": true,
+          "grade": "B",
+          "text": "부모나 담임목사에게 알리지 말라고 하거나, 우리 교회는 선교 열정이 약하다고 말해 갈등을 만든다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "“나는 인터콥('BTJ 열방센터' 운영)에 속았습니다” — 전 훈련생 피해사례",
+              "date": "2022-05-09",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1154"
+            },
+            {
+              "outlet": "국민일보",
+              "title": "“열심만 있다보니 부작용 생겨…” 인터콥 최바울 본부장 인터뷰",
+              "date": "2020-02-26",
+              "url": "https://www.kmib.co.kr/article/20200227500020"
+            }
+          ],
+          "prompt": "활동을 부모나 담임목사에게 알리지 말라고 하고, 우리 교회는 선교 열정이 약하다고 말한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "종교와 진리",
+          "title": "“나는 인터콥('BTJ 열방센터' 운영)에 속았습니다” — 전 훈련생 피해사례",
+          "date": "2022-05-09",
+          "url": "https://www.churchheresy.com/news/articleView.html?idxno=1154"
+        },
+        {
+          "outlet": "예장통합 총회",
+          "title": "인터콥 재심 연구보고서 (제107회 총회)",
+          "date": "2022-09-30",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=160"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "“열심만 있다보니 부작용 생겨…” 인터콥 최바울 본부장 인터뷰",
+          "date": "2020-02-26",
+          "url": "https://www.kmib.co.kr/article/20200227500020"
+        },
+        {
+          "outlet": "종교와 진리",
+          "title": "“이번 방학 때도 열방으로?”… 참여금지 된 '인터콥', 캠퍼스에선 여전",
+          "date": "2022-06-13",
+          "url": "https://www.churchheresy.com/news/articleView.html?idxno=1167"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "sarangjeil",
+      "name": "사랑제일교회",
+      "short": "사랑제일교회",
+      "routes": [
+        "politics"
+      ],
+      "intro": "교회 활동과 정치 집회가 붙어 있다. '자유마을' 앱으로 읍면동 단위 조직을 만들고, 광화문 집회 참석을 문자로 독려하며 현장에서 헌금을 걷는다.",
+      "evidence": "A",
+      "note": "전광훈 목사. 2026년 예장통합·합동이 이단으로 결의했다. 교회 재정과 계열 사업(알뜰폰·쇼핑몰·신문)이 겹치는 지점이 논란이다.",
+      "signatures": [
+        {
+          "id": "sj-hundal",
+          "quiz": true,
+          "grade": "B",
+          "text": "예배·집회 현장에서 조끼를 입은 헌금위원이 줄을 서서 걷고, '100만 원·500만 원'처럼 액수를 지정해 요구한다.",
+          "sources": [
+            {
+              "outlet": "단비뉴스",
+              "title": "왜 그들은 8년째 광화문 광장에 오나",
+              "date": "2026-03-12",
+              "url": "https://www.danbinews.com/news/articleView.html?idxno=32617"
+            }
+          ],
+          "prompt": "집회 현장에서 조끼를 입은 사람들이 줄을 서서 헌금을 걷고, 액수를 지정해 요구한다."
+        },
+        {
+          "id": "sj-jayumaeul",
+          "quiz": true,
+          "grade": "A",
+          "text": "'자유마을' 앱·읍면동 대표 조직으로 회원을 모으고, 정치 집회 동원에 활동비를 지급한다.",
+          "sources": [
+            {
+              "outlet": "한겨레",
+              "title": "‘법원 난동’ 전광훈의 그 남자… '자유마을' 앱 조직화",
+              "date": "2025-02-17",
+              "url": "https://www.hani.co.kr/arti/society/society_general/1182861.html"
+            }
+          ],
+          "prompt": "'자유마을' 앱 가입을 권하고, 읍면동 대표 조직으로 정치 집회에 동원한다."
+        },
+        {
+          "id": "sj-shop",
+          "quiz": true,
+          "grade": "B",
+          "text": "교회가 알뜰폰·쇼핑몰·신문 구독·유료 강의를 함께 권하고, 가입 서류를 집회 현장에서 받는다.",
+          "sources": [
+            {
+              "outlet": "단비뉴스",
+              "title": "왜 그들은 8년째 광화문 광장에 오나",
+              "date": "2026-03-12",
+              "url": "https://www.danbinews.com/news/articleView.html?idxno=32617"
+            },
+            {
+              "outlet": "한겨레",
+              "title": "‘법원 난동’ 전광훈의 그 남자… '자유마을' 앱 조직화",
+              "date": "2025-02-17",
+              "url": "https://www.hani.co.kr/arti/society/society_general/1182861.html"
+            }
+          ],
+          "prompt": "집회 천막에서 알뜰폰·쇼핑몰·신문 구독·유료 강의 가입 서류를 함께 받는다."
+        },
+        {
+          "id": "sj-sms",
+          "quiz": true,
+          "grade": "B",
+          "text": "집회 참석을 독려하는 문자를 신도에게 반복 발송한다(2020년 126만 명·1300만 건으로 보도).",
+          "sources": [
+            {
+              "outlet": "천지일보",
+              "title": "“전광훈 교회, 광복절집회 독려 문자 보내” — 126만 명·1300만 건",
+              "date": "2020-09-16",
+              "url": "https://www.newscj.com/news/articleView.html?idxno=779941"
+            }
+          ],
+          "prompt": "집회 참석을 독려하는 문자가 신도들에게 반복해서 온다(2020년 126만 명·1300만 건으로 보도)."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "단비뉴스",
+          "title": "왜 그들은 8년째 광화문 광장에 오나",
+          "date": "2026-03-12",
+          "url": "https://www.danbinews.com/news/articleView.html?idxno=32617"
+        },
+        {
+          "outlet": "한겨레",
+          "title": "‘법원 난동’ 전광훈의 그 남자… '자유마을' 앱 조직화",
+          "date": "2025-02-17",
+          "url": "https://www.hani.co.kr/arti/society/society_general/1182861.html"
+        },
+        {
+          "outlet": "천지일보",
+          "title": "“전광훈 교회, 광복절집회 독려 문자 보내” — 126만 명·1300만 건",
+          "date": "2020-09-16",
+          "url": "https://www.newscj.com/news/articleView.html?idxno=779941"
+        },
+        {
+          "outlet": "뉴스파워",
+          "title": "예장통합 111회 사랑제일교회 결의",
+          "date": "2026-09-16",
+          "url": "http://www.newspower.co.kr/64612"
+        },
+        {
+          "outlet": "예장합동 총회",
+          "title": "111회 이단사이비 결의",
+          "date": "2026-10-00",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=197"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "jeonneung",
+      "name": "전능신교 (동방번개)",
+      "short": "전능신교",
+      "routes": [
+        "exhibit",
+        "psych",
+        "class"
+      ],
+      "intro": "신문 전면광고와 무료 교리 책, 유튜브 '기독교 영화'로 접근한다. 기성 교회 교인을 표적으로 삼고, 만나면 교리부터 장황히 설명한다.",
+      "evidence": "A",
+      "note": "중국에서 1989년 시작됐고 2010년대 초 국내에 들어왔다. 예장통합이 2013년 이단사이비로 규정했다.",
+      "signatures": [
+        {
+          "id": "jn-ad",
+          "quiz": true,
+          "grade": "A",
+          "text": "신문 전면광고·무료 책·유튜브 영화로 접근하고, 문의하면 곧바로 만나자를 보낸다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "중국 이단종파 '동방번개' 국내 진출 “주의”",
+              "date": "2013-04-07",
+              "url": "https://www.kmib.co.kr/article/view.asp?arcid=0007059726"
+            },
+            {
+              "outlet": "시사저널",
+              "title": "전능신교, 신천지보다 더 집요한 포교 방법으로 세력 확장",
+              "date": "2021-03-16",
+              "url": "https://www.sisajournal.com/news/articleView.html?idxno=213497"
+            }
+          ],
+          "prompt": "신문 전면광고를 보고 문의했더니 곧바로 만나자는 연락이 오고, 유튜브 '기독교 영화'도 권한다."
+        },
+        {
+          "id": "jn-goddess",
+          "quiz": true,
+          "grade": "A",
+          "text": "'전능하신 하나님'·'동방번개'·'여자 그리스도'를 언급한다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "[현장] 드론·CCTV로 철통 차단 '전능신교' 합숙소",
+              "date": "2017-11-14",
+              "url": "https://www.kmib.co.kr/article/20171114500043"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "통합, 전능신교(동방번개) '이단사이비' 규정",
+              "date": "2013-09-12",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=12824"
+            }
+          ],
+          "prompt": "만나서 '전능하신 하나님'과 '여자 그리스도'를 이야기한다."
+        },
+        {
+          "id": "jn-compound",
+          "quiz": true,
+          "grade": "B",
+          "text": "합숙소에서 집단 거주하고, 외부 접촉을 차단하며 드론·CCTV로 경계한다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "[현장] 드론·CCTV로 철통 차단 '전능신교' 합숙소",
+              "date": "2017-11-14",
+              "url": "https://www.kmib.co.kr/article/20171114500043"
+            }
+          ],
+          "prompt": "수련원에 집단으로 거주하고, 외부인 접근을 CCTV·드론으로 막는다."
+        },
+        {
+          "id": "jn-leader",
+          "quiz": true,
+          "grade": "B",
+          "text": "교회 지도자급을 포섭해 기존 신도를 데려오고, 이탈자에게 협박 전화를 한다.",
+          "sources": [
+            {
+              "outlet": "시사저널",
+              "title": "전능신교, 신천지보다 더 집요한 포교 방법으로 세력 확장",
+              "date": "2021-03-16",
+              "url": "https://www.sisajournal.com/news/articleView.html?idxno=213497"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "통합, 전능신교(동방번개) '이단사이비' 규정",
+              "date": "2013-09-12",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=12824"
+            }
+          ],
+          "prompt": "교회 지도자급을 포섭해 신도를 데려오고, 나가려는 사람에게 협박 전화를 한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "국민일보",
+          "title": "중국 이단종파 '동방번개' 국내 진출 “주의”",
+          "date": "2013-04-07",
+          "url": "https://www.kmib.co.kr/article/view.asp?arcid=0007059726"
+        },
+        {
+          "outlet": "시사저널",
+          "title": "전능신교, 신천지보다 더 집요한 포교 방법으로 세력 확장",
+          "date": "2021-03-16",
+          "url": "https://www.sisajournal.com/news/articleView.html?idxno=213497"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "[현장] 드론·CCTV로 철통 차단 '전능신교' 합숙소",
+          "date": "2017-11-14",
+          "url": "https://www.kmib.co.kr/article/20171114500043"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "통합, 전능신교(동방번개) '이단사이비' 규정",
+          "date": "2013-09-12",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=12824"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "jw",
+      "name": "여호와의 증인",
+      "short": "여호와의 증인",
+      "routes": [],
+      "intro": "두 사람이 정장을 입고 집집을 방문해 『파수대』·『깨어라!』를 건네고 무료 가정 성서 연구를 제안한다. 관심이 있으면 연구를 계속하러 다시 온다.",
+      "evidence": "A",
+      "note": "2018년 대법원 전원합의체가 병역거부를 인정했다. 이 카드는 교리 판단이 아니라 식별 신호만 적는다.",
+      "signatures": [
+        {
+          "id": "jw-door",
+          "quiz": true,
+          "grade": "A",
+          "text": "호별 방문으로 잡지를 전하고 '무료 가정 성서 연구'를 제안한다.",
+          "sources": [
+            {
+              "outlet": "여호와의 증인 공식 사이트",
+              "title": "호별 방문 봉사—왜 지금 중요한가?",
+              "date": "2008-07-15",
+              "url": "https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/magazines/w20080715/%ED%98%B8%EB%B3%84-%EB%B0%A9%EB%AC%B8-%EB%B4%89%EC%82%AC-%EC%99%9C-%EC%A7%80%EA%B8%88-%EC%A4%91%EC%9A%94%ED%95%9C%EA%B0%80/"
+            },
+            {
+              "outlet": "여호와의 증인 공식 사이트",
+              "title": "문 앞에서 혹은 전화로 성서 연구를 시작하십시오",
+              "date": "2020",
+              "url": "https://wol.jw.org/ko/wol/d/r8/lp-ko/202005293"
+            }
+          ],
+          "prompt": "정장을 한 두 사람이 문을 두드려 『파수대』·『깨어라!』를 건네고 무료 성서 연구를 제안한다."
+        },
+        {
+          "id": "jw-kingdom",
+          "quiz": true,
+          "grade": "A",
+          "text": "'왕국회관'이라는 이름을 쓰고, 집회에서 『파수대』 연구 방식을 그대로 따른다.",
+          "sources": [
+            {
+              "outlet": "여호와의 증인 공식 사이트",
+              "title": "문 앞에서 혹은 전화로 성서 연구를 시작하십시오",
+              "date": "2020",
+              "url": "https://wol.jw.org/ko/wol/d/r8/lp-ko/202005293"
+            }
+          ],
+          "prompt": "'왕국회관'에서 모이고, 집회는 『파수대』 연구 방식으로 진행된다."
+        },
+        {
+          "id": "jw-military",
+          "quiz": true,
+          "grade": "A",
+          "text": "수혈·병역·국기 경례에서 다른 결론을 내고, 그 이유를 성경으로 설명한다.",
+          "sources": [
+            {
+              "outlet": "연합뉴스",
+              "title": "병역거부 판례 변경 — 대법원 2018 전원합의체",
+              "date": "2018-11-01",
+              "url": "https://www.yna.co.kr/view/AKR20181101080154004"
+            }
+          ],
+          "prompt": "수혈·병역·국기 경례에서 다른 결론을 내고, 그 이유를 성경으로 설명한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "여호와의 증인 공식 사이트",
+          "title": "호별 방문 봉사—왜 지금 중요한가?",
+          "date": "2008-07-15",
+          "url": "https://www.jw.org/ko/%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC/magazines/w20080715/%ED%98%B8%EB%B3%84-%EB%B0%A9%EB%AC%B8-%EB%B4%89%EC%82%AC-%EC%99%9C-%EC%A7%80%EA%B8%88-%EC%A4%91%EC%9A%94%ED%95%9C%EA%B0%80/"
+        },
+        {
+          "outlet": "여호와의 증인 공식 사이트",
+          "title": "문 앞에서 혹은 전화로 성서 연구를 시작하십시오",
+          "date": "2020",
+          "url": "https://wol.jw.org/ko/wol/d/r8/lp-ko/202005293"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "병역거부 판례 변경 — 대법원 2018 전원합의체",
+          "date": "2018-11-01",
+          "url": "https://www.yna.co.kr/view/AKR20181101080154004"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "mormon",
+      "name": "예수그리스도후기성도교회 (몰몬교)",
+      "short": "몰몬교",
+      "routes": [
+        "class"
+      ],
+      "intro": "정장에 이름표를 단 젊은 선교사 두 명이 길에서 말을 걸어 '몰몬경'을 건네고, 읽고 기도해 보라고 권한다. 몇 차례 45분 토론 뒤 침례 날짜를 제안한다.",
+      "evidence": "A",
+      "note": "정식 명칭 예수그리스도후기성도교회. 2014년 기감 총회가 '이단 9개 단체' 중 하나로 결의했고, 예장통합도 같은 해 연구보고서로 이단으로 규정했다. 선교는 개인의 자유의지 존중을 표방한다.",
+      "signatures": [
+        {
+          "id": "mormon-tag",
+          "quiz": true,
+          "grade": "A",
+          "text": "이름표를 단 선교사 두 명이 함께 다니며 '몰몬경'을 읽고 기도해 보라고 권한다.",
+          "sources": [
+            {
+              "outlet": "예수그리스도후기성도교회 공식 자료",
+              "title": "『나의 복음을 전파하라』 소개 — 몰몬경 권유와 침례 준비",
+              "url": "https://www.churchofjesuschrist.org/study/manual/preach-my-gospel-2023/02-intro?lang=kor"
+            },
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "모르몬교",
+              "date": "2023-05-18",
+              "url": "https://encykorea.aks.ac.kr/Article/E0018488"
+            }
+          ],
+          "prompt": "이름표를 단 젊은 외국인 선교사 두 명이 '몰몬경'을 읽고 기도해 보라고 권한다."
+        },
+        {
+          "id": "mormon-discussion",
+          "quiz": true,
+          "grade": "A",
+          "text": "45분 안팎의 정해진 토론을 몇 차례로 나눠 하고, 마지막에 침례를 권한다.",
+          "sources": [
+            {
+              "outlet": "예수그리스도후기성도교회 공식 자료",
+              "title": "『나의 복음을 전파하라』 소개 — 몰몬경 권유와 침례 준비",
+              "url": "https://www.churchofjesuschrist.org/study/manual/preach-my-gospel-2023/02-intro?lang=kor"
+            }
+          ],
+          "prompt": "45분씩 정해진 토론을 몇 차례 한 뒤, 특정 날짜에 침례를 받으라고 제안한다."
+        },
+        {
+          "id": "mormon-choice",
+          "quiz": true,
+          "grade": "B",
+          "text": "침례 전에 신앙 확인·회개를 개인 선택으로 확인하고, 강요보다 권유의 형식을 취한다.",
+          "sources": [
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "모르몬교",
+              "date": "2023-05-18",
+              "url": "https://encykorea.aks.ac.kr/Article/E0018488"
+            }
+          ],
+          "prompt": "침례 전에 신앙 확인과 회개를 개인 선택으로 확인하고, 강요하지 않는 형식을 취한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "예수그리스도후기성도교회 공식 자료",
+          "title": "『나의 복음을 전파하라』 소개 — 몰몬경 권유와 침례 준비",
+          "url": "https://www.churchofjesuschrist.org/study/manual/preach-my-gospel-2023/02-intro?lang=kor"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "모르몬교",
+          "date": "2023-05-18",
+          "url": "https://encykorea.aks.ac.kr/Article/E0018488"
+        },
+        {
+          "outlet": "데일리굿뉴스",
+          "title": "기감 제31회 총회 결의",
+          "date": "2014-11-00",
+          "url": "https://www.goodnews1.com/news/articleView.html?idxno=59848"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "yeongche",
+      "name": "지리산 영체마을 (구 자운선가)",
+      "short": "영체마을",
+      "routes": [
+        "healing"
+      ],
+      "intro": "지리산 수련원에서 '영체님'으로 불리는 지도자를 중심으로 명상·치유 프로그램을 운영한다. 수치·두려움을 청산하면 병이 낫는다고 설명하고, 단계마다 고액 세션을 권한다.",
+      "evidence": "A",
+      "note": "비기독교·마음치유 흐름. 2026년 11월 국무회의에서 해산 검토가 언급됐지만 단체명은 거론되지 않았고, 사안은 수사·조사 단계다.",
+      "signatures": [
+        {
+          "id": "yc-teacher",
+          "quiz": true,
+          "grade": "A",
+          "text": "지도자를 '영체님'이라 부르고, 치유 효과를 지도자 개인의 능력으로만 설명한다.",
+          "sources": [
+            {
+              "outlet": "MBC 〈스트레이트〉",
+              "title": "신이 된 여자‥지리산 '영체님'의 실체",
+              "date": "2026-11-22",
+              "url": "https://imnews.imbc.com/replay/straight/6867660_28993.html"
+            },
+            {
+              "outlet": "한국경제",
+              "title": "머리카락·속옷 팔고, 마음 고친다며 폭행… 영체마을 뭐길래",
+              "date": "2026-11-23",
+              "url": "https://www.hankyung.com/article/202611234156H"
+            }
+          ],
+          "prompt": "지도자를 '영체님'이라 부르고, 병이 나은 것을 지도자 개인의 능력으로 설명한다."
+        },
+        {
+          "id": "yc-price",
+          "quiz": true,
+          "grade": "A",
+          "text": "프로그램 비용이 단계마다 크게 뛰고, 무이자 할부·카드 발급을 권한다.",
+          "sources": [
+            {
+              "outlet": "뉴시스",
+              "title": "“치유된다”… 하룻밤 수천만원·머리카락 300만원 '영체마을'",
+              "date": "2026-11-24",
+              "url": "https://www.newsis.com/view/NISX20261124_0003880878"
+            }
+          ],
+          "prompt": "프로그램이 단계마다 비싸지고, 무이자 할부와 카드 발급을 권한다."
+        },
+        {
+          "id": "yc-object",
+          "quiz": true,
+          "grade": "A",
+          "text": "지도자의 그림이나 머리카락·속옷 같은 개인 물품을 비싸게 판다.",
+          "sources": [
+            {
+              "outlet": "뉴시스",
+              "title": "“치유된다”… 하룻밤 수천만원·머리카락 300만원 '영체마을'",
+              "date": "2026-11-24",
+              "url": "https://www.newsis.com/view/NISX20261124_0003880878"
+            },
+            {
+              "outlet": "한국경제",
+              "title": "머리카락·속옷 팔고, 마음 고친다며 폭행… 영체마을 뭐길래",
+              "date": "2026-11-23",
+              "url": "https://www.hankyung.com/article/202611234156H"
+            }
+          ],
+          "prompt": "지도자의 그림이나 머리카락·속옷을 비싼 값에 판다."
+        },
+        {
+          "id": "yc-role",
+          "quiz": true,
+          "grade": "B",
+          "text": "역할극·천도재로 수치와 두려움을 '청산'한다고 설명한다.",
+          "sources": [
+            {
+              "outlet": "MBC 〈스트레이트〉",
+              "title": "신이 된 여자‥지리산 '영체님'의 실체",
+              "date": "2026-11-22",
+              "url": "https://imnews.imbc.com/replay/straight/6867660_28993.html"
+            }
+          ],
+          "prompt": "역할극과 천도재로 수치·두려움을 '청산'한다고 설명한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "MBC 〈스트레이트〉",
+          "title": "신이 된 여자‥지리산 '영체님'의 실체",
+          "date": "2026-11-22",
+          "url": "https://imnews.imbc.com/replay/straight/6867660_28993.html"
+        },
+        {
+          "outlet": "한국경제",
+          "title": "머리카락·속옷 팔고, 마음 고친다며 폭행… 영체마을 뭐길래",
+          "date": "2026-11-23",
+          "url": "https://www.hankyung.com/article/202611234156H"
+        },
+        {
+          "outlet": "뉴시스",
+          "title": "“치유된다”… 하룻밤 수천만원·머리카락 300만원 '영체마을'",
+          "date": "2026-11-24",
+          "url": "https://www.newsis.com/view/NISX20261124_0003880878"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "이 대통령 “종교활동 빙자 불법행위… 실효적 조치 검토해야”",
+          "date": "2026-11-24",
+          "url": "https://www.yna.co.kr/view/AKR20261124068200001"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "manmin",
+      "name": "만민중앙교회",
+      "short": "만민중앙교회",
+      "routes": [],
+      "intro": "교회 안에서 담임 목사를 '목자'·'성령'으로 부르며, 치유·권능 체험이 신도를 모으는 힘이었다. 문제가 생기면 TV·인터넷·SNS를 보지 말라는 공지가 내려온다.",
+      "evidence": "A",
+      "note": "이재록은 2019년 성폭행으로 징역 16년이 확정됐고, 2023년 형집행정지 중 사망했다. 이후 교단 지위는 공적 기록으로 확인되지 않는다.",
+      "signatures": [
+        {
+          "id": "mm-shepherd",
+          "quiz": true,
+          "grade": "A",
+          "text": "담임 목사를 '목자'·'성령'으로 부르고, 목자를 나쁘게 말하는 것이 '성령 훼방 죄'라고 가르친다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "[이재록을 하나님으로 믿은 사람들②] 조직적 통제",
+              "date": "2018-10-23",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=220520"
+            },
+            {
+              "outlet": "연합뉴스",
+              "title": "<만민중앙교회 이재록 목사는 누구인가>",
+              "date": "1999-05-12",
+              "url": "https://www.yna.co.kr/view/AKR19990512000300005"
+            }
+          ],
+          "prompt": "담임 목사를 '목자'·'성령'이라 부르고, 그를 나쁘게 말하면 '성령 훼방 죄'라고 한다."
+        },
+        {
+          "id": "mm-media",
+          "quiz": true,
+          "grade": "A",
+          "text": "사건이 터지면 TV·인터넷·SNS를 보지 말고 단체 카톡·문자를 전하지 말라는 공지가 내려온다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "[이재록을 하나님으로 믿은 사람들②] 조직적 통제",
+              "date": "2018-10-23",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=220520"
+            }
+          ],
+          "prompt": "교회 문제가 보도되자 TV·인터넷·SNS를 보지 말고 단체 카톡을 전하지 말라는 공지가 온다."
+        },
+        {
+          "id": "mm-heal",
+          "quiz": true,
+          "grade": "B",
+          "text": "치유·권능을 내세워 병든 사람을 모으고, 기도한 손수건 등이 치료된다고 말한다.",
+          "sources": [
+            {
+              "outlet": "연합뉴스",
+              "title": "<만민중앙교회 이재록 목사는 누구인가>",
+              "date": "1999-05-12",
+              "url": "https://www.yna.co.kr/view/AKR19990512000300005"
+            },
+            {
+              "outlet": "한겨레",
+              "title": "‘신도 상습 성폭행’ 만민중앙교회 이재록 목사 징역 16년형 확정",
+              "date": "2019-08-09",
+              "url": "https://www.hani.co.kr/arti/society/society_general/905165.html"
+            }
+          ],
+          "prompt": "병이 낫는 것을 목사의 권능으로 설명하고, 기도한 손수건을 나눠 준다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "뉴스앤조이",
+          "title": "[이재록을 하나님으로 믿은 사람들②] 조직적 통제",
+          "date": "2018-10-23",
+          "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=220520"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "<만민중앙교회 이재록 목사는 누구인가>",
+          "date": "1999-05-12",
+          "url": "https://www.yna.co.kr/view/AKR19990512000300005"
+        },
+        {
+          "outlet": "한겨레",
+          "title": "‘신도 상습 성폭행’ 만민중앙교회 이재록 목사 징역 16년형 확정",
+          "date": "2019-08-09",
+          "url": "https://www.hani.co.kr/arti/society/society_general/905165.html"
+        },
+        {
+          "outlet": "연합뉴스",
+          "title": "만민중앙교회 이재록 목사 사망",
+          "date": "2024-01-01",
+          "url": "https://www.yna.co.kr/view/AKR20240101027000005"
+        }
+      ],
+      "common": false
+    }
+  ]
+}

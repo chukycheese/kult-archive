@@ -634,3 +634,102 @@ test("도감: 제외 매체 출처 없음", () => {
     }
   }
 });
+
+/* ---------- 수법 감별 퀴즈 ---------- */
+const tacticsByGroup = await read("public/data/tactics-by-group.json");
+const quizGroups = tacticsByGroup.groups;
+const quizSigs = quizGroups.flatMap((g) => g.signatures.map((s) => ({ ...s, org: g.org })));
+
+test("감별 신호: 단체 15곳 · orgs.json 연결", () => {
+  assert.equal(quizGroups.length, 15);
+  const ids = quizGroups.map((g) => g.org);
+  assert.equal(new Set(ids).size, ids.length, "org 중복 없음");
+  for (const g of quizGroups) {
+    assert.ok(byId[g.org], g.org + " orgs.json에 없음");
+    assert.ok(g.intro.length >= 40, g.org + " intro");
+    assert.ok(g.signatures.length >= 3 && g.signatures.length <= 6, g.org + " signatures");
+    assert.ok(g.sources.length >= 1, g.org + " sources");
+    for (const s of g.signatures) {
+      assert.match(s.grade, /^[A-D]$/, s.id + " grade");
+      assert.ok(s.sources.length >= 1, s.id + " source");
+      assert.ok(g.sources.some((x) => x.url === s.sources[0].url), s.id + " group source");
+    }
+  }
+});
+
+test("감별 신호: 퀴즈 문장은 고유하고 D 등급을 쓰지 않는다", () => {
+  const prompts = quizSigs.filter((s) => s.quiz).map((s) => s.prompt);
+  assert.equal(new Set(prompts).size, prompts.length, "prompt 중복");
+  assert.ok(quizSigs.filter((s) => s.quiz).length >= 30);
+  for (const s of quizSigs.filter((x) => x.quiz)) {
+    assert.ok(s.prompt.length >= 20, s.id + " prompt");
+    assert.notEqual(s.grade, "D", s.id + " D 등급");
+  }
+  assert.ok(tacticsByGroup.shared.length >= 3);
+  for (const s of tacticsByGroup.shared) assert.ok(s.why.length >= 20, s.id + " why");
+});
+
+test("감별 신호: 제외 매체 미사용", () => {
+  const banned = ["wikitree.co.kr", "huffingtonpost.kr", "insight.co.kr", "newdaily.co.kr", "dailian.co.kr", "sisatapa.com", "mindlenews.com"];
+  const urls = [
+    ...quizGroups.flatMap((g) => g.sources.map((s) => s.url)),
+    ...tacticsByGroup.shared.flatMap((s) => s.sources.map((x) => x.url)),
+  ];
+  for (const u of urls) for (const b of banned) assert.ok(!u.includes(b), u);
+});
+
+test("퀴즈: 10문제 = 고유 신호 8 + 공통 2, 보기 4개에 정답 포함", () => {
+  const items = C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(20261205) });
+  assert.equal(items.length, 10);
+  assert.equal(items.filter((q) => q.common).length, 2);
+  assert.equal(new Set(items.map((q) => q.id)).size, 10, "문제 중복 없음");
+  const distinctOrgs = new Set(items.filter((q) => !q.common).map((q) => q.groupOrg));
+  assert.equal(distinctOrgs.size, 8, "단체별 1문제");
+  for (const q of items) {
+    assert.equal(q.choices.length, 4, q.id + " 보기 4개");
+    assert.equal(new Set(q.choices.map((c) => c.key)).size, 4, q.id + " 보기 중복");
+    assert.ok(q.choices.some((c) => c.key === q.correctKey), q.id + " 정답 포함");
+    assert.ok(q.text.length >= 30, q.id + " 신호 원문");
+    assert.ok(q.sources.length >= 1, q.id + " 출처");
+    if (q.common) assert.equal(q.correctKey, "common");
+    else assert.equal(q.correctKey, "org:" + q.groupOrg);
+    if (!q.common) assert.ok(q.prompt !== q.text, q.id + " 상황 문장과 신호 원문 분리");
+  }
+});
+
+test("퀴즈: 시드가 같으면 같은 세트·같은 보기 배치", () => {
+  const a = C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(7) });
+  const b = C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(7) });
+  assert.deepEqual(a.map((q) => q.id), b.map((q) => q.id));
+  assert.deepEqual(a.map((q) => q.choices.map((c) => c.key)), b.map((q) => q.choices.map((c) => c.key)));
+});
+
+test("퀴즈: 보기 배치는 문제 id로 고정된다", () => {
+  const runs = [11, 12, 13, 14, 15, 16].map((seed) => C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(seed) }));
+  const layouts = {};
+  let repeats = 0;
+  for (const items of runs) {
+    for (const q of items) {
+      const order = q.choices.map((c) => c.key).join(",");
+      if (layouts[q.id]) { assert.equal(layouts[q.id], order, q.id + " 배치 고정"); repeats += 1; }
+      else layouts[q.id] = order;
+    }
+  }
+  assert.ok(Object.keys(layouts).length >= 25, String(Object.keys(layouts).length));
+  assert.ok(repeats >= 8, String(repeats));
+});
+
+test("퀴즈: 정답 위치가 한쪽에 몰리지 않는다", () => {
+  const pos = { 0: 0, 1: 0, 2: 0, 3: 0 };
+  for (let seed = 1; seed <= 8; seed++) {
+    const items = C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(seed) });
+    for (const q of items) pos[q.choices.findIndex((c) => c.key === q.correctKey)] += 1;
+  }
+  for (const k of Object.keys(pos)) assert.ok(pos[k] >= 12, "위치 " + k + " = " + pos[k]);
+});
+
+test("퀴즈 점수 계산", () => {
+  const items = [{ correctKey: "a" }, { correctKey: "b" }, { correctKey: "c" }];
+  assert.equal(C.quizScore(items, [{ key: "a", ok: true }, { key: "x", ok: false }]), 1);
+  assert.equal(C.quizScore(items, []), 0);
+});
