@@ -424,7 +424,7 @@ test("거점 필터: 흐름·계통·종류", () => {
 test("거점: 좌표를 넣지 않은 단체는 사유를 밝힌 4곳뿐", () => {
   const pinned = new Set(locations.features.map((f) => f.properties.orgId));
   const missing = [...orgs.orgs, ...orgs.appendix].filter((o) => !pinned.has(o.id)).map((o) => o.id).sort();
-  assert.deepEqual(missing, ["bayside", "bigfaith", "choetaemin", "jeonneung", "odaeyang"]);
+  assert.deepEqual(missing, ["bayside", "choetaemin", "jeonneung", "odaeyang"]);
   assert.ok(pinned.size >= 28, "거점이 있는 단체 " + pinned.size);
 });
 
@@ -716,8 +716,8 @@ const tacticsByGroup = await read("public/data/tactics-by-group.json");
 const quizGroups = tacticsByGroup.groups;
 const quizSigs = quizGroups.flatMap((g) => g.signatures.map((s) => ({ ...s, org: g.org })));
 
-test("감별 신호: 단체 22곳 · orgs.json 연결", () => {
-  assert.equal(quizGroups.length, 22);
+test("감별 신호: 단체 39곳 · orgs.json 연결", () => {
+  assert.equal(quizGroups.length, 39);
   const ids = quizGroups.map((g) => g.org);
   assert.equal(new Set(ids).size, ids.length, "org 중복 없음");
   for (const g of quizGroups) {
@@ -730,6 +730,23 @@ test("감별 신호: 단체 22곳 · orgs.json 연결", () => {
       assert.ok(s.sources.length >= 1, s.id + " source");
       assert.ok(g.sources.some((x) => x.url === s.sources[0].url), s.id + " group source");
     }
+  }
+});
+
+test("감별 신호: 40개 단체 중 제외 1곳만 사유를 남기고 전부 수록", () => {
+  const cov = tacticsByGroup.coverage;
+  assert.ok(cov, "coverage 없음");
+  assert.equal(cov.orgs, orgs.orgs.length);
+  assert.deepEqual(cov.excluded.map((e) => e.org), ["odaeyang"]);
+  for (const e of cov.excluded) assert.ok(e.reason.length >= 30, e.org + " 사유");
+  const covered = new Set(quizGroups.map((g) => g.org));
+  const excluded = new Set(cov.excluded.map((e) => e.org));
+  assert.equal(cov.covered, covered.size);
+  assert.deepEqual([...covered].filter((id) => excluded.has(id)), [], "제외 단체가 수록됨");
+  const uncovered = orgs.orgs.filter((o) => !covered.has(o.id) && !excluded.has(o.id)).map((o) => o.id);
+  assert.deepEqual(uncovered, [], "미수록 단체");
+  for (const id of ["grace", "pyeonggang", "bigfaith", "berea", "naju", "bayside", "sda", "sgi", "tenrikyo", "daesoon", "jeungsando", "danworld", "cheonbu", "yeongsaeng", "damission", "choetaemin", "agadongsan"]) {
+    assert.ok(covered.has(id), id + " 누락");
   }
 });
 
@@ -778,6 +795,20 @@ test("퀴즈: 시드가 같으면 같은 세트·같은 보기 배치", () => {
   const b = C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(7) });
   assert.deepEqual(a.map((q) => q.id), b.map((q) => q.id));
   assert.deepEqual(a.map((q) => q.choices.map((c) => c.key)), b.map((q) => q.choices.map((c) => c.key)));
+});
+
+test("퀴즈: 신규 단체 신호가 출제 후보에 들어간다(단체당 1문제 유지)", () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 120; seed++) {
+    const items = C.buildQuizItems(tacticsByGroup, { routes: tactics.routes, rng: C.quizRandom(seed) });
+    assert.equal(items.length, 10);
+    assert.equal(new Set(items.filter((q) => !q.common).map((q) => q.groupOrg)).size, 8, "단체당 1문제");
+    items.filter((q) => !q.common).forEach((q) => seen.add(q.groupOrg));
+  }
+  for (const id of ["grace", "pyeonggang", "bigfaith", "berea", "naju", "bayside", "sda", "sgi", "tenrikyo", "daesoon", "jeungsando", "danworld", "cheonbu", "yeongsaeng", "damission", "choetaemin", "agadongsan"]) {
+    assert.ok(seen.has(id), id + " 120시드 안에 한 번도 출제되지 않음");
+  }
+  assert.ok(seen.size >= 35, "출제된 단체 " + seen.size);
 });
 
 test("퀴즈: 보기 배치는 문제 id로 고정된다", () => {

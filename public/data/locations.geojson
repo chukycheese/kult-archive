@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "kult-archive-locations",
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "license": "CC BY 4.0 — 출처(kult-archive)를 밝히면 자유롭게 쓸 수 있습니다.",
  "attribution": "kult-archive · https://kult-archive.inkstone.workers.dev/",
  "scope": "언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만 수록했습니다. 개별 지부와 사적 주소는 넣지 않았습니다.",
@@ -192,11 +192,6 @@
       "outlet": "중도일보",
       "title": "정명석 생가 성역화 한 곳… JMS 월명동 수련원은 어떤 곳?",
       "url": "http://www.joongdo.co.kr/web/view.php?key=20230323010007031"
-     },
-     {
-      "outlet": "쿠키뉴스",
-      "title": "적막한 JMS 월명동 수련원 [가봤더니]",
-      "url": "https://www.kukinews.com/article/view/kuk202303100159"
      }
     ],
     "updated": "2026-11-23"
@@ -1267,6 +1262,36 @@
       "outlet": "예장통합 총회",
       "title": "[이단사이비총회주요결의] 마음수련 연구보고서",
       "url": "http://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=50"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.131299650165,
+     37.5073785827609
+    ]
+   },
+   "properties": {
+    "id": "bigfaith-hq",
+    "name": "사랑하는교회 (큰믿음교회) 본당",
+    "orgId": "bigfaith",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 송파구 위례성대로22길 27-22 (오금동 28-1)",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩",
+    "note": "교회가 공개한 주소. 화요낮 치유사역과 토요 사랑하는사람들모임, 새벽·중보기도회가 열리는 본당이다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "사랑하는교회 — 예배 안내·오시는 길",
+      "url": "https://www.belovedc.com/"
      }
     ],
     "updated": "2026-12-05"

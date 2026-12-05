@@ -477,6 +477,25 @@ else {
   seenOrg.size >= 12 ? ok(`감별 신호가 있는 단체 ${seenOrg.size}`) : fail("감별 신호 단체 수", String(seenOrg.size));
   quizSigs >= 30 ? ok(`퀴즈용 감별 신호 ${quizSigs}건`) : fail("퀴즈용 감별 신호", String(quizSigs));
 
+  /* 커버리지: 수록하지 않은 단체는 사유를 데이터에 남긴다. */
+  const cov = tbg.coverage;
+  if (!cov || !Array.isArray(cov.excluded)) fail("감별 신호 커버리지 기록", "coverage.excluded 없음");
+  else {
+    const excluded = new Set();
+    for (const e of cov.excluded) {
+      if (!e.org || !ALL_ORG_IDS.has(e.org)) fail("커버리지 제외 단체 참조", String(e.org));
+      if (!e.reason || e.reason.length < 30) fail(`커버리지 제외 사유 ${e.org}`, String((e.reason || "").length));
+      if (seenOrg.has(e.org)) fail("커버리지 제외로 적었는데 수록됨", e.org);
+      excluded.add(e.org);
+    }
+    const orgTotal = (orgs?.orgs || []).length;
+    const uncovered = (orgs?.orgs || []).filter((o) => !seenOrg.has(o.id) && !excluded.has(o.id)).map((o) => o.id);
+    if (cov.orgs !== orgTotal) fail("커버리지 단체 수", `${cov.orgs} vs ${orgTotal}`);
+    else if (cov.covered !== seenOrg.size) fail("커버리지 수록 수", `${cov.covered} vs ${seenOrg.size}`);
+    else if (uncovered.length) fail("감별 신호 미수록 단체", uncovered.join(", "));
+    else ok(`감별 신호 커버리지 ${seenOrg.size}/${orgTotal} (제외 ${excluded.size}곳 사유 기재)`);
+  }
+
   const shared = tbg.shared || [];
   shared.length >= 3 ? ok(`공통 수법 ${shared.length}건`) : fail("공통 수법", String(shared.length));
   const sharedIds = new Set();
