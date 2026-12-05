@@ -920,7 +920,7 @@ for (const item of dataOrgs) {
   const extRes = [...html.matchAll(/<(?:link|img)[^>]+(?:href|src)="(https?:)?\/\/[^"]+"/g)]
     .filter((m) => !/<link rel="canonical"/.test(m[0]));
   if (extRes.length) pageErrors.push(`외부 리소스 ${id}: ${extRes[0][0].slice(0, 60)}`);
-  if (/<script/i.test(html)) pageErrors.push(`스크립트 ${id}`);
+  if (/<script/i.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ""))) pageErrors.push(`스크립트 ${id}`);
   if (!/<link rel="stylesheet" href="\/org\.css">/.test(html)) pageErrors.push(`org.css ${id}`);
 }
 if (pageErrors.length) fail("단체 정적 페이지 내용", pageErrors.slice(0, 6).join(" | ") + (pageErrors.length > 6 ? ` … ${pageErrors.length}건` : ""));
@@ -987,6 +987,161 @@ const robotsSitemap = (robotsTxt.match(/^Sitemap:\s*(\S+)\s*$/m) || [])[1] || ""
 robotsSitemap === `${SITE_ORIGIN}/sitemap.xml` ? ok("robots.txt Sitemap 줄") : fail("robots.txt Sitemap", robotsSitemap || "없음");
 if (/Disallow:\s*\/org/.test(robotsTxt)) fail("robots.txt Disallow", "/org 차단은 색인 목적과 어긋남");
 else ok("robots.txt 가 /org 를 막지 않음");
+
+/* ---------- 12. 구조화 데이터 — JSON-LD (이슈 #21) ---------- */
+const LD_RE = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+const ldBlocksOf = (html) => [...String(html || "").matchAll(LD_RE)].map((m) => {
+  try { return JSON.parse(m[1]); } catch (e) { return { __error: e.message }; }
+});
+const LD_BANNED = ["FAQPage", "LocalBusiness", "Article", "NewsArticle", "HowTo"];
+const LD_CASE_TERMS = /(판결|기소|구속|유죄|무죄|사건|소송|폭행|감금|수사|재판|피소|고소|처벌|징역|벌금|배상|영장|압수수색)/;
+const LD_DISCLAIMER = "교단의 신학적 판단이며 법적 유죄 판단이 아니다.";
+const ldCanonical = (id) => `${SITE_ORIGIN}/org/${id}/`;
+const indexMetaDescription = (indexHtml.match(/<meta name="description" content="([^"]+)">/) || [])[1] || "";
+const symById = new Map((symbols?.symbols || []).map((s) => [s.orgId, s]));
+
+const indexLd = ldBlocksOf(indexHtml);
+const indexLdBad = indexLd.filter((n) => n.__error || !n["@context"] || !n["@type"]);
+indexLdBad.length === 0 && indexLd.length === 4
+  ? ok(`첫 화면 JSON-LD ${indexLd.length}블록 — JSON 파싱·@context·@type 정상`)
+  : fail("첫 화면 JSON-LD", `${indexLd.length}블록 중 오류 ${indexLdBad.length}건`);
+const indexLdByType = Object.fromEntries(indexLd.filter((n) => n["@type"]).map((n) => [n["@type"], n]));
+
+const ldSite = indexLdByType.WebSite;
+ldSite && ldSite.name === "kult-archive" && ldSite.url === `${SITE_ORIGIN}/` && ldSite.inLanguage === "ko"
+  && ldSite["@id"] === `${SITE_ORIGIN}/#website` && ldSite.publisher?.["@id"] === `${SITE_ORIGIN}/#publisher`
+  ? ok("WebSite — name·url·inLanguage·@id·publisher")
+  : fail("WebSite 노드", JSON.stringify(ldSite || null));
+ldSite && ldSite.description === indexMetaDescription && indexMetaDescription
+  ? ok("WebSite.description = 첫 화면 meta description")
+  : fail("WebSite.description", "meta description과 다름");
+
+const ldList = indexLdByType.ItemList;
+const ldItems = (ldList?.itemListElement || []);
+const ldItemUrls = ldItems.map((i) => i.url);
+const ldWantUrls = dataIds.map(ldCanonical);
+ldItems.length === dataIds.length && ldWantUrls.every((u) => ldItemUrls.includes(u)) && !ldItemUrls.some((u) => !ldWantUrls.includes(u))
+  ? ok(`ItemList — 단체 ${ldItems.length}곳 = /org/<id>/ URL`)
+  : fail("ItemList 노드", `${ldItems.length}개 · 누락/과잉 ${ldWantUrls.filter((u) => !ldItemUrls.includes(u)).length}`);
+ldItems.every((i, k) => i["@type"] === "ListItem" && i.position === k + 1 && i.name)
+  ? ok("ItemList — ListItem position 연속·name 있음")
+  : fail("ItemList ListItem", "position/name 불일치");
+
+const ldDataSet = indexLdByType.Dataset;
+const ldDist = (ldDataSet?.distribution || []);
+ldDataSet && ldDataSet.license === "https://creativecommons.org/licenses/by/4.0/" && ldDataSet.spatialCoverage === "대한민국"
+  && ldDataSet.dateModified === orgs?.updated && ldDataSet.isAccessibleForFree === true
+  ? ok("Dataset — license CC BY 4.0·spatialCoverage·dateModified·isAccessibleForFree")
+  : fail("Dataset 노드", JSON.stringify(ldDataSet || null).slice(0, 160));
+const ldDistWant = ["locations.geojson", "locations.csv", "orgs.json"];
+ldDist.length === 3 && ldDistWant.every((f) => ldDist.some((d) => d.name === f && d.contentUrl === `${SITE_ORIGIN}/data/${f}`))
+  ? ok("Dataset distribution 3종 — locations.geojson·locations.csv·orgs.json")
+  : fail("Dataset distribution", ldDist.map((d) => d.name).join(",") || "없음");
+const ldDistFilesOk = ldDist.every((d) => d["@type"] === "DataDownload" && d.encodingFormat && (/^https:\/\/[^\s]+$/.test(d.contentUrl || "")));
+ldDistFilesOk ? ok("Dataset distribution — DataDownload·encodingFormat·절대 URL") : fail("Dataset distribution 형식", "DataDownload/encodingFormat 누락");
+const ldMissingFiles = [];
+for (const f of ldDistWant) {
+  const st = await stat(join(PUBLIC, "data", f)).catch(() => null);
+  if (!st || !st.isFile()) ldMissingFiles.push(f);
+}
+ldMissingFiles.length === 0 ? ok("Dataset 파일 3종 실재 — data/locations.geojson·locations.csv·orgs.json") : fail("Dataset 파일", ldMissingFiles.join(", "));
+
+const orgLdErrors = {
+  blocks: [], name: [], aliases: [], founded: [], address: [], sameAs: [],
+  orgDesc: [], webPage: [], breadcrumb: [], extraScript: [], anchors: [], banned: [],
+};
+let ldBlockCount = 0;
+let ldAllText = "";
+for (const item of dataOrgs) {
+  const html = await readFile(join(PUBLIC, "org", item.id, "index.html"), "utf8").catch(() => "");
+  const nodes = ldBlocksOf(html);
+  ldBlockCount += nodes.length;
+  ldAllText += JSON.stringify(nodes);
+  const tag = item.id;
+  if (nodes.length !== 3) { orgLdErrors.blocks.push(`${tag}:${nodes.length}`); continue; }
+  if (nodes.some((n) => n.__error || !n["@context"] || !n["@type"])) { orgLdErrors.blocks.push(`${tag}:파싱`); continue; }
+  const byType = Object.fromEntries(nodes.map((n) => [n["@type"], n]));
+  const org2 = byType.Organization;
+  const page = byType.WebPage;
+  const crumb = byType.BreadcrumbList;
+  if (!org2 || !page || !crumb) { orgLdErrors.blocks.push(`${tag}:타입`); continue; }
+  const url = ldCanonical(tag);
+
+  if (org2["@id"] !== `${url}#organization` || page["@id"] !== `${url}#webpage` || crumb["@id"] !== `${url}#breadcrumb`) orgLdErrors.anchors.push(tag);
+  if (org2.url !== url || page.url !== url) orgLdErrors.anchors.push(`${tag}:url`);
+
+  if (org2.name !== item.name) orgLdErrors.name.push(`${tag}`);
+  const wantAliases = item.aliases || [];
+  const gotAliases = org2.alternateName === undefined ? [] : (Array.isArray(org2.alternateName) ? org2.alternateName : [org2.alternateName]);
+  if (JSON.stringify(gotAliases) !== JSON.stringify(wantAliases)) orgLdErrors.aliases.push(tag);
+
+  const desc = String(org2.description || "");
+  const descCore = desc.replace(` ${LD_DISCLAIMER}`, "").trim();
+  if (!desc.endsWith(LD_DISCLAIMER) || LD_CASE_TERMS.test(descCore)) orgLdErrors.orgDesc.push(tag);
+
+  const year = (String(item.founded || "").match(/^(\d{4})(?!\d)/) || [])[1];
+  const fd = org2.foundingDate;
+  if (fd === undefined) {
+    if (year) orgLdErrors.founded.push(`${tag}:누락`);
+  } else if (!/^\d{4}(-\d{2}-\d{2})?$/.test(fd) || !year || !fd.startsWith(year)) {
+    orgLdErrors.founded.push(`${tag}:${fd}`);
+  }
+
+  if (item.hq) {
+    if (org2.address?.["@type"] !== "PostalAddress" || org2.address.addressLocality !== item.hq) orgLdErrors.address.push(tag);
+  } else if (org2.address) orgLdErrors.address.push(`${tag}:과잉`);
+
+  const official = symById.get(tag)?.official?.url;
+  if (official && !(org2.sameAs || []).includes(official)) orgLdErrors.sameAs.push(tag);
+
+  const srcUrls = [...new Set((item.sources || []).map((s) => s.url))];
+  const cite = page.citation || [];
+  if (page.dateModified !== orgs?.updated || page.inLanguage !== "ko"
+    || page.name !== `${item.short || item.name} — 국내 사이비·이단 계보 아카이브`
+    || cite.length !== srcUrls.length || !srcUrls.every((u) => cite.includes(u))) orgLdErrors.webPage.push(tag);
+
+  const items = crumb.itemListElement || [];
+  if (items.length !== 3 || items[0]?.item !== `${SITE_ORIGIN}/` || items[1]?.item !== `${SITE_ORIGIN}/#archive`
+    || items[2]?.item !== url || items[2]?.name !== (item.short || item.name)
+    || !items.every((i, k) => i.position === k + 1 && i["@type"] === "ListItem")) orgLdErrors.breadcrumb.push(tag);
+
+  if (nodes.some((n) => LD_BANNED.includes(n["@type"]))) orgLdErrors.banned.push(tag);
+  if (/<script/i.test(html.replace(LD_RE, ""))) orgLdErrors.extraScript.push(tag);
+}
+
+const ldSummary = [
+  ["blocks", `단체 페이지 JSON-LD = 3블록 × 40장 (${ldBlockCount}/${dataOrgs.length * 3})`],
+  ["name", "Organization.name = 데이터 정식명 40/40"],
+  ["aliases", "Organization.alternateName = aliases (없으면 생략)"],
+  ["founded", "foundingDate — 선두 연도와 일치·ISO(YYYY 또는 YYYY-MM-DD)·불명 생략"],
+  ["address", "Organization.address — PostalAddress.addressLocality = hq"],
+  ["sameAs", "Organization.sameAs — 표식 자료 공식 URL 40/40"],
+  ["orgDesc", "Organization.description — 고지 문장 포함, 사건·판결 서술 없음"],
+  ["webPage", "WebPage — dateModified=기준일·citation=출처 URL·inLanguage=ko"],
+  ["breadcrumb", "BreadcrumbList — 홈 › 단체 아카이브 › 단체명 3단계"],
+  ["anchors", "@id 앵커 — #organization·#webpage·#breadcrumb = 정본 URL"],
+  ["banned", "금지 타입 0 (FAQPage·LocalBusiness·Article·NewsArticle·HowTo)"],
+  ["extraScript", "정적 페이지 실행 스크립트 0 (JSON-LD 제외)"],
+];
+for (const [key, label] of ldSummary) {
+  const list = orgLdErrors[key];
+  if (list.length) fail(label, `${list.slice(0, 5).join(", ")}${list.length > 5 ? ` … ${list.length}건` : ""}`);
+  else ok(label);
+}
+
+/* 금지 타입 문자열이 public/ 어디에도 없다 — FAQPage·LocalBusiness·HowTo·NewsArticle */
+const bannedHits = [];
+for (const f of await walk(PUBLIC)) {
+  if (![".html", ".js", ".json", ".txt", ".xml"].includes(extname(f))) continue;
+  const text = await readFile(f, "utf8");
+  for (const t of ["FAQPage", "LocalBusiness", "HowTo", "NewsArticle"]) {
+    if (text.includes(t)) bannedHits.push(`${f.replace(ROOT + "/", "")} ← ${t}`);
+  }
+}
+bannedHits.length === 0 ? ok("FAQPage·LocalBusiness·HowTo·NewsArticle 문자열 0 (public/ 전체)") : fail("금지 스키마 문자열", bannedHits.slice(0, 4).join(" | "));
+if (/potentialAction|SearchAction/.test(indexHtml) || /potentialAction|SearchAction/.test(ldAllText)) {
+  fail("SearchAction", "검색이 URL로 동작하지 않으므로 쓰지 않는다");
+} else ok("potentialAction·SearchAction 0");
 
 /* ---------- 출력 ---------- */
 const width = 58;
