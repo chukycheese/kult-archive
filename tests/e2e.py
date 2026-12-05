@@ -7,6 +7,7 @@
 import json
 import os
 import sys
+import xml.etree.ElementTree as ET
 import threading
 import functools
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -70,7 +71,7 @@ OVERFLOW_JS = """() => {
 }"""
 
 WIDE_JS = """() => {
-  const allowed = (el) => el.closest('.map-scroll, .matrix-scroll, .tabs, dialog');
+  const allowed = (el) => el.closest('.map-scroll, .matrix-scroll, .tabs, dialog, .table-scroll');
   const bad = [];
   document.querySelectorAll('body *').forEach((el) => {
     const r = el.getBoundingClientRect();
@@ -933,6 +934,139 @@ def run_meta(browser, errors):
     ctx2.close()
 
 
+def run_static_pages(browser, errors):
+    """이슈 #19 — 단체 40곳 정적 페이지(/org/<id>/), 첫 화면 목록, sitemap"""
+    site = "https://kult-archive.inkstone.workers.dev"
+
+    # ---------- 데스크톱: /org/scj/ ----------
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    page = ctx.new_page()
+    console = []
+    page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type == "error" else None)
+    page.on("pageerror", lambda e: console.append("pageerror: " + str(e)))
+    page.on("requestfailed", lambda r: errors.append(f"requestfailed {r.url} {r.failure}"))
+
+    resp = page.goto(BASE + "org/scj/", wait_until="networkidle")
+    check("정적 페이지 /org/scj/ 200", resp is not None and resp.status == 200, str(resp.status if resp else None))
+    check("정적 페이지 제목", page.title() == "신천지 — 국내 사이비·이단 계보 아카이브", page.title())
+    h1 = page.inner_text("h1")
+    check("정적 페이지 h1 = 정식명", h1 == "신천지예수교증거장막성전", h1)
+    check("정적 페이지 스크립트 0", page.eval_on_selector_all("script", "els => els.length") == 0)
+
+    m = page.evaluate("""() => {
+      const meta = (sel) => (document.querySelector(sel) || {}).content || "";
+      return {
+        canonical: [...document.querySelectorAll('link[rel="canonical"]')].map((e) => e.href),
+        ogUrl: meta('meta[property="og:url"]'),
+        ogType: meta('meta[property="og:type"]'),
+        ogImage: meta('meta[property="og:image"]'),
+        robots: meta('meta[name="robots"]'),
+        desc: meta('meta[name="description"]'),
+        lang: document.documentElement.lang,
+      };
+    }""")
+    check("정적 페이지 canonical 1개 = /org/scj/", m["canonical"] == [site + "/org/scj/"], json.dumps(m["canonical"]))
+    check("정적 페이지 og:url == canonical", m["ogUrl"] == site + "/org/scj/", m["ogUrl"])
+    check("정적 페이지 og:type=article · og:image", m["ogType"] == "article" and m["ogImage"].endswith("/og.png"), m["ogType"])
+    check("정적 페이지 robots index", "index" in m["robots"] and "follow" in m["robots"], m["robots"])
+    dl = len(m["desc"])
+    check("정적 페이지 description 60~160자", 60 <= dl <= 160, f"{dl}자")
+    check("정적 페이지 description 고지 문장", "교단의 신학적 판단이며 법적 유죄 판단이 아니다." in m["desc"], m["desc"][-40:])
+    check("정적 페이지 lang=ko", m["lang"] == "ko", m["lang"])
+
+    body = page.inner_text("body")
+    check("본문에 요약 첫 문장", "이만희를 요한계시록의" in body and "신격화하는 단체" in body)
+    check("본문에 교리 목록", "14만 4천 명 구원 수 제한" in body)
+    check("본문에 판결 제목·결과", "CBS 다큐" in body and "정정보도 1건" in body)
+    check("본문에 전문가 진단", "탁지일" in body)
+    check("본문에 표식 도식 SVG", page.eval_on_selector_all(".org-mark svg", "els => els.length") >= 1)
+    check("본문에 출처", page.eval_on_selector_all(".org-sources li", "els => els.length") == 15)
+    check("판결 표 행 수 = 사건 10건", page.eval_on_selector_all("#cases tbody tr", "els => els.length") == 10)
+    check("교단 결의 표 행 수 = 5건", page.eval_on_selector_all("#denom tbody tr", "els => els.length") == 5)
+    check("기록 기준일 표시", "기록 기준일" in body)
+    check("정적 페이지 콘솔 오류 0", len(console) == 0, " | ".join(console[:3]))
+    o = page.evaluate(OVERFLOW_JS)
+    check("[1280] 정적 페이지 가로 오버플로 0", o["scrollWidth"] <= o["clientWidth"] + 1, json.dumps(o))
+    wide = page.evaluate(WIDE_JS)
+    check("[1280] 정적 페이지 뷰포트 밖 요소 0", len(wide) == 0, ", ".join(wide))
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-org-scj.png"))
+    check("스크린샷 desktop-org-scj", (SHOTS / "desktop-1280x800-org-scj.png").exists())
+
+    # 내부 링크 — 같은 흐름 단체로 이동
+    page.click('.org-related a[href="/org/yeongsaeng/"]')
+    page.wait_for_load_state("networkidle")
+    check("같은 흐름 링크 → /org/yeongsaeng/", page.url.rstrip("/").endswith("/org/yeongsaeng"), page.url)
+    check("이동한 페이지 h1", "영생교" in page.inner_text("h1"), page.inner_text("h1"))
+
+    # 홈으로 돌아가기
+    page.click('.org-breadcrumb a[href="/"]')
+    page.wait_for_selector('body[data-ready="1"]', timeout=8000)
+    check("정적 페이지 → 홈 복귀(SPA 부팅)", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 40)
+
+    # 후행 슬래시 없는 주소
+    page.goto(BASE + "org/scj", wait_until="networkidle")
+    check("/org/scj (슬래시 없음) → /org/scj/", page.url.rstrip("/").endswith("/org/scj"), page.url)
+
+    # ---------- 첫 화면: 단체 전체 목록·카드 앵커 ----------
+    page.goto(BASE, wait_until="networkidle")
+    page.wait_for_selector('body[data-ready="1"]', timeout=8000)
+    page.eval_on_selector("#tab-archive", "e => e.click()")
+    page.wait_for_timeout(250)
+    n_links = page.eval_on_selector_all('#org-index a[href^="/org/"]', "els => els.length")
+    check("첫 화면 단체 전체 목록 40개 링크", n_links == 40, str(n_links))
+    card = page.eval_on_selector("#org-grid .card", "e => e.tagName + ' ' + e.getAttribute('href')")
+    check("카드는 /org/<id>/ 앵커", card.startswith("A /org/"), card)
+    page.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
+    page.eval_on_selector("#org-index", "e => e.scrollIntoView({block: 'start'})")
+    page.wait_for_timeout(350)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-org-index.png"))
+    check("스크린샷 desktop-org-index", (SHOTS / "desktop-1280x800-org-index.png").exists())
+
+    # sitemap · robots
+    r = ctx.request.get(BASE + "sitemap.xml")
+    check("sitemap.xml 200", r.status == 200, str(r.status))
+    try:
+        root = ET.fromstring(r.text())
+        ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        locs = [e.text for e in root.iter(ns + "loc")]
+        check("sitemap URL 41개 (홈 + 단체 40)", len(locs) == 41, str(len(locs)))
+        check("sitemap에 /org/scj/ 포함", site + "/org/scj/" in locs)
+        check("sitemap에 해시 뷰 없음", not any("#" in (u or "") for u in locs))
+    except Exception as e:  # noqa: BLE001
+        check("sitemap XML 파싱", False, str(e))
+    rr = ctx.request.get(BASE + "robots.txt")
+    check("robots.txt Sitemap 줄", rr.status == 200 and "Sitemap: " + site + "/sitemap.xml" in rr.text(), rr.text()[:80])
+    ctx.close()
+
+    # ---------- 모바일: 표가 카드처럼 쌓이고 오버플로 0 ----------
+    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    p2 = ctx2.new_page()
+    resp2 = p2.goto(BASE + "org/scj/", wait_until="networkidle")
+    check("[390] 정적 페이지 200", resp2 is not None and resp2.status == 200)
+    o2 = p2.evaluate(OVERFLOW_JS)
+    check("[390] 정적 페이지 가로 오버플로 0", o2["scrollWidth"] <= o2["clientWidth"] + 1, json.dumps(o2))
+    wide2 = p2.evaluate(WIDE_JS)
+    check("[390] 정적 페이지 뷰포트 밖 요소 0", len(wide2) == 0, ", ".join(wide2))
+    thead = p2.eval_on_selector("#cases thead", "e => getComputedStyle(e).display")
+    check("[390] 판결 표는 머리줄을 감추고 카드로 쌓임", thead == "none", thead)
+    label = p2.eval_on_selector("#cases tbody td", "e => getComputedStyle(e, '::before').content")
+    check("[390] 표 칸에 항목 이름 표시", "날짜" in label, label)
+    p2.screenshot(path=str(SHOTS / "mobile-390x844-org-scj.png"))
+    check("스크린샷 mobile-org-scj", (SHOTS / "mobile-390x844-org-scj.png").exists())
+    ctx2.close()
+
+    # ---------- 스크립트 없이: noscript 목록 → 단체 페이지 ----------
+    ctx3 = browser.new_context(viewport={"width": 1280, "height": 800}, java_script_enabled=False)
+    p3 = ctx3.new_page()
+    p3.goto(BASE, wait_until="load")
+    check("noscript 목록 40개 링크", p3.eval_on_selector_all('.noscript-list a[href^="/org/"]', "els => els.length") == 40)
+    p3.click('.noscript-list a[href="/org/maum/"]')
+    p3.wait_for_load_state("load")
+    check("스크립트 없이 단체 페이지 이동", p3.url.rstrip("/").endswith("/org/maum"), p3.url)
+    check("스크립트 없이 본문 읽힘", "마음수련" in p3.inner_text("body"))
+    ctx3.close()
+
+
 def main():
     httpd = start_server()
     errors = []
@@ -944,6 +1078,7 @@ def main():
             c2 = run_mobile(browser, errors)
             c2.close()
             run_meta(browser, errors)
+            run_static_pages(browser, errors)
             browser.close()
     finally:
         httpd.shutdown()

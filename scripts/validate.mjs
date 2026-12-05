@@ -41,6 +41,8 @@ async function walk(dir) {
 
 const isDate = (v) => /^\d{4}(-\d{2}(-\d{2})?)?$/.test(String(v || ""));
 const isUrl = (v) => /^https?:\/\/[^\s]+\.[^\s]+/.test(String(v || ""));
+const escHtml = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const orgs = await json("public/data/orgs.json");
 const lineage = await json("public/data/lineage.json");
@@ -829,6 +831,162 @@ if (/"single-page-application"/.test(wranglerRaw)) fail("wrangler not_found_hand
 else ok("wrangler 소프트 404 설정 없음");
 if (/"directory"\s*:\s*"\.\/public"/.test(wranglerRaw)) ok("wrangler assets.directory = ./public");
 else fail("wrangler assets.directory", "./public 아님");
+
+/* ---------- 11. 단체 정적 페이지 — /org/<id>/ ---------- */
+const STATIC_DISCLAIMER = "교단의 신학적 판단이며 법적 유죄 판단이 아니다.";
+const dataOrgs = orgs?.orgs || [];
+const dataIds = dataOrgs.map((o) => o.id);
+const orgRoot = join(PUBLIC, "org");
+const orgEntries = await readdir(orgRoot, { withFileTypes: true }).catch(() => []);
+const orgDirs = orgEntries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+const strayFiles = orgEntries.filter((e) => !e.isDirectory()).map((e) => e.name);
+
+orgDirs.length === dataIds.length
+  ? ok(`단체 정적 페이지 ${orgDirs.length}개 (데이터 ${dataIds.length}곳과 일치)`)
+  : fail("정적 페이지 수", `${orgDirs.length}개 ≠ 데이터 ${dataIds.length}곳`);
+const missingDirs = dataIds.filter((id) => !orgDirs.includes(id));
+missingDirs.length === 0 ? ok("모든 단체에 정적 페이지 있음 (누락 0)") : fail("정적 페이지 누락", missingDirs.join(", "));
+const extraDirs = orgDirs.filter((id) => !dataIds.includes(id));
+extraDirs.length === 0
+  ? ok("데이터에 없는 정적 페이지 0 (억지 페이지·얇은 페이지 없음)")
+  : fail("정적 페이지 과잉", `${extraDirs.join(", ")} — 단체 40곳 밖 페이지는 만들지 않는다`);
+strayFiles.length === 0 ? ok("public/org 에 디렉터리 외 파일 0") : fail("public/org 파일", strayFiles.join(", "));
+
+const pageTitles = new Map();
+const pageCanonicals = new Map();
+const pageDescs = new Map();
+const pageErrors = [];
+for (const item of dataOrgs) {
+  const id = item.id;
+  const rel = `public/org/${id}/index.html`;
+  const html = await readFile(join(PUBLIC, "org", id, "index.html"), "utf8").catch(() => "");
+  if (!html) { fail(`정적 페이지 ${rel}`, "파일 없음/읽기 실패"); continue; }
+  const short = item.short || item.name;
+  const wantTitle = `${short} — 국내 사이비·이단 계보 아카이브`;
+  const wantCanonical = `${SITE_ORIGIN}/org/${id}/`;
+
+  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+  if (title === wantTitle) { if (pageTitles.has(title)) pageErrors.push(`title 중복 ${id}`); pageTitles.set(title, id); }
+  else pageErrors.push(`title ${id}: ${title}`);
+
+  const canon = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
+  const ogUrl = (html.match(/<meta property="og:url" content="([^"]+)">/) || [])[1] || "";
+  if (canon.length !== 1) pageErrors.push(`canonical ${id}: ${canon.length}개`);
+  else if (canon[0] !== wantCanonical) pageErrors.push(`canonical ${id}: ${canon[0]}`);
+  else if (pageCanonicals.has(canon[0])) pageErrors.push(`canonical 중복 ${id}`);
+  else pageCanonicals.set(canon[0], id);
+  if (ogUrl !== wantCanonical) pageErrors.push(`og:url ${id}: ${ogUrl || "없음"}`);
+
+  const desc2 = (html.match(/<meta name="description" content="([^"]+)">/) || [])[1] || "";
+  const descLen2 = [...desc2].length;
+  if (descLen2 < 60 || descLen2 > 160) pageErrors.push(`description 길이 ${id}: ${descLen2}자`);
+  if (!desc2.includes(STATIC_DISCLAIMER)) pageErrors.push(`description 고지 문장 ${id}`);
+  if (pageDescs.has(desc2)) pageErrors.push(`description 중복 ${id} = ${pageDescs.get(desc2)}`);
+  else pageDescs.set(desc2, id);
+
+  if (!/<html lang="ko">/.test(html)) pageErrors.push(`lang ${id}`);
+  if (!/<h1>[^<]*<\/h1>/.test(html)) pageErrors.push(`h1 ${id}`);
+  else if (!html.includes(`<h1>${escHtml(item.name)}</h1>`)) pageErrors.push(`h1 정식명 ${id}`);
+  if (!/<meta property="og:type" content="article">/.test(html)) pageErrors.push(`og:type ${id}`);
+  if (!/<meta property="og:site_name" content="kult-archive">/.test(html)) pageErrors.push(`og:site_name ${id}`);
+  if (!/<meta property="og:image" content="https:\/\/kult-archive\.inkstone\.workers\.dev\/og\.png">/.test(html)) pageErrors.push(`og:image ${id}`);
+  if (!/<meta name="robots" content="index,follow/.test(html)) pageErrors.push(`robots ${id}`);
+
+  /* 본문이 데이터에서 나왔는지 — 요약 첫 문장·사건 수·출처 수로 대조한다(생성물 동기 검사). */
+  const firstSentence = String(item.summary || "").trim().match(/^[\s\S]*?[.!?](?=\s|$)/);
+  const firstText = (firstSentence ? firstSentence[0] : "").trim();
+  if (firstText && !html.includes(escHtml(firstText))) pageErrors.push(`정의 문장 ${id}`);
+  if (firstText && !html.includes('<p class="org-def">')) pageErrors.push(`정의 블록 ${id}`);
+  const caseRows = (html.match(/data-label="사건"/g) || []).length;
+  const wantCases = (item.cases || []).length;
+  if (wantCases && caseRows !== wantCases) pageErrors.push(`사건 표 ${id}: ${caseRows}행 ≠ ${wantCases}건`);
+  const sourceRows = (html.match(/<li><span class="outlet">/g) || []).length;
+  if (sourceRows !== (item.sources || []).length) pageErrors.push(`출처 목록 ${id}: ${sourceRows}건 ≠ ${(item.sources || []).length}건`);
+  const denomRows = (html.match(/data-label="수위"/g) || []).length;
+  const wantDenom = (item.denomRulings || []).length + (item.churchRulings || []).length;
+  if (wantDenom && denomRows !== wantDenom) pageErrors.push(`결의 표 ${id}: ${denomRows}행 ≠ ${wantDenom}건`);
+
+  /* 내부 링크 — 홈·아카이브로 돌아갈 수 있고, 모든 href는 절대 경로/외부 URL/앵커뿐이다. */
+  const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  if (!hrefs.includes("/")) pageErrors.push(`홈 링크 ${id}`);
+  if (!hrefs.includes("/#archive")) pageErrors.push(`아카이브 링크 ${id}`);
+  const relative = hrefs.filter((h) => !/^(https?:|\/|#|mailto:)/.test(h));
+  if (relative.length) pageErrors.push(`상대 경로 링크 ${id}: ${relative.slice(0, 3).join(", ")}`);
+  const otherOrgs = hrefs.filter((h) => /^\/org\/[^/]+\/$/.test(h) && h !== `/org/${id}/`);
+  const streamPeers = dataOrgs.filter((o) => o.stream === item.stream && o.id !== id).length;
+  if (streamPeers && otherOrgs.length === 0) pageErrors.push(`같은 흐름 내부 링크 ${id}`);
+
+  /* 외부 리소스 0 · 스크립트 0 */
+  const extRes = [...html.matchAll(/<(?:link|img)[^>]+(?:href|src)="(https?:)?\/\/[^"]+"/g)]
+    .filter((m) => !/<link rel="canonical"/.test(m[0]));
+  if (extRes.length) pageErrors.push(`외부 리소스 ${id}: ${extRes[0][0].slice(0, 60)}`);
+  if (/<script/i.test(html)) pageErrors.push(`스크립트 ${id}`);
+  if (!/<link rel="stylesheet" href="\/org\.css">/.test(html)) pageErrors.push(`org.css ${id}`);
+}
+if (pageErrors.length) fail("단체 정적 페이지 내용", pageErrors.slice(0, 6).join(" | ") + (pageErrors.length > 6 ? ` … ${pageErrors.length}건` : ""));
+else ok(`${dataOrgs.length}개 정적 페이지 내용 — title·description·canonical 고유, 본문·표·출처 데이터 일치, 내부 링크 절대 경로`);
+
+const indexBlockStart = indexHtml.indexOf("<!-- org-index:start -->");
+const blockStart = indexBlockStart;
+const blockEnd = indexHtml.indexOf("<!-- org-index:end -->");
+if (blockStart === -1 || blockEnd === -1) fail("org-index 블록", "index.html에 마커 없음");
+else if (indexHtml.indexOf("<!-- org-index:start -->", blockStart + 1) !== -1) fail("org-index 블록", "마커 중복");
+else {
+  ok("org-index 블록 마커 1쌍");
+  const block = indexHtml.slice(blockStart, blockEnd);
+  const blockIds = [...block.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+  if (blockIds.length === dataIds.length) ok(`첫 화면 단체 전체 목록 ${blockIds.length}개 링크`);
+  else fail("첫 화면 목록 링크 수", `${blockIds.length}개 ≠ ${dataIds.length}곳`);
+  const dupBlock = blockIds.filter((x, i) => blockIds.indexOf(x) !== i);
+  dupBlock.length === 0 ? ok("첫 화면 목록 중복 링크 0") : fail("첫 화면 목록 중복", dupBlock.join(", "));
+  const notLinked = dataIds.filter((id) => !blockIds.includes(id));
+  notLinked.length === 0 ? ok("40곳 모두 첫 화면에서 링크됨") : fail("첫 화면 목록 누락", notLinked.join(", "));
+  const labelMiss = dataOrgs.filter((o) => !block.includes(`<span class="nm">${escHtml(o.short || o.name)}</span>`)).map((o) => o.id);
+  labelMiss.length === 0 ? ok("목록 링크에 단체 짧은 이름 표시") : fail("목록 링크 이름", labelMiss.slice(0, 4).join(", "));
+}
+
+/* 스크립트 없이도 단체 페이지로 갈 수 있는 noscript 목록 */
+const nsStart = indexHtml.indexOf("<!-- org-index-noscript:start -->");
+const nsEnd = indexHtml.indexOf("<!-- org-index-noscript:end -->");
+if (nsStart === -1 || nsEnd === -1 || nsEnd < nsStart) fail("noscript 목록", "index.html에 마커 없음");
+else {
+  const nsBlock = indexHtml.slice(nsStart, nsEnd);
+  const nsIds = [...nsBlock.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+  nsIds.length === dataIds.length ? ok(`noscript 단체 목록 ${nsIds.length}개 링크`) : fail("noscript 목록 수", `${nsIds.length}개`);
+  dataIds.every((id) => nsIds.includes(id)) ? ok("noscript 목록에 40곳 모두") : fail("noscript 목록 누락", dataIds.filter((id) => !nsIds.includes(id)).join(","));
+}
+
+/* 카드가 정적 URL 링크인지 — app.js cardHtml */
+if (/class="card" href="\/org\/' \+ esc\(item\.id\) \+ '\/"/.test(appJs)) ok("단체 카드는 /org/<id>/ 링크 (앵커)");
+else fail("단체 카드 링크", "app.js cardHtml이 <a href=\"/org/<id>/\"> 가 아님");
+if (/role="button" data-org=/.test(appJs)) fail("카드 role", "카드가 아직 role=button");
+else ok("카드 role=button 제거");
+
+/* sitemap.xml */
+const sitemap = await readFile(join(PUBLIC, "sitemap.xml"), "utf8").catch(() => "");
+if (!sitemap) fail("sitemap.xml", "파일 없음");
+else {
+  /^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(sitemap) ? ok("sitemap XML 선언") : fail("sitemap 선언", "XML 선언 없음");
+  /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap)
+    ? ok("sitemap 네임스페이스") : fail("sitemap 네임스페이스", "표준 아님");
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  locs.length === dataIds.length + 1 ? ok(`sitemap URL ${locs.length}개 (홈 + 단체 ${dataIds.length})`) : fail("sitemap URL 수", `${locs.length}개`);
+  const wantLocs = [`${SITE_ORIGIN}/`, ...dataIds.map((id) => `${SITE_ORIGIN}/org/${id}/`)];
+  const missingLocs = wantLocs.filter((u) => !locs.includes(u));
+  const extraLocs = locs.filter((u) => !wantLocs.includes(u));
+  missingLocs.length === 0 && extraLocs.length === 0
+    ? ok("sitemap URL = 홈 + 단체 40곳 (해시 뷰 없음)")
+    : fail("sitemap URL", `누락 ${missingLocs.slice(0, 2).join(",")} / 과잉 ${extraLocs.slice(0, 2).join(",")}`);
+  const lastmods = [...new Set([...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]))];
+  lastmods.length === 1 && lastmods[0] === orgs?.updated
+    ? ok(`sitemap lastmod = 데이터 기준일 ${lastmods[0]}`)
+    : fail("sitemap lastmod", lastmods.join(",") || "없음");
+}
+const robotsTxt = await readFile(join(PUBLIC, "robots.txt"), "utf8").catch(() => "");
+const robotsSitemap = (robotsTxt.match(/^Sitemap:\s*(\S+)\s*$/m) || [])[1] || "";
+robotsSitemap === `${SITE_ORIGIN}/sitemap.xml` ? ok("robots.txt Sitemap 줄") : fail("robots.txt Sitemap", robotsSitemap || "없음");
+if (/Disallow:\s*\/org/.test(robotsTxt)) fail("robots.txt Disallow", "/org 차단은 색인 목적과 어긋남");
+else ok("robots.txt 가 /org 를 막지 않음");
 
 /* ---------- 출력 ---------- */
 const width = 58;

@@ -5,6 +5,7 @@
   "description": "국내 사이비·이단 계보와 공적 기록 아카이브 — 정적 웹 (Cloudflare Workers Static Assets)",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-pages.mjs",
     "validate": "node scripts/validate.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "npm run validate && npm run test",

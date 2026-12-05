@@ -270,14 +270,14 @@
     var sym = symbolOf(item.id);
     var glyph = sym && sym.marks && sym.marks.length
       ? '<span class="card-sym" aria-hidden="true">' + window.SymbolArt.render(sym.marks[0], 30, "small") + "</span>" : "";
-    return '<article class="card" tabindex="0" role="button" data-org="' + esc(item.id) + '" aria-label="' + esc(item.short || item.name) + " 상세 보기" + '" style="--s-color:' + s.color + '">' +
+    return '<a class="card" href="/org/' + esc(item.id) + '/" data-org="' + esc(item.id) + '" aria-label="' + esc(item.short || item.name) + " 상세 보기" + '" style="--s-color:' + s.color + '">' +
       '<div class="card-top"><span class="chip">' + esc(s.name) + "</span>" + badgeSet(item) + "</div>" +
       '<div class="card-title-row">' + glyph + "<h3>" + esc(item.short || item.name) +
       (item.name && item.name !== (item.short || item.name) ? '<span class="full">' + esc(item.name) + "</span>" : "") + "</h3></div>" +
       '<p class="card-meta">' + esc([item.founded, item.founder].filter(Boolean).join(" · ")) + "</p>" +
       '<p class="card-desc">' + esc(item.summary) + "</p>" +
       '<div class="card-foot"><span>' + rulingFoot + "</span><span>기록 " + (item.cases || []).length + '</span><span title="출처 원문 링크">출처 ' + (item.sources || []).length + "</span>" + courtFlag + "</div>" +
-      "</article>";
+      "</a>";
   }
 
   function renderFilterOptions() {
@@ -1480,10 +1480,13 @@
       renderArchive();
     });
 
-    // 카드 열기
+    // 카드 열기 — 카드는 /org/<id>/ 로 가는 링크이고, JS가 있으면 다이얼로그로 연다.
+    // 새 탭·새 창으로 열려는 클릭(수정키·가운데 버튼)은 링크 이동을 그대로 둔다.
     document.addEventListener("click", function (e) {
       var card = e.target.closest ? e.target.closest("[data-org]") : null;
-      if (card) { e.preventDefault(); openOrgDetail(card.getAttribute("data-org")); }
+      if (!card) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === "number" && e.button !== 0)) return;
+      e.preventDefault(); openOrgDetail(card.getAttribute("data-org"));
     });
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;

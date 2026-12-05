@@ -958,3 +958,135 @@ test("wrangler: 404-page(하드 404), single-page-application 아님", () => {
   assert.ok(!WRANGLER.includes("single-page-application"));
   assert.match(WRANGLER, /"directory"\s*:\s*"\.\/public"/);
 });
+
+/* ---------- 정적 단체 페이지 — /org/<id>/ (이슈 #19) ---------- */
+const BP = await import("../scripts/build-pages.mjs");
+const pageData = await BP.loadData();
+const pageById = Object.fromEntries(pageData.orgs.map((o) => [o.id, o]));
+const pageHtmlOf = (id) => BP.pageHtml(pageById[id], pageData);
+
+test("정적 페이지: 제목·설명이 40곳 모두 유일하고 설명은 60~160자", () => {
+  const titles = new Set();
+  const descs = new Set();
+  for (const org of pageData.orgs) {
+    const title = BP.titleOf(org);
+    const desc = BP.descriptionOf(org);
+    assert.equal(title, `${org.short || org.name} — 국내 사이비·이단 계보 아카이브`);
+    assert.ok(!titles.has(title), `title 중복 ${org.id}`);
+    assert.ok(!descs.has(desc), `description 중복 ${org.id}`);
+    titles.add(title);
+    descs.add(desc);
+    const len = [...desc].length;
+    assert.ok(len >= 60 && len <= 160, `${org.id} ${len}자`);
+    assert.ok(desc.includes("교단의 신학적 판단이며 법적 유죄 판단이 아니다."), `고지 문장 ${org.id}`);
+    assert.ok(desc.startsWith(`${org.short || org.name} — `), `이름 앞배치 ${org.id}`);
+  }
+});
+
+test("정적 페이지: 머리 — canonical·og:url·og:type·robots·og:image", () => {
+  const html = pageHtmlOf("scj");
+  assert.match(html, /<link rel="canonical" href="https:\/\/kult-archive\.inkstone\.workers\.dev\/org\/scj\/">/);
+  assert.equal((html.match(/<link rel="canonical"/g) || []).length, 1);
+  assert.match(html, /<meta property="og:url" content="https:\/\/kult-archive\.inkstone\.workers\.dev\/org\/scj\/">/);
+  assert.match(html, /<meta property="og:type" content="article">/);
+  assert.match(html, /<meta name="robots" content="index,follow/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/kult-archive\.inkstone\.workers\.dev\/og\.png">/);
+  assert.match(html, /<html lang="ko">/);
+});
+
+test("정적 페이지: 본문에 정의 한 문장·핵심표·판결·출처가 텍스트로 있다", () => {
+  const org = pageById.scj;
+  const html = pageHtmlOf("scj");
+  const first = org.summary.match(/^[^.!?]*[.!?]/)[0].trim();
+  assert.ok(html.includes(BP.esc(first)), "요약 첫 문장");
+  assert.match(html, /<p class="org-def">/);
+  for (const key of ["설립", "창시자", "본부", "흐름", "계통"]) {
+    assert.ok(html.includes(`<dt>${key}</dt>`), key);
+  }
+  for (const c of org.cases) assert.ok(html.includes(BP.esc(c.title)), `사건 ${c.date}`);
+  for (const s of org.sources) assert.ok(html.includes(BP.esc(s.title)), `출처 ${s.outlet}`);
+  assert.ok(html.includes(BP.esc(org.name)), "정식명 h1");
+  assert.ok(html.includes("기록 기준일"));
+});
+
+test("정적 페이지: 스크립트 0 · 외부 리소스 0 · 내부 링크는 절대 경로", () => {
+  for (const org of pageData.orgs) {
+    const html = pageHtmlOf(org.id);
+    assert.ok(!/<script/i.test(html), `script ${org.id}`);
+    const refs = [...html.matchAll(/<(?:link|img)[^>]+(?:href|src)="([^"]+)"/g)]
+      .filter((m) => !/rel="canonical"/.test(m[0])).map((m) => m[1]);
+    assert.ok(refs.every((u) => u.startsWith("/")), `외부 리소스 ${org.id}: ${refs.join(",")}`);
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(hrefs.every((h) => /^(https?:|\/|#|mailto:)/.test(h)), `상대 경로 ${org.id}`);
+    assert.ok(hrefs.includes("/") && hrefs.includes("/#archive"), `홈 링크 ${org.id}`);
+  }
+});
+
+test("정적 페이지: 같은 흐름 단체로 가는 내부 링크가 있다", () => {
+  for (const org of pageData.orgs) {
+    const peers = pageData.orgs.filter((o) => o.stream === org.stream && o.id !== org.id);
+    if (!peers.length) continue;
+    const html = pageHtmlOf(org.id);
+    const links = [...html.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+    const shared = links.filter((id) => peers.some((p) => p.id === id));
+    assert.ok(shared.length > 0, `같은 흐름 링크 ${org.id}`);
+    assert.ok(!links.includes(org.id), `자기 링크 ${org.id}`);
+  }
+});
+
+test("정적 페이지: 디스크 파일이 생성기 출력과 같다 (npm run build 동기)", async () => {
+  const diffs = [];
+  for (const org of pageData.orgs) {
+    const disk = await readFile(join(ROOT, "public/org", org.id, "index.html"), "utf8").catch(() => null);
+    if (disk !== pageHtmlOf(org.id)) diffs.push(org.id);
+  }
+  assert.deepEqual(diffs, [], `데이터와 페이지가 어긋남 — npm run build: ${diffs.join(", ")}`);
+});
+
+test("정적 페이지: public/org 디렉터리 40개 = 단체 40곳 (얇은 페이지 0)", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const entries = await readdir(join(ROOT, "public/org"), { withFileTypes: true });
+  const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  assert.deepEqual(dirs, pageData.orgs.map((o) => o.id).sort());
+  assert.ok(entries.every((e) => e.isDirectory()));
+});
+
+test("sitemap.xml: 홈 + 단체 40, lastmod는 데이터 기준일 — 디스크와 일치", async () => {
+  const xml = BP.sitemapXml(pageData);
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.length, 41);
+  assert.equal(locs[0], "https://kult-archive.inkstone.workers.dev/");
+  assert.ok(locs.includes("https://kult-archive.inkstone.workers.dev/org/maum/"));
+  assert.ok(!locs.some((u) => u.includes("#")), "해시 뷰는 넣지 않는다");
+  const lastmods = new Set([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]));
+  assert.deepEqual([...lastmods], [pageData.updated]);
+  assert.equal(await readFile(join(ROOT, "public/sitemap.xml"), "utf8"), xml);
+});
+
+test("index.html: org-index 블록이 데이터와 같고 디스크와 동기", async () => {
+  const block = BP.indexBlock(pageData);
+  const ids = [...block.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+  assert.equal(ids.length, 40);
+  assert.equal(new Set(ids).size, 40);
+  assert.deepEqual(ids.slice().sort(), pageData.orgs.map((o) => o.id).sort());
+  const html = await readFile(join(ROOT, "public/index.html"), "utf8");
+  assert.ok(html.includes(block), "index.html의 목록 블록이 생성기 출력과 다름 — npm run build");
+  assert.equal((html.match(/<!-- org-index:start -->/g) || []).length, 1);
+});
+
+test("카드: app.js cardHtml이 /org/<id>/ 앵커를 만들고 role=button을 쓰지 않는다", async () => {
+  const app = await readFile(join(ROOT, "public/app.js"), "utf8");
+  assert.match(app, /class="card" href="\/org\/' \+ esc\(item\.id\) \+ '\/"/);
+  assert.ok(!/role="button" data-org=/.test(app));
+  assert.ok(app.includes("e.metaKey || e.ctrlKey"), "수정키 클릭은 링크 이동을 막지 않는다");
+});
+
+test("noscript: 스크립트 없이도 단체 40곳 페이지로 가는 링크가 있고 디스크와 동기", async () => {
+  const block = BP.noscriptBlock(pageData);
+  const ids = [...block.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
+  assert.equal(ids.length, 40);
+  assert.deepEqual(ids, pageData.orgs.map((o) => o.id));
+  const html = await readFile(join(ROOT, "public/index.html"), "utf8");
+  assert.ok(html.includes(block), "noscript 목록이 생성기 출력과 다름 — npm run build");
+  assert.match(html, /<noscript><div class="noscript">/);
+});
