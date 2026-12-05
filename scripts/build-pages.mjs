@@ -27,6 +27,35 @@ export const START_MARK = "<!-- org-index:start -->";
 export const END_MARK = "<!-- org-index:end -->";
 export const NOSCRIPT_START = "<!-- org-index-noscript:start -->";
 export const NOSCRIPT_END = "<!-- org-index-noscript:end -->";
+export const UPDATED_START = "<!-- updated:start -->";
+export const UPDATED_END = "<!-- updated:end -->";
+
+/** llms.txt 의 '읽을 때' 고지 — 이슈 #22 문구 그대로. */
+export const LLMS_READ_NOTE = "'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다. " +
+  "형사 사건은 확정 판결과 재판 중을 구분했다. 인용 시 출처(kult-archive, CC BY 4.0)를 밝혀 주세요.";
+
+/** 화면 '기록 기준일'·dateModified 를 만드는 단일 출처. */
+export function updatedLabel(updated) {
+  return C.formatDate(updated);
+}
+
+/** `<!-- updated:start -->…<!-- updated:end -->` 사이를 데이터 기준일로 바꾼다(모든 쌍). */
+export function withUpdated(html, label) {
+  let rest = String(html || "");
+  const out = [];
+  let count = 0;
+  for (;;) {
+    const s = rest.indexOf(UPDATED_START);
+    if (s === -1) break;
+    const e = rest.indexOf(UPDATED_END, s + UPDATED_START.length);
+    if (e === -1) throw new Error(`${UPDATED_START} 뒤에 ${UPDATED_END} 가 없습니다`);
+    out.push(rest.slice(0, s + UPDATED_START.length), label);
+    rest = rest.slice(e);
+    count += 1;
+  }
+  out.push(rest);
+  return { html: out.join(""), count };
+}
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
@@ -114,13 +143,14 @@ async function readJson(rel) {
 }
 
 export async function loadData() {
-  const [orgs, lineage, rulings, symbols, fronts, locations] = await Promise.all([
+  const [orgs, lineage, rulings, symbols, fronts, locations, tacticsByGroup] = await Promise.all([
     readJson("public/data/orgs.json"),
     readJson("public/data/lineage.json"),
     readJson("public/data/rulings.json"),
     readJson("public/data/symbols.json"),
     readJson("public/data/front-groups.json"),
     readJson("public/data/locations.geojson"),
+    readJson("public/data/tactics-by-group.json"),
   ]);
   return {
     orgs: orgs.orgs || [],
@@ -132,6 +162,7 @@ export async function loadData() {
     fronts: fronts.groups || [],
     linkTypes: fronts.linkTypes || [],
     locations: locations.features || [],
+    tactics: tacticsByGroup.groups || [],
   };
 }
 
@@ -172,6 +203,78 @@ function caseStateLabel(state) {
   if (state === "수사") return { text: "수사 중", tone: "pending" };
   if (state === "불기소") return { text: "불기소", tone: "clear" };
   return { text: state || "—", tone: "civil" };
+}
+
+/* ---------- 한 문장 정의 · 질문과 답 (이슈 #22) ---------- */
+
+/**
+ * 단체 페이지 위쪽에 고정하는 정의 문장 — 데이터 summary 의 첫 문장 그대로, 새로 쓰지 않는다.
+ * 고지 문장은 DISCLAIMER_SENTENCE, 바로 아래에 붙인다.
+ */
+export function definitionOf(org) {
+  return firstSentence(org.summary);
+}
+
+/** "어떤 공적 기록이 있나" — 데이터에 있는 교단 결의·사건·출처 개수만 센다. */
+export function recordAnswer(org) {
+  const parts = [];
+  const denom = org.denomRulings || [];
+  if (denom.length) {
+    const bodies = [...new Set(denom.map((r) => r.body))];
+    parts.push(`교단 결의 ${denom.length}건(${bodies.slice(0, 3).join("·")}${bodies.length > 3 ? " 등" : ""})`);
+  }
+  const catholic = org.catholicRulings || [];
+  if (catholic.length) parts.push(`천주교 교령·공문 ${catholic.length}건`);
+  const church = org.churchRulings || [];
+  if (church.length) parts.push(`교계 규정 ${church.length}건`);
+  const cases = org.cases || [];
+  if (cases.length) {
+    const fin = cases.filter((c) => c.state === "확정" || c.state === "해산확정").length;
+    const open = cases.filter((c) => c.open === true).length;
+    const detail = fin || open ? `(확정 ${fin}건${open ? `, 재판 중 ${open}건` : ""})` : "";
+    parts.push(`사건·판결 ${cases.length}건${detail}`);
+  }
+  const tail = "확정 판결과 재판 중인 사건은 본문 표에서 구분했습니다.";
+  if (!parts.length) return `확인된 교단 결의·판결 기록이 데이터에 없습니다. ${tail}`;
+  const sources = (org.sources || []).length;
+  return `${sources ? `공적 출처 ${sources}건을 바탕으로 ` : ""}${parts.join(" · ")}를 정리했습니다. ${tail}`;
+}
+
+/** "어떻게 구별하나" — 표식의 현장 표기와 단체 고유 수법 신호에서만 가져온다. */
+export function distinguishAnswer(org, data) {
+  const sym = (data.symbols || []).find((s) => s.orgId === org.id);
+  const field = ((sym && sym.field) || []).slice(0, 3).map((t) => clip(t, 90));
+  const group = (data.tactics || []).find((g) => g.org === org.id);
+  const sigs = ((group && group.signatures) || [])
+    .filter((s) => s.grade !== "D").slice(0, 2)
+    .map((s) => firstSentence(s.text));
+  const parts = [];
+  if (field.length) parts.push(`표식의 현장 표기 — ${field.join(" / ")}`);
+  if (sigs.length) parts.push(`고유한 접근 신호 — ${sigs.join(" ")}`);
+  if (!parts.length) {
+    return "표식·수법 신호가 데이터에 수록되지 않았습니다. 본문의 표식 도식과 계보도에서 위치를 확인할 수 있습니다.";
+  }
+  return `${parts.join(" ")} 근거 등급은 아래 표식 항목과 첫 화면의 포교 수법 절에 적었습니다.`;
+}
+
+/** 단체 페이지 4문항 — 스키마가 아니라 화면에 보이는 문장이다. */
+export function qaItems(org, data) {
+  const founded = String(org.founded || "").trim();
+  return [
+    { q: "무엇인가", a: restSentences(org.summary) || "요약은 정 위 정의 문장이 전부입니다." },
+    { q: "언제 시작됐나", a: founded || "확인된 설립 연도가 데이터에 없습니다." },
+    { q: "어떤 공적 기록이 있나", a: recordAnswer(org) },
+    { q: "어떻게 구별하나", a: distinguishAnswer(org, data) },
+  ];
+}
+
+function qaSection(org, data) {
+  const items = qaItems(org, data);
+  return '<section class="org-section org-qa" id="qa" aria-labelledby="qa-title">' +
+    '<h2 id="qa-title">질문과 답 <span class="org-h2-sub">4문항</span></h2>' +
+    '<dl class="org-qa-list">' +
+    items.map(({ q, a }) => `<div class="org-qa-item"><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("") +
+    "</dl></section>";
 }
 
 /* ---------- 페이지 조각 ---------- */
@@ -328,7 +431,6 @@ function relatedSection(org, data) {
 export function pageHtml(org, data) {
   const stream = streamOf(data, org.stream);
   const def = firstSentence(org.summary);
-  const rest = restSentences(org.summary);
   const aliases = org.aliases || [];
   const nonChristian = org.tradition !== "기독교";
   const catholic = (org.catholicRulings || []).length > 0;
@@ -361,8 +463,9 @@ export function pageHtml(org, data) {
     out.push(`<p class="org-aliases">다른 이름 — ${aliases.map((a) => esc(a)).join(" · ")}</p>`);
   }
   out.push(`<p class="org-def">${esc(def)}</p>`);
-  if (rest) out.push(`<p class="org-summary">${esc(rest)}</p>`);
+  out.push(`<p class="org-def-note">${esc(DISCLAIMER_SENTENCE)}</p>`);
   out.push(`<dl class="org-facts">${facts}</dl>`);
+  out.push(qaSection(org, data));
 
   if ((org.doctrine || []).length) {
     const h = nonChristian ? "교리·주장" : catholic ? "주장·논란" : "교리 문제";
@@ -534,6 +637,84 @@ export function noscriptBlock(data) {
   ].join("\n");
 }
 
+/* ---------- llms.txt (이슈 #22) ---------- */
+
+/** 데이터에 있는 것만 수치로 만든다 — 손으로 적은 숫자가 데이터와 어그러지지 않게. */
+export function llmsStats(data) {
+  const count = (key) => data.orgs.reduce((n, o) => n + (o[key] || []).length, 0);
+  const cases = data.orgs.flatMap((o) => o.cases || []);
+  return {
+    orgs: data.orgs.length,
+    nodes: data.nodes.length,
+    streams: data.streams.length,
+    fronts: data.fronts.length,
+    places: data.locations.length,
+    placeOrgs: new Set(data.locations.map((f) => f.properties.orgId)).size,
+    signals: data.tactics.reduce((n, g) => n + (g.signatures || []).length, 0),
+    denom: count("denomRulings"),
+    catholic: count("catholicRulings"),
+    church: count("churchRulings"),
+    cases: cases.length,
+    casesFinal: cases.filter((c) => c.state === "확정" || c.state === "해산확정").length,
+    casesOpen: cases.filter((c) => c.open === true).length,
+    sources: count("sources"),
+  };
+}
+
+/** llms.txt 의 데이터 링크 — 파일이 실제로 있는 것만 넣는다(validate 가 대조). */
+export const LLMS_DATA_FILES = [
+  ["data/orgs.json", (s) => `단체 ${s.orgs}곳의 정식명·별칭·요약·교리·교단 결의·사건·출처 — 화면 카드와 같은 원본(updated 포함)`],  ["data/front-groups.json", (s) => `위장·유관 기관 ${s.fronts}곳과 모체 단체·관계 유형 — 포교 거점으로 쓰인 이름의 대조표`],
+  ["data/tactics-by-group.json", (s) => `단체별 포교 접근과 그 단체에서만 확인된 감별 신호 ${s.signals}건 — 근거 등급(A~D)과 출처 포함`],
+  ["data/symbols.json", (s) => `표식 구조 도식 ${s.orgs}곳 — 도형·색·의미·현장 표기. 공식 로고·등록상표는 복제하지 않음`],
+  ["data/locations.geojson", (s) => `공개된 공식 본부·연수원 좌표 ${s.places}곳 (GeoJSON, Point)`],
+  ["data/rulings.json", () => "교단 결의 수위 정의와 판결 타임라인 — 확정·재판 중 구분"],
+];
+
+/** 보탬 링크 — 이슈 #22 의 6개 목록 밖, 같은 데이터의 다른 형식. */
+export const LLMS_EXTRA_FILES = [
+  ["data/lineage.json", (s) => `계보 노드 ${s.nodes}·링크`],
+  ["data/locations.csv", () => "거점 표 (CSV)"],
+  ["data/tactics.json", () => "여러 단체가 함께 쓰는 공통 수법"],
+];
+
+export function llmsTxt(data) {
+  const s = llmsStats(data);
+  const fileLine = ([f, desc]) => `- [${f}](${SITE}/${f}) — ${desc(s)}`;
+  return [
+    "# kult-archive",
+    "",
+    "> 국내 사이비·이단과 비기독교 신흥종교의 계보·교단 결의·판결·포교 수법을 공적 기록으로 정리한 정적 웹 아카이브.",
+    "> 교단의 신학적 판단과 법정 판단을 구분했고, 확인되지 않은 사안은 확인되지 않았다고 적었습니다.",
+    "",
+    `기록 기준일 ${data.updated} · ${SITE}/`,
+    "",
+    "## 무엇이 있나",
+    "",
+    `- 단체 ${s.orgs}곳 — 단체마다 요약·교리·교단 결의·사건·출처를 담은 정적 페이지 ${SITE}/org/<id>/`,
+    `- 계보 ${s.nodes}노드 · 흐름 ${s.streams}개 — 신비주의 계열부터 2020년대까지 이어지는 계보도`,
+    `- 위장·유관 도감 ${s.fronts}곳 — 모체 단체와의 관계 유형을 공적 근거로 붙인 목록`,
+    `- 거점 ${s.places}곳(단체 ${s.placeOrgs}곳) — 공개된 공식 본부·연수원 좌표`,
+    `- 감별 신호 ${s.signals}건 — 단체에서만 확인된 포교 접근 신호, 근거 등급 포함`,
+    `- 교단 결의 ${s.denom}건 · 천주교 교령·공문 ${s.catholic}건 · 교계 규정 ${s.church}건 · ` +
+      `사건·판결 ${s.cases}건(그중 확정 ${s.casesFinal} · 재판 중 ${s.casesOpen})`,
+    `- 공적 출처 ${s.sources}건 — 보도·판결·교단 결의·공식 사이트`,
+    "",
+    "## 데이터",
+    "",
+    ...LLMS_DATA_FILES.map(fileLine),
+    "",
+    `더 — ${LLMS_EXTRA_FILES.map(([f, d]) => `[${f}](${SITE}/${f}) ${d(s)}`).join(" · ")}`,
+    "",
+    "## 읽을 때",
+    "",
+    `**${LLMS_READ_NOTE}**`,
+    "",
+    "확정 판결과 재판 중인 사건을 구분했고, 재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다. " +
+      "비기독교 신흥종교에는 '이단' 표기를 쓰지 않았습니다.",
+    "",
+  ].join("\n");
+}
+
 /* ---------- 쓰기 ---------- */
 
 export async function buildAll() {
@@ -574,13 +755,22 @@ export async function buildAll() {
     }
     indexHtml = indexHtml.slice(0, start) + makeBlock(data) + indexHtml.slice(end + endMark.length);
   }
+  const upd = withUpdated(indexHtml, updatedLabel(data.updated));
+  if (upd.count !== 2) {
+    throw new Error(`public/index.html 에 ${UPDATED_START}…${UPDATED_END} 쌍이 ${upd.count}개 — 2개(머리·푸터)가 필요합니다`);
+  }
+  indexHtml = upd.html;
   await writeFile(indexPath, indexHtml, "utf8");
+
+  await writeFile(join(PUBLIC, "llms.txt"), llmsTxt(data), "utf8");
 
   return {
     pages: data.orgs.length,
     sitemapUrls: data.orgs.length + 1,
     indexLinks: data.orgs.length,
     jsonLdBlocks: data.orgs.length * 3,
+    llmsDataLinks: LLMS_DATA_FILES.length,
+    updatedMarkers: upd.count,
     updated: data.updated,
   };
 }
@@ -590,6 +780,7 @@ if (isMain) {
   buildAll().then((r) => {
     console.log(`  단체 정적 페이지 ${r.pages}개 · sitemap ${r.sitemapUrls} URL · 첫 화면 목록 링크 ${r.indexLinks}개`);
     console.log(`  JSON-LD — 단체 페이지 ${r.pages}장 × 3블록(Organization·WebPage·BreadcrumbList) + 첫 화면 4블록`);
+    console.log(`  llms.txt — 데이터 링크 ${r.llmsDataLinks}개 · 첫 화면 날짜 마커 ${r.updatedMarkers}곳 치환`);
     console.log(`  기록 기준일 ${r.updated}`);
   }).catch((err) => {
     console.error("빌드 실패:", err.message);

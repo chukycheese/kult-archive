@@ -1276,3 +1276,91 @@ test("JSON-LD: script 안의 < 이스케이프 — 태그가 일찍 닫히지 �
   assert.ok(tag.includes("\\u003c"));
   assert.equal(JSON.parse(tag.replace(/^<script[^>]*>\n/, "").replace(/\n<\/script>$/, "")).note, "</script><b>x</b>");
 });
+
+/* ---------- AEO — llms.txt · AI 크롤러 · 정의·4문항 (이슈 #22) ---------- */
+
+test("llms.txt: 첫 줄 # kult-archive · 절 3개 · 데이터 링크 6개 이상 실재", async () => {
+  const txt = BP.llmsTxt(pageData);
+  assert.equal(txt.split("\n")[0], "# kult-archive");
+  for (const h of ["## 무엇이 있나", "## 데이터", "## 읽을 때"]) assert.ok(txt.includes(h), h);
+  assert.ok(txt.includes(BP.LLMS_READ_NOTE), "읽을 때 고지 문구");
+  const links = [...txt.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+  const dataLinks = links.filter((u) => u.startsWith(`${BP.SITE}/data/`));
+  assert.ok(dataLinks.length >= 6, `data 링크 ${dataLinks.length}개`);
+  const want = ["orgs.json", "front-groups.json", "tactics-by-group.json", "symbols.json", "locations.geojson", "rulings.json"];
+  for (const f of want) assert.ok(dataLinks.some((u) => u.endsWith(`/data/${f}`)), f);
+  for (const u of dataLinks) {
+    const st = await stat(join(ROOT, "public", u.slice(BP.SITE.length + 1))).catch(() => null);
+    assert.ok(st?.isFile(), `없는 파일 ${u}`);
+  }
+  assert.ok(links.every((u) => u.startsWith(`${BP.SITE}/`)), "절대 URL 아님");
+});
+
+test("llms.txt: 수치가 데이터와 같고 디스크 파일과 동기", async () => {
+  const s = BP.llmsStats(pageData);
+  const txt = BP.llmsTxt(pageData);
+  for (const n of [s.orgs, s.nodes, s.fronts, s.places, s.signals, s.denom, s.cases, s.sources]) {
+    assert.ok(txt.includes(String(n)), `${n} 누락`);
+  }
+  assert.ok(txt.includes(`기록 기준일 ${pageData.updated}`), "기준일");
+  const disk = await readFile(join(ROOT, "public/llms.txt"), "utf8");
+  assert.equal(disk, txt, "public/llms.txt 가 생성기 출력과 다름 — npm run build");
+});
+
+test("robots.txt: AI 크롤러 4종 명시 허용 + 이유 주석 + sitemap", async () => {
+  const txt = await readFile(join(ROOT, "public/robots.txt"), "utf8");
+  const lines = txt.split("\n").map((l) => l.trim());
+  for (const bot of ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]) {
+    const i = lines.indexOf(`User-agent: ${bot}`);
+    assert.ok(i !== -1, bot);
+    const next = lines.slice(i + 1).find((l) => l && !l.startsWith("#"));
+    assert.equal(next, "Allow: /", bot);
+  }
+  assert.match(txt, /# AI 크롤러 허용/);
+  assert.ok(txt.includes(`Sitemap: ${BP.SITE}/sitemap.xml`));
+  assert.ok(!lines.some((l) => !l.startsWith("#") && /^Disallow:\s*\/\s*$/.test(l)), "차단 아님");
+});
+
+test("단체 페이지: 상단 정의 1문장 + 고지 1문장이 데이터 그대로", () => {
+  for (const org of pageData.orgs) {
+    const html = BP.pageHtml(org, pageData);
+    const body = html.slice(html.indexOf("</head>"));
+    const lead = body.slice(body.indexOf("<h1>"), body.indexOf('<dl class="org-facts">'));
+    assert.equal(lead.split(BP.esc(BP.definitionOf(org))).length - 1, 1, `정의 ${org.id}`);
+    assert.equal(lead.split(BP.esc(BP.DISCLAIMER_SENTENCE)).length - 1, 1, `고지 ${org.id}`);
+    assert.match(lead, /<p class="org-def">[\s\S]*<\/p>\n<p class="org-def-note">교단의 신학적 판단이며 법적 유죄 판단이 아니다\.<\/p>/);
+  }
+});
+
+test("단체 페이지: 4문항 — 무엇인가·언제·기록·구별, 답은 데이터에서만", () => {
+  for (const org of pageData.orgs) {
+    const items = BP.qaItems(org, pageData);
+    assert.deepEqual(items.map((i) => i.q), ["무엇인가", "언제 시작됐나", "어떤 공적 기록이 있나", "어떻게 구별하나"], org.id);
+    assert.ok(items.every((i) => i.a.trim().length > 0), `빈 답 ${org.id}`);
+    assert.equal(items[0].a, BP.restSentences(org.summary), `무엇인가 ${org.id}`);
+    assert.equal(items[1].a, String(org.founded || "").trim() || "확인된 설립 연도가 데이터에 없습니다.", `언제 ${org.id}`);
+  }
+  assert.equal(BP.qaItems(pageById.intercop, pageData)[1].a, "확인된 설립 연도가 데이터에 없습니다.");
+  const scj = BP.qaItems(pageById.scj, pageData);
+  assert.ok(scj[2].a.includes("교단 결의 5건") && scj[2].a.includes("사건·판결 10건"), scj[2].a);
+  assert.ok(scj[3].a.includes("성경공부"), scj[3].a);
+});
+
+test("단체 페이지: 4문항은 스키마가 아니다 — FAQPage·Question 없음", async () => {
+  const html = BP.pageHtml(pageById.scj, pageData);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  assert.equal(ld.filter((t) => /FAQPage|"@type": "Question"/.test(t)).length, 0);
+  const disk = await readFile(join(ROOT, "public/org/scj/index.html"), "utf8");
+  assert.ok(disk.includes('class="org-section org-qa"'), "디스크에 질문과 답 블록 없음 — npm run build");
+});
+
+test("첫 화면: 기록 기준일 두 곳이 데이터 updated로 치환된다", async () => {
+  const label = BP.updatedLabel(pageData.updated);
+  const html = await readFile(join(ROOT, "public/index.html"), "utf8");
+  const marker = `<!-- updated:start -->${label}<!-- updated:end -->`;
+  assert.equal(html.split(marker).length - 1, 2, "머리·푸터 두 곳");
+  assert.ok(!html.includes("<!-- updated:start --><!-- updated:end -->"), "빈 마커");
+  assert.equal(BP.withUpdated("<a><!-- updated:start -->x<!-- updated:end --></a>", label).html,
+    `<a><!-- updated:start -->${label}<!-- updated:end --></a>`);
+  assert.throws(() => BP.withUpdated("<!-- updated:start -->x", label));
+});

@@ -1143,6 +1143,91 @@ if (/potentialAction|SearchAction/.test(indexHtml) || /potentialAction|SearchAct
   fail("SearchAction", "검색이 URL로 동작하지 않으므로 쓰지 않는다");
 } else ok("potentialAction·SearchAction 0");
 
+/* ---------- 13. AEO — llms.txt·AI 크롤러 정책·한 문장 정의·질문과 답 (이슈 #22) ---------- */
+const LLMS_READ_NOTE = "'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다. " +
+  "형사 사건은 확정 판결과 재판 중을 구분했다. 인용 시 출처(kult-archive, CC BY 4.0)를 밝혀 주세요.";
+const llmsTxt = await readFile(join(PUBLIC, "llms.txt"), "utf8").catch(() => "");
+llmsTxt ? ok("llms.txt 존재") : fail("llms.txt", "없음");
+llmsTxt.split("\n")[0] === "# kult-archive" ? ok("llms.txt 첫 줄 = '# kult-archive'") : fail("llms.txt 제목", llmsTxt.split("\n")[0] || "빈 파일");
+["## 무엇이 있나", "## 데이터", "## 읽을 때"].every((h) => llmsTxt.includes(h))
+  ? ok("llms.txt 절 3개 — 무엇이 있나·데이터·읽을 때")
+  : fail("llms.txt 절", "무엇이 있나/데이터/읽을 때 중 누락");
+llmsTxt.includes(LLMS_READ_NOTE) ? ok("llms.txt 읽을 때 — 고지·인용 문구") : fail("llms.txt 고지", "이슈 #22 문구 없음");
+
+const llmsLinks = [...llmsTxt.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
+const dataLinks = llmsLinks.filter((u) => u.startsWith(`${SITE_ORIGIN}/data/`));
+const missingDataLinks = [];
+for (const u of dataLinks) {
+  const rel = u.slice(`${SITE_ORIGIN}/`.length);
+  const st = await stat(join(PUBLIC, rel)).catch(() => null);
+  if (!st || !st.isFile()) missingDataLinks.push(rel);
+}
+dataLinks.length >= 6 && missingDataLinks.length === 0
+  ? ok(`llms.txt data/ 링크 ${dataLinks.length}개 — 모두 실제 파일`)
+  : fail("llms.txt data/ 링크", `${dataLinks.length}개 · 없는 파일: ${missingDataLinks.join(", ") || "없음"}`);
+llmsLinks.every((u) => u.startsWith(`${SITE_ORIGIN}/`)) ? ok("llms.txt 링크 — 모두 정본 도메인 절대 URL") : fail("llms.txt 링크", "상대/외부 링크");
+
+const AI_BOTS = ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"];
+const robotsLines = robotsTxt.split("\n").map((l) => l.trim());
+const botMiss = [];
+for (const bot of AI_BOTS) {
+  const i = robotsLines.findIndex((l) => l === `User-agent: ${bot}`);
+  const next = i === -1 ? "" : robotsLines.slice(i + 1).find((l) => l && !l.startsWith("#")) || "";
+  if (i === -1 || next !== "Allow: /") botMiss.push(bot);
+}
+botMiss.length === 0
+  ? ok(`robots.txt AI 크롤러 ${AI_BOTS.length}종 명시 허용 — ${AI_BOTS.join("·")}`)
+  : fail("robots.txt AI 크롤러", `${botMiss.join(", ")} 허용 없음`);
+/# AI 크롤러 허용/.test(robotsTxt) ? ok("robots.txt 허용 이유 주석") : fail("robots.txt 주석", "허용 이유 없음");
+
+const firstSentenceOf = (text) => {
+  const s = String(text || "").trim();
+  const m = s.match(/^[\s\S]*?[.!?](?=\s|$)/);
+  return (m ? m[0] : s).trim();
+};
+const UPDATED_LABEL = `${orgs?.updated?.slice(0, 4)}. ${Number(orgs?.updated?.slice(5, 7))}. ${Number(orgs?.updated?.slice(8, 10))}.`;
+const QA_QUESTIONS = ["무엇인가", "언제 시작됐나", "어떤 공적 기록이 있나", "어떻게 구별하나"];
+const QUIZ = { def: [], notice: [], qa: [], date: [] };
+for (const item of dataOrgs) {
+  const html = await readFile(join(PUBLIC, "org", item.id, "index.html"), "utf8").catch(() => "");
+  const headEnd = html.indexOf("</head>");
+  const body = headEnd === -1 ? "" : html.slice(headEnd);
+  /* 정의·고지는 상단 고정 블록(h1 다음 ~ 핵심표 앞)에서 정확히 한 번씩 — 계보 노드 설명 등 다른 글에 같은 표현이 와도 정의 블록은 하나다. */
+  const leadStart = body.indexOf("<h1>");
+  const leadEnd = body.indexOf('<dl class="org-facts">');
+  const lead = leadStart === -1 || leadEnd === -1 ? "" : body.slice(leadStart, leadEnd);
+  const defCount = lead.split(escHtml(firstSentenceOf(item.summary))).length - 1;
+  if (defCount !== 1) QUIZ.def.push(`${item.id}:${defCount}`);
+  const noticeCount = lead.split(LD_DISCLAIMER).length - 1;
+  if (noticeCount !== 1) QUIZ.notice.push(`${item.id}:${noticeCount}`);
+  if (!lead.includes('class="org-def"') || !lead.includes('class="org-def-note"')) QUIZ.def.push(`${item.id}:요소 없음`);
+  const qaSect = (body.match(/<section class="org-section org-qa"[\s\S]*?<\/section>/) || [""])[0];
+  const gotQuestions = [...qaSect.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
+  const answers = [...qaSect.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1].trim());
+  if (JSON.stringify(gotQuestions) !== JSON.stringify(QA_QUESTIONS) || answers.length !== 4 || answers.some((a) => !a)) {
+    QUIZ.qa.push(`${item.id}:${gotQuestions.join("/") || "질문 없음"}`);
+  }
+  if (!body.includes(`<time datetime="${orgs?.updated}">${UPDATED_LABEL}</time>`)) QUIZ.date.push(item.id);
+}
+QUIZ.def.length === 0 ? ok("단체 페이지: 상단 정의 문장 정확히 1회 (40/40, 머리·메타 제외)") : fail("정의 문장 개수", QUIZ.def.slice(0, 6).join(", "));
+QUIZ.notice.length === 0 ? ok("단체 페이지: 상단 고지 문장 정확히 1회 — 정의 바로 아래") : fail("고지 문장 개수", QUIZ.notice.slice(0, 6).join(", "));
+QUIZ.qa.length === 0 ? ok("단체 페이지: 질문과 답 4문항 — 무엇인가·언제·기록·구별") : fail("질문과 답", QUIZ.qa.slice(0, 6).join(", "));
+QUIZ.date.length === 0 ? ok(`단체 페이지: 기록 기준일 = 데이터 updated (${UPDATED_LABEL})`) : fail("기록 기준일", QUIZ.date.slice(0, 6).join(", "));
+
+const updatedMarker = `<!-- updated:start -->${UPDATED_LABEL}<!-- updated:end -->`;
+indexHtml.split(updatedMarker).length - 1 === 2
+  ? ok("첫 화면: 기록 기준일 2곳이 데이터 updated로 치환됨")
+  : fail("첫 화면 날짜", "updated 마커가 데이터 기준일로 치환되지 않음");
+if (/2026\. 12\. 5\./.test(indexHtml) && !indexHtml.includes(updatedMarker)) fail("첫 화면 수동 날짜", "손으로 적은 날짜 남음");
+indexHtml.includes(`<!-- updated:start --><!-- updated:end -->`) ? fail("첫 화면 날짜", "빈 마커") : ok("첫 화면: 빈 날짜 마커 0");
+const dateModifiedMismatch = [];
+for (const item of dataOrgs) {
+  const html = await readFile(join(PUBLIC, "org", item.id, "index.html"), "utf8").catch(() => "");
+  const page = ldBlocksOf(html).find((n) => n["@type"] === "WebPage");
+  if (!page || page.dateModified !== orgs?.updated) dateModifiedMismatch.push(item.id);
+}
+dateModifiedMismatch.length === 0 ? ok("dateModified = orgs.json.updated (전 페이지)") : fail("dateModified", dateModifiedMismatch.slice(0, 6).join(", "));
+
 /* ---------- 출력 ---------- */
 const width = 58;
 console.log("\n  kult-archive — 데이터 검증\n" + "  " + "─".repeat(width));
