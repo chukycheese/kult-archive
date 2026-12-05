@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://kult-archive.inkstone.workers.dev/sitemap.xml

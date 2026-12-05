@@ -249,6 +249,31 @@ main { max-width: 1180px; margin: 0 auto; }
 .card-foot .flag { color: var(--amber); }
 .card-foot .flag.pending { color: var(--amber); }
 .card-foot .flag.final { color: var(--sage); }
+/* 카드는 /org/<id>/ 로 가는 링크 — 링크 밑줄은 카드 테두리와 겹치지 않게 지운다 */
+a.card { color: inherit; border: 1px solid var(--line); text-decoration: none; }
+a.card:hover, a.card:focus-visible { border-color: var(--brass-soft); }
+
+/* ---------- 단체 전체 목록 (정적 크롤 링크) ---------- */
+.org-index { margin: 36px 0 8px; }
+.org-index-groups {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px 26px; margin-top: 4px; align-items: start;
+}
+.org-index-group { min-width: 0; padding-left: 12px; border-left: 2px solid var(--s-color, var(--brass-soft)); }
+.org-index-group h4 {
+  margin: 0 0 7px; font-family: var(--f-display); font-size: 13.5px;
+  color: var(--ink-dim); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline;
+}
+.org-index-group h4 .n { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.org-index-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.org-index-group li { margin: 0; }
+.org-index-group a {
+  display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: baseline;
+  padding: 3px 0; font-size: 12.6px; border-bottom: none; color: var(--ink-dim);
+}
+.org-index-group a .full { font-size: 10.8px; color: var(--muted); }
+.org-index-group a:hover { color: #e6c887; }
+.org-index-group a:hover .nm { border-bottom: 1px solid var(--brass-soft); }
 .badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border: 1px solid; white-space: nowrap; }
 .badge.high { color: var(--red); border-color: rgba(207, 138, 134, .45); background: rgba(207, 138, 134, .08); }
 .badge.mid { color: var(--amber); border-color: rgba(216, 172, 100, .45); background: rgba(216, 172, 100, .08); }
