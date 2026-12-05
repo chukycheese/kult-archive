@@ -1863,6 +1863,843 @@
         }
       ],
       "common": false
+    },
+    {
+      "org": "dolnara",
+      "name": "돌나라 한농복구회",
+      "short": "돌나라",
+      "routes": [
+        "healing",
+        "psych",
+        "class",
+        "korean-wave"
+      ],
+      "intro": "유기농·농촌복구·건강한 공동체를 내세워 사람을 모은 뒤, 종말 예언과 전 재산 헌납으로 공동체 생활에 묶는 방식. 최근 보도에서는 대학 강연·무료 과외·MBTI 검사 같은 생활 프로그램으로 청년에게 접근하는 사례가 나왔다.",
+      "evidence": "B",
+      "note": "1990년대 후반~2000년대 대규모 언론 보도와 2022·2025년 방송 보도가 있다. 성 착취·아동 사망 의혹은 방송·탈퇴자 증언 단계로, 형사 확정 판결은 확인되지 않는다.",
+      "signatures": [
+        {
+          "id": "dolnara-farm",
+          "quiz": true,
+          "grade": "B",
+          "text": "'농촌을 살리는 유기농 공동체'를 내세워 건강한 먹거리와 환경 운동을 말하고, 정부 표창 이력을 신뢰의 근거로 보여 준다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "'돌나라 한농복구회' 박명호씨…'무소유의 삶' 7년만에 7천명 대가족",
+              "date": "2001-10-29",
+              "url": "https://www.hankookilbo.com/news/article/200110290051377058"
+            },
+            {
+              "outlet": "iMBC 연예",
+              "title": "내 아이 죽음이 최고의 선물? '돌나라'에 자식 제물로 바친 부모들 (히든아이)",
+              "date": "2025-08-11",
+              "url": "https://enews.imbc.com/News/RetrieveNewsInfo/471957"
+            }
+          ],
+          "prompt": "가입을 권하는 단체가 유기농 농장 체험과 '병든 땅·병든 몸을 살린다'는 강연을 앞세우고, 정부 표창 사진을 보여 준다."
+        },
+        {
+          "id": "dolnara-property",
+          "quiz": true,
+          "grade": "B",
+          "text": "공동체에 들어간 뒤 재산을 공동 소유·헌납하게 하고, '내 집·내 땅'이 없는 무소유 생활을 요구한다.",
+          "sources": [
+            {
+              "outlet": "프레시안",
+              "title": "병든 땅 살리며 무소유의 삶 실천 — 왕피골 사람들의 유기농 공동체 실험",
+              "date": "2001-09-23",
+              "url": "https://www.pressian.com/pages/articles/41095"
+            },
+            {
+              "outlet": "MBC PD수첩",
+              "title": "'돌나라 한농복구회'의 새천국, 브라질 '돌나라 오아시스 농장'을 나온 사람들의 증언",
+              "date": "2022-09-06",
+              "url": "https://imnews.imbc.com/news/2022/society/article/6405555_35673.html"
+            }
+          ],
+          "prompt": "공동체 입소를 권하며 가진 재산을 공동 소유로 내놓으라고 하고, 개인 명의의 집과 땅을 두지 말라고 한다."
+        },
+        {
+          "id": "dolnara-ending",
+          "quiz": true,
+          "grade": "B",
+          "text": "특정 연도의 지구 종말을 예고하고, 그해 대형 참사가 겹치면 '예언이 맞는다'는 확신을 심어 피난처 공동체로 이주시킨다.",
+          "sources": [
+            {
+              "outlet": "iMBC 연예",
+              "title": "내 아이 죽음이 최고의 선물? '돌나라'에 자식 제물로 바친 부모들 (히든아이)",
+              "date": "2025-08-11",
+              "url": "https://enews.imbc.com/News/RetrieveNewsInfo/471957"
+            },
+            {
+              "outlet": "MBC PD수첩",
+              "title": "'돌나라 한농복구회'의 새천국, 브라질 '돌나라 오아시스 농장'을 나온 사람들의 증언",
+              "date": "2022-09-06",
+              "url": "https://imnews.imbc.com/news/2022/society/article/6405555_35673.html"
+            }
+          ],
+          "prompt": "1994년 지구 종말을 예고한 뒤 성수대교·삼풍백화점 참사를 예언이 맞은 증거로 말하며 지방 공동체로 이주하라고 한다."
+        },
+        {
+          "id": "dolnara-youth",
+          "quiz": true,
+          "grade": "C",
+          "text": "대학 강연·범죄심리 동아리·무료 과외·MBTI 검사 같은 생활 프로그램으로 청년에게 접근한 뒤 공동체 생활로 끌어들인다.",
+          "sources": [
+            {
+              "outlet": "iMBC 연예",
+              "title": "내 아이 죽음이 최고의 선물? '돌나라'에 자식 제물로 바친 부모들 (히든아이)",
+              "date": "2025-08-11",
+              "url": "https://enews.imbc.com/News/RetrieveNewsInfo/471957"
+            }
+          ],
+          "prompt": "대학가에서 무료 과외와 MBTI 검사를 해 주는 청년 모임에 나갔더니, 나중에 유기농 공동체 입소를 권한다."
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "한국일보",
+          "title": "'돌나라 한농복구회' 박명호씨…'무소유의 삶' 7년만에 7천명 대가족",
+          "date": "2001-10-29",
+          "url": "https://www.hankookilbo.com/news/article/200110290051377058"
+        },
+        {
+          "outlet": "프레시안",
+          "title": "병든 땅 살리며 무소유의 삶 실천 — 왕피골 사람들의 유기농 공동체 실험",
+          "date": "2001-09-23",
+          "url": "https://www.pressian.com/pages/articles/41095"
+        },
+        {
+          "outlet": "MBC PD수첩",
+          "title": "'돌나라 한농복구회'의 새천국, 브라질 '돌나라 오아시스 농장'을 나온 사람들의 증언",
+          "date": "2022-09-06",
+          "url": "https://imnews.imbc.com/news/2022/society/article/6405555_35673.html"
+        },
+        {
+          "outlet": "iMBC 연예",
+          "title": "내 아이 죽음이 최고의 선물? '돌나라'에 자식 제물로 바친 부모들 (히든아이)",
+          "date": "2025-08-11",
+          "url": "https://enews.imbc.com/News/RetrieveNewsInfo/471957"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "jesuscenter",
+      "name": "예수중심교회 (구 한국예루살렘교회)",
+      "short": "예수중심교회",
+      "routes": [
+        "healing",
+        "exhibit",
+        "class"
+      ],
+      "intro": "대형 체육관 집회에서 '귀신을 쫓아 병을 고친다'는 축사 사역을 앞세워 사람을 모은다. 장애와 질병을 귀신 들림으로 설명해 가족 단위로 집회에 오게 하고, 문서·설교 테이프와 자체 교육으로 이어 붙인다.",
+      "evidence": "A",
+      "note": "예장고신·통합·기성이 이단으로 결의했다. 집회 현장 취재와 교단 연구보고서가 함께 있다.",
+      "signatures": [
+        {
+          "id": "jc-possession",
+          "quiz": true,
+          "grade": "A",
+          "text": "집회에서 '귀신아 나가라'고 외치며 안수하면 참석자가 뒤로 넘어지고, 병이 나았다는 간증이 이어진다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "코로나19 집단 감염 발생 대구예수중심교회는 이단 — 이초석(구 한국예루살렘교회)",
+              "date": "2020-10-30",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=17850"
+            },
+            {
+              "outlet": "한국장로신문",
+              "title": "[이단사이비] 예수중심교회 땅끝예수전도단",
+              "date": "2023-05-23",
+              "url": "https://jangro.kr/2023/05/23/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EC%98%88%EC%88%98%EC%A4%91%EC%8B%AC%EA%B5%90%ED%9A%8C-%EB%95%85%EB%81%9D%EC%98%88%EC%88%98%EC%A0%84%EB%8F%84%EB%8B%A8/"
+            }
+          ],
+          "prompt": "집회에서 강사가 '귀신아 나가라'고 소리치며 안수하자 사람들이 뒤로 넘어지고, 곧 병이 나았다는 간증이 나온다."
+        },
+        {
+          "id": "jc-demon",
+          "quiz": true,
+          "grade": "B",
+          "text": "귀신을 '불신자의 사후 영혼'으로 설명하고, 그 귀신이 사람 몸에 들어와 병들게 한다고 가르친다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "코로나19 집단 감염 발생 대구예수중심교회는 이단 — 이초석(구 한국예루살렘교회)",
+              "date": "2020-10-30",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=17850"
+            },
+            {
+              "outlet": "노컷뉴스",
+              "title": "대환장 '귀신파티' 이초석의 황당 귀신론 [사이비 격파]",
+              "date": "2023-04-20",
+              "url": "https://www.nocutnews.co.kr/news/5931220"
+            }
+          ],
+          "prompt": "성경공부에서 귀신은 불신자가 죽은 뒤 남은 영혼이라며, 그 귀신이 몸에 들어와 질병을 만든다고 가르친다."
+        },
+        {
+          "id": "jc-disability",
+          "quiz": true,
+          "grade": "B",
+          "text": "청각장애·농아를 '귀신 들린 상태'로 보고 안수로 고칠 수 있다고 선전해, 장애인과 가족이 집회로 모인다.",
+          "sources": [
+            {
+              "outlet": "한국장로신문",
+              "title": "[이단사이비] 예수중심교회 땅끝예수전도단",
+              "date": "2023-05-23",
+              "url": "https://jangro.kr/2023/05/23/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EC%98%88%EC%88%98%EC%A4%91%EC%8B%AC%EA%B5%90%ED%9A%8C-%EB%95%85%EB%81%9D%EC%98%88%EC%88%98%EC%A0%84%EB%8F%84%EB%8B%A8/"
+            },
+            {
+              "outlet": "노컷뉴스",
+              "title": "대환장 '귀신파티' 이초석의 황당 귀신론 [사이비 격파]",
+              "date": "2023-04-20",
+              "url": "https://www.nocutnews.co.kr/news/5931220"
+            }
+          ],
+          "prompt": "청각장애를 '귀머거리 귀신' 탓이라며 안수하면 들을 수 있다고 선전하고, 장애인 가족을 집회로 부른다."
+        },
+        {
+          "id": "jc-arena",
+          "quiz": false,
+          "grade": "B",
+          "text": "주일·수요 예배를 교회 건물이 아니라 대형 체육관에서 열고, 현수막에 '후원자 예수 그리스도'라고 내건다.",
+          "sources": [
+            {
+              "outlet": "공식 홈페이지",
+              "title": "예수중심교회 — 예배 안내",
+              "date": "2026-12-05",
+              "url": "http://www.jcc.tv/m/worship.php"
+            },
+            {
+              "outlet": "한국장로신문",
+              "title": "[이단사이비] 예수중심교회 땅끝예수전도단",
+              "date": "2023-05-23",
+              "url": "https://jangro.kr/2023/05/23/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EC%98%88%EC%88%98%EC%A4%91%EC%8B%AC%EA%B5%90%ED%9A%8C-%EB%95%85%EB%81%9D%EC%98%88%EC%88%98%EC%A0%84%EB%8F%84%EB%8B%A8/"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "교회와신앙",
+          "title": "코로나19 집단 감염 발생 대구예수중심교회는 이단 — 이초석(구 한국예루살렘교회)",
+          "date": "2020-10-30",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=17850"
+        },
+        {
+          "outlet": "노컷뉴스",
+          "title": "대환장 '귀신파티' 이초석의 황당 귀신론 [사이비 격파]",
+          "date": "2023-04-20",
+          "url": "https://www.nocutnews.co.kr/news/5931220"
+        },
+        {
+          "outlet": "한국장로신문",
+          "title": "[이단사이비] 예수중심교회 땅끝예수전도단",
+          "date": "2023-05-23",
+          "url": "https://jangro.kr/2023/05/23/%EC%9D%B4%EB%8B%A8%EC%82%AC%EC%9D%B4%EB%B9%84-%EC%98%88%EC%88%98%EC%A4%91%EC%8B%AC%EA%B5%90%ED%9A%8C-%EB%95%85%EB%81%9D%EC%98%88%EC%88%98%EC%A0%84%EB%8F%84%EB%8B%A8/"
+        },
+        {
+          "outlet": "공식 홈페이지",
+          "title": "예수중심교회 — 예배 안내",
+          "date": "2026-12-05",
+          "url": "http://www.jcc.tv/m/worship.php"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "eden",
+      "name": "에덴성회 (한국기독교에덴성회)",
+      "short": "에덴성회",
+      "routes": [
+        "class",
+        "exhibit",
+        "healing"
+      ],
+      "intro": "전도관 계보의 두 감람나무론과 '알곡성전'을 내세운다. 가평 본부 성전 견학과 전국 성회·셔틀버스로 사람을 모으고, 성경의 상징을 성전 건축과 교주에게 겹쳐 설명한다.",
+      "evidence": "B",
+      "note": "예장통합 2011년 결의와 단체 공식 사이트의 교리 설명이 함께 확인된다.",
+      "signatures": [
+        {
+          "id": "eden-olive",
+          "quiz": true,
+          "grade": "B",
+          "text": "박태선을 '첫 감람나무', 이영수를 '두 번째 감람나무'로 놓고 두 감람나무 시대 구분으로 성경을 푼다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "통합측, 한국기독교에덴성회(이영수) '이단' 규정 — 96회 총회",
+              "date": "2011-10-04",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=11571"
+            },
+            {
+              "outlet": "공식 홈페이지",
+              "title": "에덴성회 설립자 — 이영수 총회장",
+              "date": "2026-12-05",
+              "url": "http://www.ieden.kr/intro/ko/founder.html"
+            }
+          ],
+          "prompt": "성경공부에서 박태선을 첫 번째 감람나무, 이영수를 두 번째 감람나무라고 하며 두 시대를 나눠 설명한다."
+        },
+        {
+          "id": "eden-water",
+          "quiz": true,
+          "grade": "B",
+          "text": "'생명수 샘물'과 '인침'을 이영수 한 사람에게 묶어, 그를 거쳐야 구원에 이른다고 가르친다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "통합측, 한국기독교에덴성회(이영수) '이단' 규정 — 96회 총회",
+              "date": "2011-10-04",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=11571"
+            },
+            {
+              "outlet": "공식 홈페이지",
+              "title": "에덴성회 설립자 — 이영수 총회장",
+              "date": "2026-12-05",
+              "url": "http://www.ieden.kr/intro/ko/founder.html"
+            }
+          ],
+          "prompt": "구원을 받으려면 이영수 총회장의 '인침'을 받고 그가 주는 '생명수'를 거쳐야 한다고 가르친다."
+        },
+        {
+          "id": "eden-temple",
+          "quiz": true,
+          "grade": "B",
+          "text": "가평 알곡성전을 하나님이 지시한 네 번째 성전이라 하고, 일곱 천사·두 비둘기·감람나무 조형에 구원의 상징을 붙인다.",
+          "sources": [
+            {
+              "outlet": "공식 홈페이지",
+              "title": "에덴성회 소개",
+              "date": "2026-12-05",
+              "url": "http://www.ieden.kr/intro/ko/introduce.html"
+            }
+          ],
+          "prompt": "가평의 알곡성전을 모세 성막·솔로몬 성전에 이은 네 번째 성전이라며, 건물 앞면의 일곱 천사와 비둘기 조형을 구원의 표지로 설명한다."
+        },
+        {
+          "id": "eden-shuttle",
+          "quiz": false,
+          "grade": "C",
+          "text": "서울에서 셔틀버스를 운행해 가평 본부 성전으로 사람을 모으고, 전국 30여 성회가 같은 교리를 가르친다.",
+          "sources": [
+            {
+              "outlet": "공식 홈페이지",
+              "title": "에덴성회 소개",
+              "date": "2026-12-05",
+              "url": "http://www.ieden.kr/intro/ko/introduce.html"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "통합측, 한국기독교에덴성회(이영수) '이단' 규정 — 96회 총회",
+              "date": "2011-10-04",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=11571"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "교회와신앙",
+          "title": "통합측, 한국기독교에덴성회(이영수) '이단' 규정 — 96회 총회",
+          "date": "2011-10-04",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=11571"
+        },
+        {
+          "outlet": "공식 홈페이지",
+          "title": "에덴성회 소개",
+          "date": "2026-12-05",
+          "url": "http://www.ieden.kr/intro/ko/introduce.html"
+        },
+        {
+          "outlet": "공식 홈페이지",
+          "title": "에덴성회 설립자 — 이영수 총회장",
+          "date": "2026-12-05",
+          "url": "http://www.ieden.kr/intro/ko/founder.html"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "localchurch",
+      "name": "지방교회 · 한국복음서원 (회복교회)",
+      "short": "지방교회",
+      "routes": [
+        "class"
+      ],
+      "intro": "교파 이름을 붙이지 않은 '한 지방 한 교회'를 내세우며, 성경공부 모임과 한국복음서원의 책을 통해 사람을 만난다. 목사·전도사 제도를 두지 않고 모든 성도가 복음을 전한다고 가르친다.",
+      "evidence": "A",
+      "note": "예장통합·고신이 1991년 이단으로 결의했고, 2006~2007년 재심 청구가 기각된 기록이 총회 자료로 남아 있다.",
+      "signatures": [
+        {
+          "id": "lc-onechurch",
+          "quiz": true,
+          "grade": "A",
+          "text": "교파 이름을 붙인 교회는 죄라며, 한 지방에 하나의 교회만 참된 교회라고 가르친다.",
+          "sources": [
+            {
+              "outlet": "예장통합 총회",
+              "title": "[이단사이비총회주요결의] 윗트니스리(지방교회, 회복교회) / 76회-1991년",
+              "date": "2002-11-05",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=20"
+            },
+            {
+              "outlet": "예장통합 총회",
+              "title": "'한국(지방)교회들'의 '예장총회 77차 결의에 대한 재심청구' 연구보고서",
+              "date": "2008-10-08",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=72"
+            }
+          ],
+          "prompt": "교회 이름에 장로교·침례교 같은 교파 이름을 붙이는 것은 죄라며, 한 지역에는 하나의 교회만 있어야 한다고 가르친다."
+        },
+        {
+          "id": "lc-deification",
+          "quiz": true,
+          "grade": "A",
+          "text": "'하나님-사람'·신인합일을 강조하며, 하나님의 생명과 본성으로 사람이 하나님과 같아진다고 가르친다.",
+          "sources": [
+            {
+              "outlet": "예장통합 총회",
+              "title": "'한국(지방)교회들'의 '예장총회 77차 결의에 대한 재심청구' 연구보고서",
+              "date": "2008-10-08",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=72"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "한국 정통교회는 왜 지방교회를 이단으로 분류했나? — 워치만 니와 위트니스 리의 지방교회 연구(1)",
+              "date": "2023-12-29",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=19934"
+            }
+          ],
+          "prompt": "성경공부에서 하나님이 사람을 자신과 같은 존재로 만들려는 경륜을 이루신다며, 성도가 하나님의 생명과 본성으로 하나님과 같아진다고 말한다."
+        },
+        {
+          "id": "lc-books",
+          "quiz": true,
+          "grade": "B",
+          "text": "전도는 대개 '라이프 스터디' 같은 한국복음서원 출간 서적을 빌려주거나 선물하는 방식으로 시작된다.",
+          "sources": [
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "소그룹 집회소 형태…이단옹호언론 지원 받아 — 지방교회·한국복음서원",
+              "date": "2011-08-23",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=11494"
+            },
+            {
+              "outlet": "예장통합 총회",
+              "title": "[이단사이비총회주요결의] 윗트니스리(지방교회, 회복교회) / 76회-1991년",
+              "date": "2002-11-05",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=20"
+            }
+          ],
+          "prompt": "성경공부를 권할 때 교단 이름 대신 '라이프 스터디' 책을 빌려 주며, 책을 다 읽으면 소그룹 모임으로 이끈다."
+        },
+        {
+          "id": "lc-prayer",
+          "quiz": false,
+          "grade": "B",
+          "text": "'오 주 예수여!'를 반복하는 호흡 기도를 성령 충만의 방법으로 가르친다.",
+          "sources": [
+            {
+              "outlet": "예장통합 총회",
+              "title": "[이단사이비총회주요결의] 윗트니스리(지방교회, 회복교회) / 76회-1991년",
+              "date": "2002-11-05",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=20"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "예장통합 총회",
+          "title": "[이단사이비총회주요결의] 윗트니스리(지방교회, 회복교회) / 76회-1991년",
+          "date": "2002-11-05",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=20"
+        },
+        {
+          "outlet": "예장통합 총회",
+          "title": "'한국(지방)교회들'의 '예장총회 77차 결의에 대한 재심청구' 연구보고서",
+          "date": "2008-10-08",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=72"
+        },
+        {
+          "outlet": "기독교포털뉴스",
+          "title": "소그룹 집회소 형태…이단옹호언론 지원 받아 — 지방교회·한국복음서원",
+          "date": "2011-08-23",
+          "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=11494"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "한국 정통교회는 왜 지방교회를 이단으로 분류했나? — 워치만 니와 위트니스 리의 지방교회 연구(1)",
+          "date": "2023-12-29",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=19934"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "segwang",
+      "name": "세광중앙교회 (구 실로등대중앙교회 · 김노아)",
+      "short": "세광중앙교회",
+      "routes": [
+        "exhibit",
+        "class"
+      ],
+      "intro": "부활절 대성회와 '전 건축의 날' 집회를 열고, 성경을 '비유와 실상', '짝'으로 푸는 설교로 사람을 모은다. 교회 이름을 여러 번 바꾸고 교단 간판을 달아 왔으며, 총회장이 사도·사사를 임명하는 독자 교단 체제다.",
+      "evidence": "A",
+      "note": "2009년 회개문 뒤에도 비유 설교와 사도 임명이 보도됐고, 예장통합·합동, 한기총이 차례로 규정했다.",
+      "signatures": [
+        {
+          "id": "segwang-comforter",
+          "quiz": true,
+          "grade": "A",
+          "text": "자신을 '또 다른 보혜사'이자 말세의 사명자로 암시하고, 그에게 인침을 받아야 영생한다고 가르친다.",
+          "sources": [
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "자칭 보혜사 논란 김노아 목사, 1년간 더 지켜본다 — 합동측 이대위 15가지 항목",
+              "date": "2017-09-25",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=13994"
+            },
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "예장 통합측 김풍일에 대한 연구보고서(2009년 94회 총회)",
+              "date": "2015-10-02",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=13385"
+            }
+          ],
+          "prompt": "설교자가 자신을 '또 다른 보혜사'이자 말세의 사명자라고 암시하며, 그에게 인침을 받아야 영생한다고 말한다."
+        },
+        {
+          "id": "segwang-parable",
+          "quiz": true,
+          "grade": "A",
+          "text": "성경을 '비유와 실상'으로 풀며, 천국·낙원·보혜사·동방 같은 단어를 구절끼리 짝지어 해석한다.",
+          "sources": [
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "한기총 가입 후 김풍일 씨측 교회를 가다 — 사도 24명·사사 13명",
+              "date": "2013-10-01",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=12748"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "'다른 보혜사'라던 김풍일 씨 \"회개합니다\"",
+              "date": "2009-07-26",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=9536"
+            }
+          ],
+          "prompt": "성경공부에서 천국·낙원·구름·보혜사 같은 단어를 다른 구절과 '짝'으로 맞추며 비유의 실상을 알아야 한다고 가르친다."
+        },
+        {
+          "id": "segwang-east",
+          "quiz": true,
+          "grade": "B",
+          "text": "'성경의 동방은 한국'이라며 한국에서 이기는 자가 나타나 천국을 이룬다고 주장한다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "'다른 보혜사'라던 김풍일 씨 \"회개합니다\"",
+              "date": "2009-07-26",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=9536"
+            },
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "예장 통합측 김풍일에 대한 연구보고서(2009년 94회 총회)",
+              "date": "2015-10-02",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=13385"
+            }
+          ],
+          "prompt": "성경에 나오는 '동방'이 한국이라며, 한국에서 이기는 자가 나타나 천국을 이룬다고 가르친다."
+        },
+        {
+          "id": "segwang-apostle",
+          "quiz": false,
+          "grade": "C",
+          "text": "총회장이 직접 '사도'와 '사사'를 임명하고, 9월 24일을 '전 건축의 날'로 기념한다.",
+          "sources": [
+            {
+              "outlet": "기독교포털뉴스",
+              "title": "한기총 가입 후 김풍일 씨측 교회를 가다 — 사도 24명·사사 13명",
+              "date": "2013-10-01",
+              "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=12748"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "기독교포털뉴스",
+          "title": "자칭 보혜사 논란 김노아 목사, 1년간 더 지켜본다 — 합동측 이대위 15가지 항목",
+          "date": "2017-09-25",
+          "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=13994"
+        },
+        {
+          "outlet": "기독교포털뉴스",
+          "title": "한기총 가입 후 김풍일 씨측 교회를 가다 — 사도 24명·사사 13명",
+          "date": "2013-10-01",
+          "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=12748"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "'다른 보혜사'라던 김풍일 씨 \"회개합니다\"",
+          "date": "2009-07-26",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=9536"
+        },
+        {
+          "outlet": "기독교포털뉴스",
+          "title": "예장 통합측 김풍일에 대한 연구보고서(2009년 94회 총회)",
+          "date": "2015-10-02",
+          "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=13385"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "lovebaptist",
+      "name": "사랑침례교회 (정동수)",
+      "short": "사랑침례교회",
+      "routes": [
+        "class",
+        "exhibit"
+      ],
+      "intro": "킹제임스 성경(KJV)만이 하나님의 말씀이라는 주장과 '킹제임스 흠정역' 번역·출판으로 사람을 모은다. 성경 강해 학교와 성경박물관, 유튜브 설교로 접점을 넓히고, 다른 번역본을 쓰는 교회를 사탄의 성경이라고 비판한다.",
+      "evidence": "A",
+      "note": "예장합동이 2025·2026년 이단으로 결의했고, 고신은 예의주시 결의를 유지하며 추가 연구 중이다. 정동수 씨는 결의에 반박하는 입장문을 냈다.",
+      "signatures": [
+        {
+          "id": "lb-kjv",
+          "quiz": true,
+          "grade": "A",
+          "text": "킹제임스 성경만이 원문을 정확히 보존한 유일한 성경이라며, 다른 번역본을 '사탄 성경'으로 비판한다.",
+          "sources": [
+            {
+              "outlet": "노컷뉴스",
+              "title": "예장합동, 지난해 이어 '정동수 이단' 재확인",
+              "date": "2026-09-18",
+              "url": "https://www.nocutnews.co.kr/news/6580620"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "총회 소식-23(예장합동) 정동수 씨, 예장합동이 이단으로 규정 — 고신은 1년 더 연구",
+              "date": "2025-09-24",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=31249"
+            }
+          ],
+          "prompt": "성경공부에서 킹제임스 성경만 원문을 보존한 유일한 성경이고, 개역성경은 사탄이 변개한 성경이라고 가르친다."
+        },
+        {
+          "id": "lb-nephilim",
+          "quiz": true,
+          "grade": "A",
+          "text": "창세기 6장의 '하나님의 아들들'을 타락한 천사로 해석하고, 천사가 인간·짐승과 성관계해 혼종을 낳았다고 가르친다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "[합동4] 사랑침례교회 정동수 목사 이단 재결의",
+              "date": "2026-09-15",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=400724"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "[총회소식 11] 예장합동, KJV 유일주의 주장 정동수 이단으로 재규정",
+              "date": "2026-09-15",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=32684"
+            }
+          ],
+          "prompt": "창세기 6장을 강해하며 타락한 천사가 물리적 성별을 갖고 인간·짐승과 관계해 혼종을 낳았다고 설명한다."
+        },
+        {
+          "id": "lb-ufo",
+          "quiz": true,
+          "grade": "B",
+          "text": "UFO와 외계인 현상을 타락한 천사·마귀의 활동으로 설명하는 번역서를 펴냈다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "[합동4] 사랑침례교회 정동수 목사 이단 재결의",
+              "date": "2026-09-15",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=400724"
+            },
+            {
+              "outlet": "크리스천투데이",
+              "title": "정동수 목사, 예장 합동의 이단 재결의에 반박 입장문 발표",
+              "date": "2026-09-16",
+              "url": "https://www.christiantoday.co.kr/news/377432"
+            }
+          ],
+          "prompt": "교회가 펴낸 책에서 UFO와 외계인 현상을 타락한 천사와 마귀의 사탄적 기만으로 설명한다."
+        },
+        {
+          "id": "lb-creed",
+          "quiz": false,
+          "grade": "B",
+          "text": "사도신경을 가톨릭의 산물이라며 정통 교회의 공교회성을 부정한다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "[합동4] 사랑침례교회 정동수 목사 이단 재결의",
+              "date": "2026-09-15",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=400724"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "[총회소식 11] 예장합동, KJV 유일주의 주장 정동수 이단으로 재규정",
+              "date": "2026-09-15",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=32684"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "노컷뉴스",
+          "title": "예장합동, 지난해 이어 '정동수 이단' 재확인",
+          "date": "2026-09-18",
+          "url": "https://www.nocutnews.co.kr/news/6580620"
+        },
+        {
+          "outlet": "뉴스앤조이",
+          "title": "[합동4] 사랑침례교회 정동수 목사 이단 재결의",
+          "date": "2026-09-15",
+          "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=400724"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "총회 소식-23(예장합동) 정동수 씨, 예장합동이 이단으로 규정 — 고신은 1년 더 연구",
+          "date": "2025-09-24",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=31249"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "[총회소식 11] 예장합동, KJV 유일주의 주장 정동수 이단으로 재규정",
+          "date": "2026-09-15",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=32684"
+        },
+        {
+          "outlet": "크리스천투데이",
+          "title": "정동수 목사, 예장 합동의 이단 재결의에 반박 입장문 발표",
+          "date": "2026-09-16",
+          "url": "https://www.christiantoday.co.kr/news/377432"
+        }
+      ],
+      "common": false
+    },
+    {
+      "org": "maum",
+      "name": "마음수련 (진리마음수련회)",
+      "short": "마음수련",
+      "routes": [
+        "healing",
+        "psych",
+        "class"
+      ],
+      "intro": "명상·인성교육·집중력 향상을 내세워 학교와 기업 연수로 들어간다. '마음빼기' 8단계 수련에서 마음을 없애면 우주 자체인 신이 된다고 가르치고, 설립자 우명의 책만 교재로 쓴다.",
+      "evidence": "A",
+      "note": "예장통합 2007년 연구보고서와 2024년 현장 취재 보도가 있다. 취득세 소송에서는 법원이 마음수련 활동을 종교활동으로 인정했다.",
+      "signatures": [
+        {
+          "id": "maum-eight",
+          "quiz": true,
+          "grade": "A",
+          "text": "1~8단계 수련에서 '마음'을 없애면 '우주 자체인 신'이 되는 것이 목표라고 가르친다.",
+          "sources": [
+            {
+              "outlet": "예장통합 총회",
+              "title": "[이단사이비총회주요결의] 마음수련 연구보고서",
+              "date": "2007-10-02",
+              "url": "http://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=50"
+            },
+            {
+              "outlet": "종교와 진리",
+              "title": "학교에 들어간 '사이비'… 360개교, 5천 교사 6만여 학생 참여한 명상 '마음수련'",
+              "date": "2024-10-22",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1486"
+            }
+          ],
+          "prompt": "명상 수련에서 마음을 모두 없애면 남는 것이 우주 자체인 신이라며, 마지막 단계에서 영생을 깨친다고 가르친다."
+        },
+        {
+          "id": "maum-founder",
+          "quiz": true,
+          "grade": "B",
+          "text": "설립자의 저서만 교재로 쓰고, 그를 '우명'·'하늘도인'이라 부르며 절대화한다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "학교에 들어간 '사이비'… 360개교, 5천 교사 6만여 학생 참여한 명상 '마음수련'",
+              "date": "2024-10-22",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1486"
+            },
+            {
+              "outlet": "예장통합 총회",
+              "title": "[이단사이비총회주요결의] 마음수련 연구보고서",
+              "date": "2007-10-02",
+              "url": "http://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=50"
+            }
+          ],
+          "prompt": "수련원에서 설립자 우명의 책만 교재로 쓰고, 그를 '하늘도인'·스승이라 부르며 가르침을 절대화한다."
+        },
+        {
+          "id": "maum-religion",
+          "quiz": true,
+          "grade": "C",
+          "text": "종교가 아니라 명상·인성교육이라고 홍보하면서, 법인 정관의 목적은 '마음수련 신앙활동의 활성화'와 포교다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "학교에 들어간 '사이비'… 360개교, 5천 교사 6만여 학생 참여한 명상 '마음수련'",
+              "date": "2024-10-22",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1486"
+            }
+          ],
+          "prompt": "명상 단체라고 소개하면서 법인 등록상 업종은 '종교'이고 정관의 목적은 마음수련 신앙활동의 활성화·포교라고 적혀 있다."
+        },
+        {
+          "id": "maum-school",
+          "quiz": false,
+          "grade": "C",
+          "text": "학교·기업 연수로 들어가 '집중력 향상' 프로그램을 진행하고, 교사·학생이 대규모로 참여한다.",
+          "sources": [
+            {
+              "outlet": "종교와 진리",
+              "title": "학교에 들어간 '사이비'… 360개교, 5천 교사 6만여 학생 참여한 명상 '마음수련'",
+              "date": "2024-10-22",
+              "url": "https://www.churchheresy.com/news/articleView.html?idxno=1486"
+            },
+            {
+              "outlet": "중앙일보",
+              "title": "자아찾기 하러 가요 — 비울수록 채워진다 마음수련원",
+              "date": "2010-08-09",
+              "url": "https://www.joongang.co.kr/article/4371666"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "outlet": "예장통합 총회",
+          "title": "[이단사이비총회주요결의] 마음수련 연구보고서",
+          "date": "2007-10-02",
+          "url": "http://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=50"
+        },
+        {
+          "outlet": "종교와 진리",
+          "title": "학교에 들어간 '사이비'… 360개교, 5천 교사 6만여 학생 참여한 명상 '마음수련'",
+          "date": "2024-10-22",
+          "url": "https://www.churchheresy.com/news/articleView.html?idxno=1486"
+        },
+        {
+          "outlet": "중앙일보",
+          "title": "자아찾기 하러 가요 — 비울수록 채워진다 마음수련원",
+          "date": "2010-08-09",
+          "url": "https://www.joongang.co.kr/article/4371666"
+        }
+      ],
+      "common": false
     }
   ]
 }

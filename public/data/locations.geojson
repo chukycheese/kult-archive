@@ -1026,6 +1026,251 @@
     ],
     "updated": "2026-12-04"
    }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.9641,
+     36.5178
+    ]
+   },
+   "properties": {
+    "id": "dolnara-hq",
+    "name": "돌나라 한농복구회 본부",
+    "orgId": "dolnara",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경북",
+    "address": "경북 상주시 외서면 하나동1길 11-1",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩",
+    "note": "공식 사이트에 적힌 (사)돌나라 한농복구회 본부 주소. 박명호와 신도 상당수는 2010년대 이후 브라질 공동체로 이주했고, 국내 유기농 단지·계열 법인은 별도로 남아 있다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "지구회복운동 한농복구회",
+      "url": "http://www.hannong.com/"
+     },
+     {
+      "outlet": "한국일보",
+      "title": "'돌나라 한농복구회' 박명호씨 — 7천명 대가족",
+      "url": "https://www.hankookilbo.com/news/article/200110290051377058"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.8472,
+     37.5568
+    ]
+   },
+   "properties": {
+    "id": "jesuscenter-arena",
+    "name": "예수중심교회 예배 장소 (KBS스포츠월드 아레나홀)",
+    "orgId": "jesuscenter",
+    "kind": "성지·의전",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 강서구 공항대로 376 KBS스포츠월드 아레나홀",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩",
+    "note": "주일 2~4부와 수요예배를 여는 임대 체육관(옛 KBS 88체육관). 교회 우편은 서울 용산 사서함을 쓴다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "예수중심교회 — 예배 안내",
+      "url": "http://www.jcc.tv/m/worship.php"
+     },
+     {
+      "outlet": "교회와신앙",
+      "title": "코로나19 집단 감염 발생 대구예수중심교회는 이단",
+      "url": "https://www.amennews.com/news/articleView.html?idxno=17850"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.4865,
+     37.7816
+    ]
+   },
+   "properties": {
+    "id": "eden-hq",
+    "name": "에덴성회 알곡성전",
+    "orgId": "eden",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 가평군 청평면 에덴벚꽃길 189",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩",
+    "note": "가평 알곡성전과 부속 건물, 선교재단 사무국이 있는 본부 단지. 1987년 건축·헌당했다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "에덴성회 — 오시는 길",
+      "url": "http://www.ieden.kr/intro/ko/contactus.html"
+     },
+     {
+      "outlet": "교회와신앙",
+      "title": "통합측, 한국기독교에덴성회(이영수) '이단' 규정",
+      "url": "https://www.amennews.com/news/articleView.html?idxno=11571"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.1775,
+     37.4405
+    ]
+   },
+   "properties": {
+    "id": "localchurch-kgbr",
+    "name": "한국복음서원 (지방교회 출판·보급)",
+    "orgId": "localchurch",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 성남시 중원구 사기막골로 124 SKn테크노파크 비즈센터 B210호",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩",
+    "note": "지방교회 계열 출판사 한국복음서원의 공식 사무실. 집회소는 전국에 흩어져 있어 대표 본부로 특정하지 않는다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "한국복음서원",
+      "url": "https://www.kgbr.co.kr/newsite/morning.php"
+     },
+     {
+      "outlet": "공식 홈페이지",
+      "title": "한국 지방교회 — 교회자료",
+      "url": "https://www.localchurch.kr/"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.9642,
+     37.4797
+    ]
+   },
+   "properties": {
+    "id": "segwang-hq",
+    "name": "세광중앙교회",
+    "orgId": "segwang",
+    "kind": "본부",
+    "status": "현존",
+    "region": "서울",
+    "address": "서울 관악구 솔밭로 28",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩",
+    "note": "낙성대역 인근 교회 건물. 1991년 정명석 측 애천교회가 쓰던 건물을 사들여 사용해 왔다고 보도됐다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "세광중앙교회",
+      "url": "https://www.isegwang.or.kr/"
+     },
+     {
+      "outlet": "기독교포털뉴스",
+      "title": "한기총 가입 후 김풍일 씨측 교회를 가다",
+      "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=12748"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     126.7533,
+     37.4235
+    ]
+   },
+   "properties": {
+    "id": "lovebaptist-hq",
+    "name": "사랑침례교회",
+    "orgId": "lovebaptist",
+    "kind": "본부",
+    "status": "현존",
+    "region": "인천",
+    "address": "인천 남동구 서창방산로 83",
+    "precision": "건물",
+    "basis": "도로명주소 지오코딩",
+    "note": "2018년 9월 완공한 서창동 예배당. 2008년 부천 상가에서 8명으로 시작해 이곳으로 옮겼다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "사랑침례교회",
+      "url": "https://cbck.org/"
+     },
+     {
+      "outlet": "크리스천투데이",
+      "title": "8명이 시작해 십수 년 만에 1천여 명 출석하게 된 사랑침례교회",
+      "url": "https://www.christiantoday.co.kr/news/361479"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     127.1815,
+     36.3224
+    ]
+   },
+   "properties": {
+    "id": "maum-nonsan",
+    "name": "마음수련 논산 메인센터",
+    "orgId": "maum",
+    "kind": "연수원·수련원",
+    "status": "현존",
+    "region": "충남",
+    "address": "충남 논산시 상월면 상도리 407-14",
+    "precision": "부지",
+    "basis": "도로명주소 지오코딩",
+    "note": "마음수련 논산 메인센터. 2007년 예장통합 보고서에 적힌 본부 교육원 주소와 같은 곳이다.",
+    "sources": [
+     {
+      "outlet": "공식 홈페이지",
+      "title": "마음수련",
+      "url": "https://meditationlife.org/"
+     },
+     {
+      "outlet": "예장통합 총회",
+      "title": "[이단사이비총회주요결의] 마음수련 연구보고서",
+      "url": "http://new.pck.or.kr/bbs/board.php?bo_table=SM04_06&wr_id=50"
+     }
+    ],
+    "updated": "2026-12-05"
+   }
   }
  ]
 }
