@@ -208,6 +208,15 @@ test("계보 레이아웃: 겹치는 노드 없음", () => {
   }
 });
 
+test("계보 링크 유형과 주장 링크", () => {
+  const types = new Set(lineage.links.map((l) => l.type));
+  for (const t of types) assert.ok(["direct", "influence", "claim"].includes(t), t);
+  assert.ok(types.has("claim"), "주장 링크가 없음");
+  const claim = lineage.links.filter((l) => l.type === "claim");
+  for (const l of claim) assert.ok(/주장|사료/.test(l.label), l.from + "->" + l.to);
+  assert.equal(C.layoutLineage(lineage).links.length, lineage.links.length);
+});
+
 test("계보 노드가 단체와 연결됨", () => {
   for (const n of lineage.nodes) {
     if (n.org) assert.ok(byId[n.org], n.id + " → " + n.org);
