@@ -77,13 +77,16 @@ kult-archive/
 │  │  ├─ locations.geojson # 공식 거점 38곳 (GeoJSON 원본)
 │  │  ├─ locations.csv     # 같은 내용의 CSV (스크립트로 생성)
 │  │  └─ korea-map.json    # 시도 윤곽 SVG path + 지도 투영 변환
-│  ├─ favicon.svg · robots.txt
+│  ├─ 404.html             # 없는 주소 — noindex·같은 테마·주요 화면 링크
+│  ├─ manifest.webmanifest # PWA·홈화면 추가 (standalone, 아이콘 4종)
+│  ├─ favicon.svg · favicon.ico · robots.txt
+│  ├─ icon-192.png · icon-512.png · apple-touch-icon.png · og.png
 ├─ scripts/
-│  ├─ validate.mjs         # 데이터 무결성 + GeoJSON + 표식 + 개인정보 + 외부 의존성 검사
+│  ├─ validate.mjs         # 데이터 무결성 + GeoJSON + 표식 + 개인정보 + 외부 의존성 + 검색 기본기(canonical·manifest·404) 검사
 │  └─ build-locations-csv.mjs
 ├─ tests/                  # Node 단위 테스트, Playwright E2E
 ├─ screenshots/            # 검증 스크린샷
-├─ wrangler.jsonc          # name: kult-archive, assets: ./public
+├─ wrangler.jsonc          # name: kult-archive, assets: ./public, not_found_handling: 404-page
 └─ package.json
 ```
 
@@ -105,11 +108,12 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 
 | 검사 | 결과 |
 |---|---|
-| `scripts/validate.mjs` | **98/98 통과** — 단체 40·부록 0, 계보 노드 64·링크 37, 계보-단체 연결 40/40, **사건 open 필드(재판 단계 상태 누락 0·오래된 미확정 사건의 확인 시점)**, **법원 기록 1심 선고 단계·연대 표기(1910년대) 일치**, 천주교 교령 2건(개신교 결의와 분리), **2026년 교단 결의 13건(교단·회기·날짜·수위·상태·문구·출처·제외 매체·단체 카드 연결 4건)·계류·예고 5건·부수 결정 5건**, 거점 38건(36개 단체·orgId 유효·좌표 한국 범위·정밀도·출처), CSV 38행 = GeoJSON 38건, 표식 40개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 40/40, 시도 윤곽 17개, 도감 41곳(아류·분파 7곳·모체 3곳·아류 설명 출처 4건), **감별 신호 39개 단체·퀴즈용 135건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, **커버리지 39/40(제외 1곳 사유 기재)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0 |
-| `node --test` | **63/63 통과** — 초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 13곳)·도감(아류·분파 계보 포함) + **감별 신호 무결성·커버리지 39/40(제외 사유)·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·단체당 1문제·신규 17개 단체 출제 후보 포함·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** + **사건 상태 회귀 4건(2000년 1심 선고·1990년 수사 건을 재판 중으로 세지 않음, open 필드로만 판정, 1심 선고 필터)** |
+| `scripts/validate.mjs` | **133/133 통과** — **검색 기본기(canonical 1개 = og:url, robots·og:site_name·og:locale·twitter 명시, description 84자, manifest 필드·아이콘 4종 실재·선언 크기 일치, 404.html 링크·noindex, wrangler `404-page`·소프트 404 없음)**, 단체 40·부록 0, 계보 노드 64·링크 37, 계보-단체 연결 40/40, **사건 open 필드(재판 단계 상태 누락 0·오래된 미확정 사건의 확인 시점)**, **법원 기록 1심 선고 단계·연대 표기(1910년대) 일치**, 천주교 교령 2건(개신교 결의와 분리), **2026년 교단 결의 13건(교단·회기·날짜·수위·상태·문구·출처·제외 매체·단체 카드 연결 4건)·계류·예고 5건·부수 결정 5건**, 거점 38건(36개 단체·orgId 유효·좌표 한국 범위·정밀도·출처), CSV 38행 = GeoJSON 38건, 표식 40개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 40/40, 시도 윤곽 17개, 도감 41곳(아류·분파 7곳·모체 3곳·아류 설명 출처 4건), **감별 신호 39개 단체·퀴즈용 135건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, **커버리지 39/40(제외 1곳 사유 기재)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0 |
+| `node --test` | **70/70 통과** — **SEO 기본기 7건(head 메타·manifest 아이콘·404·wrangler)**,  초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 13곳)·도감(아류·분파 계보 포함) + **감별 신호 무결성·커버리지 39/40(제외 사유)·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·단체당 1문제·신규 17개 단체 출제 후보 포함·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** + **사건 상태 회귀 4건(2000년 1심 선고·1990년 수사 건을 재판 중으로 세지 않음, open 필드로만 판정, 1심 선고 필터)** |
 | Playwright 데스크톱 1280×800 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터 7곳·필터 칩 줄바꿈) + **퀴즈 문제→정답 공개(신호 원문·출처)→10문제 결과→다시 하기→키보드 1~4 응답** |
 | Playwright 모바일 390×844 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터·관계 칩 4줄 줄바꿈) + **퀴즈 보기가 화면 폭 안(4개 세로 배치)·정답 공개·결과 화면** |
-| 합계 | **E2E 252/252 통과** |
+| 검색·공유·404 (데스크톱·모바일) | **canonical 1개 = og:url, og:site_name·og:locale·robots, description 60~100자, manifest 200 `application/manifest+json`·아이콘 전건 200, 없는 주소 → 404 + 404.html 본문·noindex·오버플로 0, 404 링크 → 아카이브 이동** |
+| 합계 | **E2E 285/285 통과** |
 
 스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `desktop-1280x800-fronts.png`, `desktop-1280x800-front-detail.png`, **`desktop-1280x800-quiz-nav.png`, `desktop-1280x800-quiz-question.png`, `desktop-1280x800-quiz-answer.png`, `desktop-1280x800-quiz-score.png`**, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`, `mobile-390x844-fronts.png`, `mobile-390x844-front-detail.png`, **`desktop-1280x800-issue13-dolnara.png`, `desktop-1280x800-issue13-localchurch.png`, `mobile-390x844-issue13-dolnara.png`**, **`mobile-390x844-quiz-nav.png`, `mobile-390x844-quiz-question.png`, `mobile-390x844-quiz-answer.png`, `mobile-390x844-quiz-score.png`**.
 
@@ -118,6 +122,8 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 이슈 #15(2026 교단 결의 반영) 확인용: `desktop-1280x800-issue15-2026-rulings.png`(섹션 뷰포트), `desktop-1280x800-issue15-2026-rulings-full.png`(13건 전체), `desktop-1280x800-issue15-lovebaptist-detail.png`, `desktop-1280x800-issue15-lovebaptist-rulings.png`(교단 결의 5건), `desktop-1280x800-issue15-pending-jms.png`(‘재판 중’ 필터 8건), `mobile-390x844-issue15-2026-rulings.png`, `mobile-390x844-issue15-lovebaptist-detail.png`.
 
 이슈 #23(사건 상태·연대 표기 정합성) 확인용: `desktop-1280x800-issue23-court-pending.png`(‘재판 중’ 필터 5곳 — 대순진리회·천부교 제외), `desktop-1280x800-issue23-court-first.png`(‘1심 선고’ 필터 3곳 — JMS·하나님의교회·대순진리회).
+
+이슈 #20(검색 기본기) 확인용: `desktop-1280x800-404.png`, `mobile-390x844-404.png`.
 
 ## 데이터 규칙
 
@@ -149,9 +155,18 @@ npx wrangler deploy
 {
   "name": "kult-archive",
   "compatibility_date": "2026-10-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "not_found_handling": "404-page" }
 }
 ```
+
+`not_found_handling: "404-page"`는 없는 주소에 `public/404.html`을 **404 상태로** 돌려줍니다(본문 있는 하드 404). 모든 주소를 200으로 만드는 `single-page-application`은 소프트 404를 만들므로 쓰지 않습니다.
+
+## 검색·공유 기본기
+
+- `index.html` head: `canonical`(사이트 루트) = `og:url`, `og:site_name`·`og:locale`(ko_KR), `twitter:title`·`twitter:description`, `robots`(`index,follow,max-image-preview:large,max-snippet:-1`), `manifest` 링크
+- `manifest.webmanifest`: `name`·`short_name`·`start_url: "/"`·`display: "standalone"`·배경/테마 `#0a0c10`·아이콘 4종(180·192·512 PNG + `favicon.svg` any). 512 아이콘은 `favicon.svg`(계시의 전시안)를 같은 도안으로 그대로 래스터화했습니다
+- `404.html`: 같은 CSS·테마의 안내 화면, `noindex,follow`, `/`·`/#archive`·`/#lineage`·`/#rulings` 링크. 링크는 모두 절대 경로(어느 깊이에서 열려도 깨지지 않게)
+- description은 84자 — 식별어(`국내 사이비·이단 40곳`)를 앞에 두고 `교단 판단과 법정 판단은 구분` 문장으로 닫습니다
 
 ## 고지
 
