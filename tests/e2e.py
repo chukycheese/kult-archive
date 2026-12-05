@@ -34,8 +34,23 @@ def check(name, cond, detail=""):
     print(("  ✓ " if cond else "  ✗ ") + name + (f"  — {detail}" if detail and not cond else ""))
 
 class Quiet(SimpleHTTPRequestHandler):
+    # Cloudflare Workers Static Assets(not_found_handling: "404-page")와 같은 동작을 흉내낸다
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json"}
+
     def log_message(self, *args):
         pass
+
+    def send_error(self, code, message=None, explain=None):
+        if code == 404:
+            body = (PUBLIC / "404.html").read_bytes()
+            self.send_response(404)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            return
+        super().send_error(code, message, explain)
 
 def start_server():
     handler = functools.partial(Quiet, directory=str(PUBLIC))
@@ -804,6 +819,120 @@ def run_mobile(browser, errors):
     return ctx
 
 
+META_JS = """() => {
+  const attr = (sel, name = "content") => {
+    const el = document.querySelector(sel);
+    return el ? el.getAttribute(name) : null;
+  };
+  return {
+    canonical: [...document.querySelectorAll('link[rel="canonical"]')].map((e) => e.href),
+    ogUrl: attr('meta[property="og:url"]'),
+    ogSiteName: attr('meta[property="og:site_name"]'),
+    ogLocale: attr('meta[property="og:locale"]'),
+    robots: attr('meta[name="robots"]'),
+    twTitle: attr('meta[name="twitter:title"]'),
+    twDesc: attr('meta[name="twitter:description"]'),
+    desc: attr('meta[name="description"]'),
+    manifest: [...document.querySelectorAll('link[rel="manifest"]')].map((e) => e.href),
+    title: document.title,
+  };
+}"""
+
+
+def run_meta(browser, errors):
+    """검색·공유 기본기 — head 메타, manifest, 404 페이지"""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    page = ctx.new_page()
+    console = []
+    page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type == "error" else None)
+    page.on("pageerror", lambda e: console.append("pageerror: " + str(e)))
+
+    page.goto(BASE, wait_until="networkidle")
+    page.wait_for_selector('body[data-ready="1"]', timeout=8000)
+    m = page.evaluate(META_JS)
+
+    check("canonical 1개", len(m["canonical"]) == 1, json.dumps(m["canonical"]))
+    check("canonical = 사이트 루트", m["canonical"] and m["canonical"][0] == "https://kult-archive.inkstone.workers.dev/", str(m["canonical"]))
+    check("og:url == canonical", m["ogUrl"] == (m["canonical"][0] if m["canonical"] else None), str(m["ogUrl"]))
+    check("og:site_name", m["ogSiteName"] == "kult-archive", str(m["ogSiteName"]))
+    check("og:locale", m["ogLocale"] == "ko_KR", str(m["ogLocale"]))
+    check("robots max-image-preview:large", bool(m["robots"]) and "max-image-preview:large" in m["robots"], str(m["robots"]))
+    check("twitter:title", bool(m["twTitle"]) and len(m["twTitle"]) >= 10, str(m["twTitle"]))
+    check("twitter:description", bool(m["twDesc"]) and len(m["twDesc"]) >= 10, str(m["twDesc"]))
+    dl = len(m["desc"] or "")
+    check("description 60~100자", 60 <= dl <= 100, f"{dl}자")
+    check("manifest 링크", len(m["manifest"]) == 1 and m["manifest"][0].endswith("/manifest.webmanifest"), str(m["manifest"]))
+
+    # manifest — 파일·content-type·아이콘 응답
+    r = ctx.request.get(BASE + "manifest.webmanifest")
+    ctype = r.headers.get("content-type", "")
+    check("manifest HTTP 200", r.status == 200, str(r.status))
+    check("manifest content-type", "manifest+json" in ctype, ctype)
+    man = {}
+    try:
+        man = r.json()
+        check("manifest JSON 파싱", True)
+    except Exception as e:  # noqa: BLE001
+        check("manifest JSON 파싱", False, str(e))
+    check("manifest start_url=/ · standalone", man.get("start_url") == "/" and man.get("display") == "standalone", json.dumps({k: man.get(k) for k in ("start_url", "display")}))
+    check("manifest theme/background #0a0c10", man.get("theme_color") == "#0a0c10" and man.get("background_color") == "#0a0c10")
+    bad_icons = []
+    sizes = []
+    for icon in man.get("icons", []):
+        ir = ctx.request.get(BASE + icon["src"])
+        if ir.status != 200:
+            bad_icons.append(f"{icon['src']}={ir.status}")
+        elif icon.get("type") == "image/png":
+            sizes.append(icon.get("sizes"))
+    check("manifest 아이콘 모두 200", len(man.get("icons", [])) >= 3 and not bad_icons, ", ".join(bad_icons))
+    check("manifest PNG 아이콘 180·192·512", {"180x180", "192x192", "512x512"}.issubset(set(sizes)), str(sizes))
+    check("manifest에 og.png 없음", all(i["src"] != "og.png" for i in man.get("icons", [])))
+
+    # 404 페이지
+    resp = page.goto(BASE + "nonexistent-xyz", wait_until="networkidle")
+    check("404 상태 코드", resp is not None and resp.status == 404, str(resp.status if resp else None))
+    check("404 제목", "페이지를 찾을 수 없습니다" in page.title(), page.title())
+    nf = page.evaluate("""() => ({
+      robots: (document.querySelector('meta[name="robots"]') || {}).content || "",
+      h1: (document.querySelector('h1') || {}).innerText || "",
+      links: [...document.querySelectorAll('main a')].map((a) => a.getAttribute('href')),
+      hasScript: document.querySelectorAll('script').length,
+      css: getComputedStyle(document.body).backgroundColor,
+    })""")
+    check("404 noindex", "noindex" in nf["robots"], nf["robots"])
+    check("404 링크 / · #archive · #lineage", all(x in nf["links"] for x in ["/", "/#archive", "/#lineage"]), str(nf["links"]))
+    check("404 공용 CSS 적용", nf["css"] not in ("", "rgba(0, 0, 0, 0)"), nf["css"])
+    check("404 스크립트 0", nf["hasScript"] == 0, str(nf["hasScript"]))
+    m404 = page.evaluate(OVERFLOW_JS)
+    check("[1280] 404 가로 오버플로 0", m404["scrollWidth"] <= m404["clientWidth"] + 1, json.dumps(m404))
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-404.png"))
+    check("스크린샷 desktop-404", (SHOTS / "desktop-1280x800-404.png").exists())
+
+    page.click('main a[href="/#archive"]')
+    page.wait_for_selector('body[data-ready="1"]', timeout=8000)
+    page.wait_for_timeout(300)
+    check("404 링크 → 단체 아카이브", page.eval_on_selector("#view-archive", "e => !e.hidden") and "#archive" in page.url, page.url)
+    # 문서 자체가 404라서 브라우저가 남기는 "Failed to load resource: 404" 한 줄은 정상
+    nf_console = [c for c in console if "Failed to load resource" not in c or "404" not in c]
+    check("404 페이지 콘솔 오류 0 (문서 404 로그 제외)", len(nf_console) == 0, " | ".join(nf_console[:3]))
+    ctx.close()
+
+    # 모바일 404
+    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    p2 = ctx2.new_page()
+    resp2 = p2.goto(BASE + "nonexistent-xyz", wait_until="networkidle")
+    check("[390] 404 상태 코드", resp2 is not None and resp2.status == 404)
+    o = p2.evaluate(OVERFLOW_JS)
+    check("[390] 404 가로 오버플로 0", o["scrollWidth"] <= o["clientWidth"] + 1, json.dumps(o))
+    wide = p2.evaluate(WIDE_JS)
+    check("[390] 404 뷰포트 밖 요소 0", len(wide) == 0, ", ".join(wide))
+    rows = p2.eval_on_selector_all(".nf-links a", "els => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size")
+    check("[390] 404 링크 세로 배치", rows == 4, str(rows))
+    p2.screenshot(path=str(SHOTS / "mobile-390x844-404.png"))
+    check("스크린샷 mobile-404", (SHOTS / "mobile-390x844-404.png").exists())
+    ctx2.close()
+
+
 def main():
     httpd = start_server()
     errors = []
@@ -814,6 +943,7 @@ def main():
             c1.close()
             c2 = run_mobile(browser, errors)
             c2.close()
+            run_meta(browser, errors)
             browser.close()
     finally:
         httpd.shutdown()

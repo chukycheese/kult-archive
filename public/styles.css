@@ -856,3 +856,23 @@ dialog#detail::backdrop { background: rgba(4, 6, 9, .78); backdrop-filter: blur(
   .quiz-next { flex: 1 1 100%; box-sizing: border-box; }
   .qr-src li { flex-wrap: wrap; gap: 2px 8px; }
 }
+
+/* ---------- 404 페이지 ---------- */
+.site-head.nf-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.nf-view { max-width: 1180px; margin: 0 auto; }
+.nf-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.nf-links a {
+  display: grid; gap: 5px; border: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface), var(--bg-soft));
+  padding: 16px 18px; color: var(--ink-dim);
+}
+.nf-links a:hover, .nf-links a:focus-visible { border-color: var(--brass-soft); color: var(--ink); }
+.nf-links strong { font-family: var(--f-display); font-size: 17px; font-weight: 600; color: var(--ink); }
+.nf-links span { font-size: 12.4px; color: var(--muted); }
+.site-foot .colophon a { border-bottom: none; }
+.site-foot .colophon a:hover { border-bottom: 1px solid var(--brass); }
+
+@media (max-width: 720px) {
+  .nf-links { grid-template-columns: minmax(0, 1fr); }
+  .nf-links a { padding: 14px 16px; }
+}

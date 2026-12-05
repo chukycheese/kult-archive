@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -877,4 +877,84 @@ test("퀴즈 점수 계산", () => {
   const items = [{ correctKey: "a" }, { correctKey: "b" }, { correctKey: "c" }];
   assert.equal(C.quizScore(items, [{ key: "a", ok: true }, { key: "x", ok: false }]), 1);
   assert.equal(C.quizScore(items, []), 0);
+});
+
+/* ---------- SEO 기본기 — canonical·OG·manifest·404 (#20) ---------- */
+const INDEX_HTML = await readFile(join(ROOT, "public/index.html"), "utf8");
+const NOT_FOUND_HTML = await readFile(join(ROOT, "public/404.html"), "utf8");
+const MANIFEST = await read("public/manifest.webmanifest");
+const WRANGLER = await readFile(join(ROOT, "wrangler.jsonc"), "utf8");
+const SITE = "https://kult-archive.inkstone.workers.dev/";
+const png = async (rel) => {
+  const buf = await readFile(join(ROOT, rel));
+  assert.equal(buf.subarray(12, 16).toString("latin1"), "IHDR", rel);
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+};
+
+test("head: canonical 1개 = og:url = 사이트 루트", () => {
+  const canon = [...INDEX_HTML.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
+  assert.equal(canon.length, 1);
+  assert.equal(canon[0], SITE);
+  const ogUrl = INDEX_HTML.match(/<meta property="og:url" content="([^"]+)">/);
+  assert.ok(ogUrl);
+  assert.equal(ogUrl[1], canon[0]);
+});
+
+test("head: robots·og:site_name·og:locale·twitter 명시", () => {
+  assert.match(INDEX_HTML, /<meta name="robots" content="index,follow,max-image-preview:large/);
+  assert.match(INDEX_HTML, /<meta property="og:site_name" content="kult-archive">/);
+  assert.match(INDEX_HTML, /<meta property="og:locale" content="ko_KR">/);
+  assert.match(INDEX_HTML, /<meta name="twitter:title" content="[^"]{10,}">/);
+  assert.match(INDEX_HTML, /<meta name="twitter:description" content="[^"]{10,}">/);
+});
+
+test("head: description 60~100자·식별어 앞배치", () => {
+  const desc = INDEX_HTML.match(/<meta name="description" content="([^"]+)">/)[1];
+  const len = [...desc].length;
+  assert.ok(len >= 60 && len <= 100, `길이 ${len}`);
+  assert.ok(desc.startsWith("국내 사이비·이단 40곳"), desc.slice(0, 30));
+});
+
+test("manifest: 필수 필드·start_url·표시 모드", () => {
+  assert.equal(MANIFEST.start_url, "/");
+  assert.equal(MANIFEST.scope, "/");
+  assert.equal(MANIFEST.display, "standalone");
+  assert.equal(MANIFEST.background_color, "#0a0c10");
+  assert.equal(MANIFEST.theme_color, "#0a0c10");
+  assert.ok(MANIFEST.name.includes("kult-archive"));
+  assert.ok(!JSON.stringify(MANIFEST).includes("chukycheese"));
+});
+
+test("manifest: 아이콘 파일 실재·선언 크기 일치·512 포함·og.png 미사용", async () => {
+  const sizes = [];
+  for (const icon of MANIFEST.icons) {
+    assert.notEqual(icon.src, "og.png");
+    const rel = `public/${icon.src}`;
+    const st = await stat(join(ROOT, rel)).catch(() => null);
+    assert.ok(st && st.isFile(), rel);
+    if (icon.type === "image/svg+xml") {
+      assert.equal(icon.sizes, "any");
+      continue;
+    }
+    const [dw, dh] = icon.sizes.split("x").map(Number);
+    const info = await png(rel);
+    assert.deepEqual([info.w, info.h], [dw, dh], rel);
+    sizes.push(info.w);
+  }
+  for (const s of [180, 192, 512]) assert.ok(sizes.includes(s), String(s));
+});
+
+test("404.html: noindex·절대 경로 링크·공용 CSS", () => {
+  assert.match(NOT_FOUND_HTML, /<meta name="robots" content="noindex,follow">/);
+  const links = [...NOT_FOUND_HTML.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+  for (const need of ["/", "/#archive", "/#lineage", "/styles.css"]) assert.ok(links.includes(need), need);
+  assert.ok(links.every((h) => h.startsWith("/")));
+  assert.ok(NOT_FOUND_HTML.includes("페이지를 찾을 수 없습니다"));
+  assert.ok(!/<script/.test(NOT_FOUND_HTML), "404는 스크립트 없이 그려져야 함");
+});
+
+test("wrangler: 404-page(하드 404), single-page-application 아님", () => {
+  assert.match(WRANGLER, /"not_found_handling"\s*:\s*"404-page"/);
+  assert.ok(!WRANGLER.includes("single-page-application"));
+  assert.match(WRANGLER, /"directory"\s*:\s*"\.\/public"/);
 });

@@ -675,9 +675,10 @@ for (const [name, re] of [
 
 /* ---------- 6. 외부 의존성 0 ---------- */
 const externalRefs = [...indexHtml.matchAll(/<(script|link|img)[^>]+(?:src|href)="([^"]+)"/g)]
+  .filter((m) => !/^<link rel="canonical"/.test(m[0])) // canonical은 불러오는 리소스가 아님
   .map((m) => m[2])
   .filter((u) => /^(https?:)?\/\//.test(u));
-externalRefs.length === 0 ? ok("외부 스크립트/스타일/이미지 0") : fail("외부 리소스", externalRefs.join(", "));
+externalRefs.length === 0 ? ok("외부 스크립트/스타일/이미지 0 (canonical 제외)") : fail("외부 리소스", externalRefs.join(", "));
 if (/@import\s+url\(/.test(await readFile(join(PUBLIC, "styles.css"), "utf8").catch(() => ""))) fail("CSS @import", "외부 폰트 등");
 else ok("CSS @import 없음");
 if (/fetch\(\s*["']https?:/.test(appJs)) fail("절대 URL fetch", "app.js");
@@ -726,6 +727,108 @@ if (ledeYear.length && ledeYear.every((y) => y === "1910") && firstNode && Strin
 const mysticStream = (lineage?.streams || []).find((s) => s.id === "mystic");
 if (mysticStream && !/1930년대/.test(mysticStream.name)) ok(`흐름 이름 연대 표기 — ${mysticStream.name}`);
 else fail("흐름 이름 연대 표기", mysticStream ? mysticStream.name : "mystic 흐름 없음");
+
+/* ---------- 10. 검색 기본기 — canonical·OG·manifest·404 ---------- */
+const canonicalLinks = [...indexHtml.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
+canonicalLinks.length === 1 ? ok("canonical 1개") : fail("canonical 개수", `${canonicalLinks.length}개 (1개여야 함)`);
+const canonical = canonicalLinks[0] || "";
+const SITE_ORIGIN = "https://kult-archive.inkstone.workers.dev";
+/^https:\/\/kult-archive\.inkstone\.workers\.dev\/$/.test(canonical)
+  ? ok(`canonical = ${canonical}`)
+  : fail("canonical URL", canonical || "없음 — 절대 URL·루트(끝 슬래시)여야 함");
+const ogUrl = (indexHtml.match(/<meta property="og:url" content="([^"]+)">/) || [])[1] || "";
+ogUrl && ogUrl === canonical ? ok("og:url == canonical") : fail("og:url", ogUrl ? `${ogUrl} ≠ ${canonical}` : "없음");
+for (const [name, re, want] of [
+  ["og:site_name", /<meta property="og:site_name" content="([^"]+)">/, "kult-archive"],
+  ["og:locale", /<meta property="og:locale" content="([^"]+)">/, "ko_KR"],
+  ["twitter:title", /<meta name="twitter:title" content="([^"]+)">/, null],
+  ["twitter:description", /<meta name="twitter:description" content="([^"]+)">/, null],
+]) {
+  const v = (indexHtml.match(re) || [])[1] || "";
+  const pass = want ? v === want : v.length > 10;
+  pass ? ok(`메타 ${name} — ${v.slice(0, 42)}${v.length > 42 ? "…" : ""}`) : fail("메타 태그", `${name} ${v ? `값 ${v}` : "없음"}`);
+}
+const robotsMeta = (indexHtml.match(/<meta name="robots" content="([^"]+)">/) || [])[1] || "";
+/\bindex\b/.test(robotsMeta) && /\bfollow\b/.test(robotsMeta) && robotsMeta.includes("max-image-preview:large")
+  ? ok(`robots — ${robotsMeta}`)
+  : fail("robots 메타", robotsMeta || "없음 (index,follow,max-image-preview:large 필요)");
+const desc = (indexHtml.match(/<meta name="description" content="([^"]+)">/) || [])[1] || "";
+const descLen = [...desc].length;
+descLen >= 60 && descLen <= 100
+  ? ok(`description ${descLen}자 (60~100)`)
+  : fail("description 길이", `${descLen}자 — 60~100자로 다시 써야 함`);
+if (desc.startsWith("국내 사이비·이단 40곳")) ok("description 앞부분에 식별어 배치");
+else fail("description 앞부분", desc.slice(0, 30));
+
+const manifestHref = (indexHtml.match(/<link rel="manifest" href="([^"]+)">/) || [])[1] || "";
+manifestHref ? ok(`manifest 링크 — ${manifestHref}`) : fail("manifest 링크", "index.html에 없음");
+const manifestRaw = await readFile(join(PUBLIC, "manifest.webmanifest"), "utf8").catch(() => "");
+let manifest = null;
+try {
+  manifest = manifestRaw ? JSON.parse(manifestRaw) : null;
+} catch (e) {
+  fail("manifest JSON", e.message);
+}
+if (!manifestRaw) fail("manifest.webmanifest", "파일 없음");
+else if (manifest) {
+  for (const [field, want] of [
+    ["name", null], ["short_name", null], ["start_url", "/"], ["scope", "/"],
+    ["display", "standalone"], ["background_color", "#0a0c10"], ["theme_color", "#0a0c10"],
+  ]) {
+    const v = manifest[field] || "";
+    const pass = want ? v === want : typeof v === "string" && v.length > 0;
+    pass ? ok(`manifest ${field}`) : fail("manifest 필드", `${field} ${v ? `값 ${v}` : "없음"}`);
+  }
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+  icons.length >= 3 ? ok(`manifest icons ${icons.length}개`) : fail("manifest icons", `${icons.length}개`);
+  const iconPngSizes = new Set();
+  let hasSvg = false;
+  for (const icon of icons) {
+    const src = String(icon.src || "");
+    if (!src) { fail("manifest icon src", "빈 값"); continue; }
+    if (src === "og.png") { fail("manifest icon", "og.png를 아이콘으로 쓰면 안 됨"); continue; }
+    const st = await stat(join(PUBLIC, src)).catch(() => null);
+    if (!st || !st.isFile()) { fail("manifest icon 파일", `${src} 없음`); continue; }
+    if (icon.type === "image/svg+xml") {
+      hasSvg = true;
+      icon.sizes === "any" ? ok(`manifest icon ${src} (any)`) : fail("manifest icon sizes", `${src} — svg는 any`);
+      continue;
+    }
+    const info = await pngInfo(src);
+    if (!info) { fail("manifest icon PNG", `${src} PNG 아님/없음`); continue; }
+    const declared = String(icon.sizes || "").split(/\s+/)[0];
+    const [dw, dh] = declared.split("x").map(Number);
+    if (dw === info.w && dh === info.h) {
+      iconPngSizes.add(`${info.w}`);
+      ok(`manifest icon ${src} = ${info.w}×${info.h}`);
+    } else {
+      fail("manifest icon 크기", `${src} 선언 ${declared} ≠ 실제 ${info.w}×${info.h}`);
+    }
+  }
+  iconPngSizes.has("192") && iconPngSizes.has("512") && iconPngSizes.has("180")
+    ? ok("manifest PNG 아이콘 180·192·512 존재")
+    : fail("manifest 아이콘 크기 세트", [...iconPngSizes].join(","));
+  hasSvg ? ok("manifest SVG 아이콘 포함") : fail("manifest icon", "favicon.svg 없음");
+}
+
+const notFoundHtml = await readFile(join(PUBLIC, "404.html"), "utf8").catch(() => "");
+if (!notFoundHtml) fail("404.html", "파일 없음");
+else {
+  /<meta name="robots" content="noindex/.test(notFoundHtml) ? ok("404.html noindex") : fail("404.html", "noindex 메타 없음");
+  const nfLinks = [...notFoundHtml.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
+  for (const need of ["/", "/#archive", "/#lineage"]) {
+    nfLinks.includes(need) ? ok(`404.html 링크 ${need}`) : fail("404.html 링크", `${need} 없음`);
+  }
+  nfLinks.every((h) => h.startsWith("/")) ? ok("404.html 링크는 모두 절대 경로") : fail("404.html 링크", nfLinks.filter((h) => !h.startsWith("/")).join(", "));
+  notFoundHtml.includes("페이지를 찾을 수 없습니다") ? ok("404.html 본문 문구") : fail("404.html 본문", "'페이지를 찾을 수 없습니다' 없음");
+  /<link rel="stylesheet" href="\/styles\.css">/.test(notFoundHtml) ? ok("404.html 공용 CSS") : fail("404.html CSS", "/styles.css 아님");
+}
+if (/"not_found_handling"\s*:\s*"404-page"/.test(wranglerRaw)) ok('wrangler not_found_handling = "404-page"');
+else fail("wrangler not_found_handling", "404-page 아님");
+if (/"single-page-application"/.test(wranglerRaw)) fail("wrangler not_found_handling", "single-page-application은 소프트 404를 만든다");
+else ok("wrangler 소프트 404 설정 없음");
+if (/"directory"\s*:\s*"\.\/public"/.test(wranglerRaw)) ok("wrangler assets.directory = ./public");
+else fail("wrangler assets.directory", "./public 아님");
 
 /* ---------- 출력 ---------- */
 const width = 58;
