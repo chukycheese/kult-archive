@@ -352,13 +352,34 @@ if (fronts) {
   const LINK_IDS = new Set((fronts.linkTypes || []).map((l) => l.id));
   const CERT_IDS = new Set(Object.keys(fronts.certainties || {}));
   FIELD_IDS.size >= 6 ? ok(`도감 분야 ${FIELD_IDS.size}종`) : fail("도감 분야", String(FIELD_IDS.size));
-  LINK_IDS.size === 4 ? ok(`도감 관계 유형 ${LINK_IDS.size}종`) : fail("도감 관계 유형", String(LINK_IDS.size));
+  LINK_IDS.size === 5 ? ok(`도감 관계 유형 ${LINK_IDS.size}종`) : fail("도감 관계 유형", String(LINK_IDS.size));
+  LINK_IDS.has("offshoot") ? ok("도감 관계 유형 '아류·분파'") : fail("도감 관계 유형", "offshoot 누락");
   ["A", "B", "C", "D"].every((k) => CERT_IDS.has(k)) ? ok("도감 근거 수준 A~D") : fail("도감 근거 수준", "A~D 누락");
   if (!fronts.notice || fronts.notice.length < 60) fail("도감 안내문", "notice");
   else if (!/판결|법적/.test(fronts.notice)) fail("도감 안내문", "법적 구분 없음");
   else ok("도감 안내문(관계 유형·근거 구분)");
   if (!fronts.caution || fronts.caution.length < 40 || !/판결/.test(fronts.caution)) fail("도감 주의문", "caution");
-  else ok("도감 주의문(판결·수사 구분)");
+  else if (!/아류/.test(fronts.caution)) fail("도감 주의문", "아류 구분 없음");
+  else ok("도감 주의문(판결·수사·아류 구분)");
+  if (!fronts.notice || !/아류/.test(fronts.notice)) fail("도감 안내문", "아류 관계 유형 설명 없음");
+  if (!fronts.offshootNote || fronts.offshootNote.length < 200) fail("도감 아류 설명", String((fronts.offshootNote || "").length));
+  else if (!/추정/.test(fronts.offshootNote) || !/\d/.test(fronts.offshootNote)) fail("도감 아류 설명", "추정·수치 구분 없음");
+  else ok("도감 아류 설명(규모 추정·집계 차이)");
+  if (!Array.isArray(fronts.offshootSources) || fronts.offshootSources.length < 2) fail("도감 아류 설명 출처", String((fronts.offshootSources || []).length));
+  else {
+    for (const s of fronts.offshootSources) {
+      if (!s.outlet || !s.title || !isUrl(s.url)) fail("도감 아류 설명 출처 필드", JSON.stringify(s));
+    }
+    ok(`도감 아류 설명 출처 ${fronts.offshootSources.length}건`);
+  }
+  const offshoots = groups.filter((g) => g.relation === "offshoot");
+  offshoots.length >= 5 ? ok(`도감 아류·분파 ${offshoots.length}곳`) : fail("도감 아류·분파", String(offshoots.length));
+  const offOrgs = new Set(offshoots.map((g) => g.orgId));
+  offOrgs.size >= 2 ? ok(`도감 아류 모체 ${offOrgs.size}곳`) : fail("도감 아류 모체", String(offOrgs.size));
+  for (const g of offshoots) {
+    if (!g.caution || g.caution.length < 20) fail(`도감 아류 주의문 ${g.id}`, String((g.caution || "").length));
+    if (!/아류|분파|갈라|탈퇴|계보|설립/.test(String(g.link || ""))) fail(`도감 아류 계보 문구 ${g.id}`, String(g.link || "").slice(0, 40));
+  }
 
   const BLOCKED_OUTLETS = ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파뉴스", "민들레"];
   const ids = new Set();

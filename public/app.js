@@ -393,7 +393,13 @@
     if (!data) return;
     var notice = $("#front-notice-body");
     if (notice && !notice.getAttribute("data-ready")) {
-      notice.innerHTML = esc(data.notice) + '<span class="front-scope">' + esc(data.scope) + "</span>";
+      notice.innerHTML = esc(data.notice) +
+        (data.offshootNote ? '<p class="front-offshoot"><strong>아류·분파</strong> ' + esc(data.offshootNote) +
+          ((data.offshootSources && data.offshootSources.length) ? '<span class="front-offshoot-src">근거 · ' +
+            data.offshootSources.map(function (s) {
+              return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.outlet) + " — " + esc(s.title) + "</a>";
+            }).join(" · ") + "</span>" : "") + "</p>" : "") +
+        '<span class="front-scope">' + esc(data.scope) + "</span>";
       notice.setAttribute("data-ready", "1");
     }
     var legend = $("#front-legend");
@@ -1222,7 +1228,7 @@
 
     var frontsOfOrg = (state.fronts ? state.fronts.groups : []).filter(function (g) { return g.orgId === item.id; });
     if (frontsOfOrg.length) {
-      html += "<h3>위장·유관 기관 <span class=\"n\">" + frontsOfOrg.length + "곳</span></h3><ul class=\"front-org-list\">" +
+      html += "<h3>위장·유관·아류 기관 <span class=\"n\">" + frontsOfOrg.length + "곳</span></h3><ul class=\"front-org-list\">" +
         frontsOfOrg.map(function (g) {
           var lt = frontLinkOf(g.relation);
           return "<li><button type=\"button\" class=\"linkish\" data-front=\"" + esc(g.id) + "\">" + esc(g.name) + "</button> " +
