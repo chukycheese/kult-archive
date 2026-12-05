@@ -98,13 +98,19 @@
     return best;
   }
 
+  /* 사건 상태는 문자열을 보고 '진행 중'을 추측하지 않고, 사건마다 적힌 open(현재 재판이 진행 중인가)으로 판정한다.
+     1심 선고는 '확정'도 '재판 중'도 아닌 별도 단계로 두고, 항소·확정 여부는 사건 note에 적는다. */
   function courtState(item) {
     var cases = Array.isArray(item.cases) ? item.cases : [];
     var hasFinal = cases.some(function (c) { return c.state === "확정" || c.state === "해산확정"; });
-    var hasPending = cases.some(function (c) { return c.state === "진행중" || c.state === "1심" || c.state === "기소"; });
+    var hasPending = cases.some(function (c) { return c.open === true; });
+    var hasFirstInstance = cases.some(function (c) { return c.state === "1심"; });
     var hasAcquittal = cases.some(function (c) { return c.state === "무죄"; });
-    var label = hasPending ? "재판 중" : hasFinal ? "확정 판결" : hasAcquittal ? "무죄·미규명" : "형사 기록 없음";
-    return { hasFinal: hasFinal, hasPending: hasPending, hasAcquittal: hasAcquittal, label: label };
+    var label = hasPending ? "재판 중"
+      : hasFirstInstance ? "1심 선고"
+      : hasFinal ? "확정 판결"
+      : hasAcquittal ? "무죄·미규명" : "형사 기록 없음";
+    return { hasFinal: hasFinal, hasPending: hasPending, hasFirstInstance: hasFirstInstance, hasAcquittal: hasAcquittal, label: label };
   }
 
   function traditionOf(item) {
@@ -130,8 +136,9 @@
       if (opts.court && opts.court !== "all") {
         var st = courtState(item);
         if (opts.court === "final" && !st.hasFinal) return false;
+        if (opts.court === "first" && !st.hasFirstInstance) return false;
         if (opts.court === "pending" && !st.hasPending) return false;
-        if (opts.court === "clear" && (st.hasFinal || st.hasPending)) return false;
+        if (opts.court === "clear" && (st.hasFinal || st.hasPending || st.hasFirstInstance)) return false;
       }
       if (opts.q && !matchesQuery(item, opts.q)) return false;
       return true;

@@ -114,18 +114,33 @@ if (orgs) {
       if (!isDate(c.date)) fail(`사건 날짜 ${tag}`, c.date);
       if (!states.has(c.state)) fail(`사건 상태 ${tag}`, c.state);
       if (!c.title || !c.result) fail(`사건 필드 ${tag}`, c.title || "");
+      /* 상태를 문자열로 추측하지 않고 open으로 판정한다 — 재판 단계 상태에는 open 필수. */
+      if (c.open !== undefined && typeof c.open !== "boolean") fail(`사건 open 형식 ${tag}`, String(c.open));
+      if (["1심", "수사", "진행중", "기소"].includes(c.state) && typeof c.open !== "boolean") {
+        fail(`사건 open 누락 ${tag}`, `${c.date} ${c.state} — 재판 단계 상태에는 open이 필요`);
+      }
+      /* 오래된 미확정 사건은 확인 시점을 사건 note에 남긴다. */
+      if (c.open === true) {
+        const t = Date.parse(c.date.length === 7 ? c.date + "-01" : c.date);
+        if (Number.isFinite(t) && Date.now() - t > 365 * 24 * 3600 * 1000) {
+          if (!/기준|확인/.test(String(c.note || ""))) fail(`미확정 사건 확인 시점 없음 ${tag}`, `${c.date} ${c.title}`);
+        }
+      }
     }
     if (!Array.isArray(o.doctrine) && list.indexOf(o) !== -1) warn(`교리 목록 없음 ${tag}`, "");
   }
   for (const o of [...list, ...appendix]) orgIds.add(o.id);
 
   const withFinal = list.filter((o) => (o.cases || []).some((c) => c.state === "확정" || c.state === "해산확정")).length;
-  const withPending = list.filter((o) => (o.cases || []).some((c) => ["진행중", "1심", "기소"].includes(c.state))).length;
+  const withFirst = list.filter((o) => (o.cases || []).some((c) => c.state === "1심")).length;
+  const withPending = list.filter((o) => (o.cases || []).some((c) => c.open === true)).length;
+  const openTagged = list.flatMap((o) => (o.cases || []).filter((c) => typeof c.open === "boolean")).length;
   const withCatholic = list.filter((o) => (o.catholicRulings || []).length > 0);
   withCatholic.length >= 1 && withCatholic.every((o) => !(o.denomRulings || []).length)
     ? ok(`천주교 교령·공문 사례 ${withCatholic.length}건 (개신교 결의와 분리)`)
     : fail("천주교 교령·공문 사례", String(withCatholic.length));
-  checks.push({ name: `확정 판결 단체 ${withFinal} / 재판 중 단체 ${withPending}`, pass: withFinal > 0 && withPending > 0 });
+  checks.push({ name: `확정 판결 단체 ${withFinal} / 1심 선고 단체 ${withFirst} / 재판 중 단체 ${withPending}`, pass: withFinal > 0 && withFirst > 0 && withPending > 0 });
+  ok(`사건 open 필드 ${openTagged}건 — 재판 단계 상태 누락 0, 재판 중 ${withPending}곳`);
 
   /* ---------- 2. 계보 ---------- */
   if (lineage) {
@@ -697,6 +712,20 @@ if (!/data\/front-groups\.json/.test(appJs)) fail("앱 도감 데이터 로드",
 else ok("앱이 도감 데이터를 불러옴");
 if (!/<html lang="ko">/.test(indexHtml)) fail("html lang", "ko 아님");
 else ok('html lang="ko"');
+
+/* ---------- 9. 사건 상태·연대 표기 정합성 ---------- */
+if (indexHtml.includes('value="first"')) ok("법원 기록 필터에 '1심 선고' 단계 존재");
+else fail("법원 기록 필터", "1심 선고(first) 단계 누락");
+const ledeYear = (indexHtml.match(/(\d{4})년대 신비주의/g) || []).map((m) => m.slice(0, 4));
+const firstNode = (lineage?.nodes || []).filter((n) => (n.year || "").startsWith("19")).sort((a, b) => String(a.year).localeCompare(String(b.year)))[0];
+if (ledeYear.length && ledeYear.every((y) => y === "1910") && firstNode && String(firstNode.year).startsWith("1910")) {
+  ok(`연대 표기 일치 — 메타·lede ${ledeYear[0]}년대 = 계보 첫 노드 ${firstNode.label} (${firstNode.year})`);
+} else {
+  fail("연대 표기 불일치", `메타·lede ${ledeYear.join(",") || "없음"} · 계보 첫 노드 ${firstNode ? firstNode.year : "없음 "}`);
+}
+const mysticStream = (lineage?.streams || []).find((s) => s.id === "mystic");
+if (mysticStream && !/1930년대/.test(mysticStream.name)) ok(`흐름 이름 연대 표기 — ${mysticStream.name}`);
+else fail("흐름 이름 연대 표기", mysticStream ? mysticStream.name : "mystic 흐름 없음");
 
 /* ---------- 출력 ---------- */
 const width = 58;
