@@ -248,7 +248,7 @@ test("계통 구분", () => {
   assert.equal(C.traditionOf(byId.jeungsando), "비기독교");
   assert.equal(C.traditionOf(byId.danworld), "비기독교");
   const ids = C.filterItems(orgs.orgs, { tradition: "비기독교" }).map((o) => o.id).sort();
-  assert.deepEqual(ids, ["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo", "yeongche"]);
+  assert.deepEqual(ids, ["daesoon", "danworld", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]);
   assert.ok(!C.filterItems(orgs.orgs, { tradition: "기독교" }).some((o) => o.tradition !== "기독교"));
 });
 
@@ -265,7 +265,7 @@ test("비기독교 단체는 교단 규정 필터에서 제외", () => {
 
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 33);
+  assert.equal(orgs.orgs.length, 40);
   assert.equal(orgs.appendix.length, 0, "부록은 본편으로 승격");
   for (const id of ["damission", "choetaemin", "pyeonggang", "berea", "bigfaith"]) {
     assert.ok(byId[id], id + " 승격");
@@ -416,7 +416,7 @@ test("거점 필터: 흐름·계통·종류", () => {
   const guwon = C.filterLocations(locations.features, lookup, { stream: "guwonpa" });
   assert.deepEqual(guwon.map((f) => f.properties.orgId).sort(), ["gbcc", "gnl", "lwm"]);
   const nonChristian = C.filterLocations(locations.features, lookup, { tradition: "비기독교" });
-  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "danworld", "jeungsando", "sgi", "tenrikyo", "yeongche"]);
+  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "danworld", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]);
   const gi = C.filterLocations(locations.features, lookup, { stream: "gi" });
   assert.deepEqual(gi.map((f) => f.properties.id), ["danworld-hq"], "단월드 본사");
 });
@@ -450,8 +450,8 @@ test("CSV 내보내기 = 저장된 locations.csv", async () => {
 });
 
 /* ---------- 표식 도식 ---------- */
-test("표식: 33개 단체 · art 함수 존재", () => {
-  assert.equal(symbols.symbols.length, 33);
+test("표식: 40개 단체 · art 함수 존재", () => {
+  assert.equal(symbols.symbols.length, 40);
   const orgIds = new Set(orgs.orgs.map((o) => o.id));
   for (const id of orgIds) assert.ok(symbols.symbols.some((s) => s.orgId === id), id + " 표식 항목 없음");
   for (const s of symbols.symbols) {
@@ -537,7 +537,7 @@ test("표식: 다락방(세계복음화전도협회) 원형 씰 도식", () => {
   assert.match(darakbang.marks[0].label, /세계복음화전도협회/);
   assert.match(darakbang.official.url, /weea\.kr/);
   assert.ok(darakbang.meanings.some((m) => /익투스/.test(m)), "익투스 서술");
-  assert.match(symbols.scope, /33개 단체/);
+  assert.match(symbols.scope, /40개 단체/);
   assert.ok(!/다락방/.test(symbols.scope), "다락방은 제외 목록에서 빠져야 함");
   const svg = SymArt.render(darakbang.marks[0], 96);
   assert.ok(svg.length > 500, "도식이 그려져야 함");
@@ -716,8 +716,8 @@ const tacticsByGroup = await read("public/data/tactics-by-group.json");
 const quizGroups = tacticsByGroup.groups;
 const quizSigs = quizGroups.flatMap((g) => g.signatures.map((s) => ({ ...s, org: g.org })));
 
-test("감별 신호: 단체 15곳 · orgs.json 연결", () => {
-  assert.equal(quizGroups.length, 15);
+test("감별 신호: 단체 22곳 · orgs.json 연결", () => {
+  assert.equal(quizGroups.length, 22);
   const ids = quizGroups.map((g) => g.org);
   assert.equal(new Set(ids).size, ids.length, "org 중복 없음");
   for (const g of quizGroups) {
