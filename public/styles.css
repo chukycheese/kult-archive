@@ -34,6 +34,7 @@ body {
   --sage: #86ab96;
   --slate: #8090a2;
   --violet: #9b8ac4;
+  --plum: #b08fa8;
   --f-display: "Noto Serif CJK KR", "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
   --f-body: "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --f-mono: "Noto Sans Mono CJK KR", ui-monospace, "SFMono-Regular", "Menlo", monospace;
@@ -254,6 +255,7 @@ main { max-width: 1180px; margin: 0 auto; }
 .badge.low { color: var(--sage); border-color: rgba(134, 171, 150, .45); background: rgba(134, 171, 150, .08); }
 .badge.none { color: var(--slate); border-color: var(--line); background: var(--bg-soft); }
 .badge.neutral { color: var(--brass); border-color: rgba(200, 164, 92, .45); background: rgba(200, 164, 92, .08); font-weight: 600; }
+.badge.off { color: var(--plum); border-color: rgba(176, 143, 168, .45); background: rgba(176, 143, 168, .08); }
 .badge-set { display: inline-flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .matrix-note { margin-top: 10px; font-size: 12px; color: var(--muted); }
 .matrix-note p { margin: 0; }
@@ -665,6 +667,14 @@ dialog#detail::backdrop { background: rgba(4, 6, 9, .78); backdrop-filter: blur(
 .front-notice summary span { color: var(--muted); font-weight: 400; font-size: 11.3px; }
 .front-notice-body { padding: 0 15px 12px; line-height: 1.75; color: var(--ink-dim); }
 .front-notice-body .front-scope { display: block; margin-top: 6px; font-size: 11.3px; color: var(--muted); }
+.front-notice-body .front-offshoot {
+  margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 2px solid var(--plum);
+  background: var(--surface); font-size: 11.9px; color: var(--ink-dim);
+}
+.front-notice-body .front-offshoot strong { color: var(--plum); }
+.front-notice-body .front-offshoot-src { display: block; margin-top: 7px; font-size: 10.9px; color: var(--muted); line-height: 1.6; }
+.front-notice-body .front-offshoot-src a { color: var(--muted); border-bottom: 1px dotted var(--brass-soft); }
+.front-notice-body .front-offshoot-src a:hover { color: var(--ink); }
 #ff-field { margin-bottom: 8px; }
 #ff-link { margin-bottom: 14px; }
 .front-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
@@ -678,6 +688,7 @@ dialog#detail::backdrop { background: rgba(4, 6, 9, .78); backdrop-filter: blur(
 .front-card.lt-alleged::before { background: var(--amber); }
 .front-card.lt-corporate::before { background: var(--slate); }
 .front-card.lt-school::before { background: var(--violet); }
+.front-card.lt-offshoot::before { background: var(--plum); }
 .front-card:hover, .front-card:focus-visible { border-color: var(--brass-soft); transform: translateY(-1px); }
 .front-card:focus-visible { outline-offset: 1px; }
 .front-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }

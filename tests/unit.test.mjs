@@ -586,7 +586,7 @@ const frontIds = (ids) => C.filterFrontGroups(frontGroups, { orgLookup: byId, q:
 const frontByOrg = (orgId) => C.filterFrontGroups(frontGroups, { orgLookup: byId, org: orgId }).map((g) => g.id);
 
 test("도감: 규모·모체 연결·id", () => {
-  assert.equal(frontGroups.length, 34);
+  assert.equal(frontGroups.length, 41);
   const ids = frontGroups.map((g) => g.id);
   assert.equal(new Set(ids).size, ids.length, "id 중복");
   assert.ok(new Set(frontGroups.map((g) => g.orgId)).size >= 7);
@@ -610,7 +610,7 @@ test("도감: 규모·모체 연결·id", () => {
 test("도감: 분야·관계 유형 정의", () => {
   const fieldIds = new Set(fronts.fields.map((f) => f.id));
   const linkIds = new Set(fronts.linkTypes.map((l) => l.id));
-  assert.deepEqual([...linkIds].sort(), ["alleged", "corporate", "disclosed", "school"]);
+  assert.deepEqual([...linkIds].sort(), ["alleged", "corporate", "disclosed", "offshoot", "school"]);
   assert.ok(fieldIds.has("education") && fieldIds.has("media") && fieldIds.has("volunteer"));
   assert.deepEqual(Object.keys(fronts.certainties).sort(), ["A", "B", "C", "D"]);
   assert.match(fronts.notice, /공식 산하·유관|법적/);
@@ -643,8 +643,8 @@ test("도감 필터: 분야·모체·관계 유형", () => {
   const edu = C.filterFrontGroups(frontGroups, { orgLookup: byId, field: "education" }).map((g) => g.id);
   assert.equal(edu.length, 13);
   assert.ok(edu.includes("sunmoon") && edu.includes("rutc") && edu.includes("br-brain"));
-  assert.equal(frontByOrg("scj").length, 7);
-  assert.equal(frontByOrg("ffwpu").length, 8);
+  assert.equal(frontByOrg("scj").length, 12);
+  assert.equal(frontByOrg("ffwpu").length, 9);
   assert.equal(frontByOrg("gnl").length, 6);
   const alleged = C.filterFrontGroups(frontGroups, { orgLookup: byId, link: "alleged" }).map((g) => g.id);
   assert.equal(alleged.length, 7);
@@ -669,6 +669,37 @@ test("도감: 개별 항목의 근거·주의 문구", () => {
   assert.equal(byIdFront["asez-star"].relation, "disclosed");
   assert.match(byIdFront.weloveu.link, /새생명복지회/);
   assert.match(byIdFront.segye.link, /유지재단/);
+});
+
+test("도감: 아류·분파 계보", () => {
+  const offshoots = frontGroups.filter((g) => g.relation === "offshoot");
+  assert.equal(offshoots.length, 7);
+  assert.deepEqual([...new Set(offshoots.map((g) => g.orgId))].sort(), ["cheonbu", "ffwpu", "scj"]);
+  const ids = C.filterFrontGroups(frontGroups, { orgLookup: byId, link: "offshoot" }).map((g) => g.id).sort();
+  assert.deepEqual(ids, ["cheonbu-eden", "ffwpu-sanctuary", "scj-baekgwanseok", "scj-choiwoopyeong", "scj-jeunggeo", "scj-mujigae", "scj-sungsan"]);
+  for (const g of offshoots) {
+    assert.ok(g.caution && g.caution.length >= 20, g.id + " caution");
+    assert.ok(g.signals.length >= 2, g.id + " signals");
+  }
+  const byIdFront = Object.fromEntries(frontGroups.map((g) => [g.id, g]));
+  assert.equal(byIdFront["scj-mujigae"].certainty, "B");
+  assert.match(byIdFront["scj-mujigae"].link, /아류/);
+  assert.equal(byIdFront["scj-jeunggeo"].certainty, "B");
+  assert.equal(byIdFront["scj-sungsan"].certainty, "C");
+  assert.match(byIdFront["scj-sungsan"].caution, /2020/);
+  assert.equal(byIdFront["scj-baekgwanseok"].orgId, "scj");
+  assert.equal(byIdFront["scj-choiwoopyeong"].orgId, "scj");
+  assert.equal(byIdFront["ffwpu-sanctuary"].orgId, "ffwpu");
+  assert.match(byIdFront["ffwpu-sanctuary"].caution, /인정하지 않습니다/);
+  assert.equal(byIdFront["cheonbu-eden"].orgId, "cheonbu");
+  assert.match(byIdFront["cheonbu-eden"].link, /천부교/);
+  assert.match(fronts.offshootNote, /120~150/);
+  assert.match(fronts.offshootNote, /추정/);
+  assert.equal(fronts.offshootSources.length, 4);
+  assert.ok(fronts.offshootSources.some((s) => s.url.includes("D7Lp4_ghGjQ")));
+  assert.ok(fronts.offshootSources.some((s) => s.url.includes("19990513005004")));
+  assert.ok(frontIds("무지개").includes("scj-mujigae"));
+  assert.ok(frontIds("신천지").includes("scj-sungsan"));
 });
 
 test("도감: 제외 매체 출처 없음", () => {
