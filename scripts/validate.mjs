@@ -182,6 +182,87 @@ if (orgs) {
     }
   }
 
+  /* ---------- 3.1 2026년 교단 총회 결의 ---------- */
+  const DR_BODIES = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총", "예하성"]);
+  const DR_STATUS = new Set(["결의", "진행", "해지", "유지"]);
+  const BANNED_2026 = ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파", "민들레"];
+  const orgById = new Map([...(orgs?.orgs || []), ...(orgs?.appendix || [])].map((o) => [o.id, o]));
+
+  /* 단체 카드의 교단 결의에 선택적으로 붙는 회기(session) 값 검사 */
+  let sessionBad = 0;
+  for (const o of [...(orgs?.orgs || []), ...(orgs?.appendix || [])]) {
+    for (const r of o.denomRulings || []) {
+      if (r.session !== undefined && !Number.isInteger(r.session)) sessionBad++;
+    }
+  }
+  sessionBad === 0 ? ok("단체 교단 결의 회기 값 정수") : fail("단체 교단 결의 회기", String(sessionBad));
+
+  if (!rulings?.denomRulings) fail("2026년 결의 데이터", "denomRulings 없음");
+  else {
+    const dr = rulings.denomRulings;
+    const items = dr.items || [];
+    items.length >= 10 ? ok(`2026년 교단 결의 ${items.length}건`) : fail("2026년 교단 결의 수", String(items.length));
+    if (!dr.note || dr.note.length < 40) fail("2026년 결의 안내문", "note");
+    else ok("2026년 결의 안내문(교단 판단 명시)");
+    const ids = new Set();
+    let linked = 0;
+    for (const it of items) {
+      const tag = it.id || it.subject || "(id 없음)";
+      if (!it.id) fail("2026 결의 id 누락", tag);
+      if (ids.has(it.id)) fail("2026 결의 id 중복", it.id);
+      ids.add(it.id);
+      if (!DR_BODIES.has(it.body)) fail(`2026 결의 교단명 ${tag}`, String(it.body));
+      if (!Number.isInteger(it.session)) fail(`2026 결의 회기 ${tag}`, String(it.session));
+      if (!isDate(it.date)) fail(`2026 결의 날짜 ${tag}`, String(it.date));
+      if (!it.subject || it.subject.length < 2) fail(`2026 결의 대상 ${tag}`, String(it.subject || ""));
+      if (!(rulings.levels || []).some((l) => l.id === it.level)) fail(`2026 결의 수위 ${tag}`, String(it.level));
+      if (!DR_STATUS.has(it.status)) fail(`2026 결의 상태 ${tag}`, String(it.status));
+      if (!it.decision || it.decision.length < 15) fail(`2026 결의 문구 부족 ${tag}`, String((it.decision || "").length));
+      if (!Array.isArray(it.sources) || it.sources.length === 0) fail(`2026 결의 출처 없음 ${tag}`, "sources");
+      for (const s of it.sources || []) {
+        if (!s.outlet || !s.title) fail(`2026 결의 출처 필드 ${tag}`, JSON.stringify(s).slice(0, 50));
+        if (!isUrl(s.url)) fail(`2026 결의 출처 URL ${tag}`, String(s.url));
+        if (s.date && !isDate(s.date)) fail(`2026 결의 출처 날짜 ${tag}`, String(s.date));
+        for (const banned of BANNED_2026) if (String(s.outlet).includes(banned) || String(s.url).includes(banned)) fail(`2026 결의 제외 매체 ${tag}`, s.outlet);
+      }
+      if (it.orgId) {
+        const org = orgById.get(it.orgId);
+        if (!org) fail(`2026 결의 단체 참조 ${tag}`, it.orgId);
+        else if (it.inMatrix !== false) {
+          const year = Number(String(it.date).slice(0, 4));
+          const match = (org.denomRulings || []).find((r) => r.body === it.body && r.year === year);
+          if (!match) fail(`2026 결의-단체 카드 불일치 ${tag}`, `${it.orgId} ${it.body} ${year}`);
+          else if (match.level !== it.level) fail(`2026 결의-단체 카드 수위 불일치 ${tag}`, `${match.level} ≠ ${it.level}`);
+          else linked++;
+        }
+      }
+    }
+    linked >= 3 ? ok(`2026 결의-단체 카드 연결 ${linked}건`) : fail("2026 결의-단체 카드 연결", String(linked));
+
+    const up = rulings.upcoming || [];
+    up.length >= 3 ? ok(`계류·예고 안건 ${up.length}건`) : fail("계류·예고 안건", String(up.length));
+    for (const u of up) {
+      const tag = u.subject || "(대상 없음)";
+      if (!DR_BODIES.has(u.body)) fail(`계류 교단명 ${tag}`, String(u.body));
+      if (!Number.isInteger(u.session)) fail(`계류 회기 ${tag}`, String(u.session));
+      if (!u.subject || !u.due || !u.note || u.note.length < 20) fail(`계류 필드 ${tag}`, JSON.stringify(u).slice(0, 60));
+      if (!Array.isArray(u.sources) || !u.sources.length) fail(`계류 출처 없음 ${tag}`, "sources");
+      for (const s of u.sources || []) if (!isUrl(s.url) || !s.outlet || !s.title) fail(`계류 출처 ${tag}`, String(s.url));
+    }
+
+    const other = rulings.otherDecisions || [];
+    other.length >= 3 ? ok(`같은 총회 부수 결정 ${other.length}건`) : fail("같은 총회 부수 결정", String(other.length));
+    for (const o of other) {
+      const tag = o.subject || "(대상 없음)";
+      if (!DR_BODIES.has(o.body)) fail(`부수 결정 교단명 ${tag}`, String(o.body));
+      if (!Number.isInteger(o.session)) fail(`부수 결정 회기 ${tag}`, String(o.session));
+      if (!isDate(o.date)) fail(`부수 결정 날짜 ${tag}`, String(o.date));
+      if (!o.subject || !o.text || o.text.length < 15) fail(`부수 결정 필드 ${tag}`, JSON.stringify(o).slice(0, 60));
+      if (!Array.isArray(o.sources) || !o.sources.length) fail(`부수 결정 출처 없음 ${tag}`, "sources");
+      for (const s of o.sources || []) if (!isUrl(s.url) || !s.outlet || !s.title) fail(`부수 결정 출처 ${tag}`, String(s.url));
+    }
+  }
+
   /* ---------- 4. 포교 수법 ---------- */
   if (tactics) {
     (tactics.funnel || []).length === 4 ? ok("포교 4단계") : fail("포교 단계", String((tactics.funnel || []).length));
