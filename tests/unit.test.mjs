@@ -160,6 +160,44 @@ test("법원 상태 요약", () => {
   assert.equal(C.courtState(byId.cheonbu).hasFinal, false);
 });
 
+/* ---------- 사건 상태 정합성 (이슈 #23) ---------- */
+test("사건 상태: 2000년 1심 선고를 '재판 중'으로 세지 않는다", () => {
+  const c = byId.daesoon.cases.find((x) => x.date === "2000-03-29");
+  assert.ok(c, "대순진리회 2000년 사건");
+  assert.equal(c.state, "1심");
+  assert.equal(c.open, false);
+  assert.ok(/미확인/.test(c.note || ""), c.note);
+  const st = C.courtState(byId.daesoon);
+  assert.equal(st.hasPending, false);
+  assert.equal(st.label, "1심 선고");
+  const pending = C.filterItems(orgs.orgs, { court: "pending" }).map((o) => o.id);
+  assert.ok(!pending.includes("daesoon"), pending.join(","));
+});
+
+test("사건 상태: 1990년 수사 건(결론 미확인)은 재판 중이 아니다", () => {
+  const c = byId.cheonbu.cases.find((x) => x.date === "1990-11-00");
+  assert.ok(c, "천부교 1990년 수사");
+  assert.equal(c.open, false);
+  assert.equal(C.courtState(byId.cheonbu).hasPending, false);
+  const pending = C.filterItems(orgs.orgs, { court: "pending" }).map((o) => o.id);
+  assert.ok(!pending.includes("cheonbu"), pending.join(","));
+});
+
+test("사건 상태: open 필드로만 판정한다", () => {
+  assert.equal(C.courtState({ cases: [{ state: "1심", date: "2000-03-29" }] }).hasPending, false);
+  assert.equal(C.courtState({ cases: [{ state: "1심", date: "2000-03-29" }] }).label, "1심 선고");
+  assert.equal(C.courtState({ cases: [{ state: "수사", date: "1990-11-00" }] }).hasPending, false);
+  assert.equal(C.courtState({ cases: [{ state: "진행중", open: true }] }).hasPending, true);
+  assert.equal(C.courtState({ cases: [{ state: "1심", open: true }] }).label, "재판 중");
+});
+
+test("법원 기록 '1심 선고' 필터", () => {
+  const first = C.filterItems(orgs.orgs, { court: "first" }).map((o) => o.id);
+  for (const id of ["jms", "wmscog", "daesoon"]) assert.ok(first.includes(id), id + " ← " + first.join(","));
+  const clear = C.filterItems(orgs.orgs, { court: "clear" }).map((o) => o.id);
+  assert.ok(!clear.includes("daesoon"), "1심 선고 단체는 '형사 기록 없음'에 없음");
+});
+
 test("신천지 2026 진행 사건은 미확정으로 표기", () => {
   const scj = byId.scj;
   const y2026 = scj.cases.filter((c) => c.date.startsWith("2026"));

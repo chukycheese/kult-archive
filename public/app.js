@@ -262,6 +262,7 @@
     var rulings = (item.denomRulings || []).length;
     var courtFlag = isNonChristian(item) ? "" : st.hasPending
       ? '<span class="flag pending">재판 중</span>'
+      : st.hasFirstInstance ? '<span class="flag pending">1심 선고</span>'
       : st.hasFinal ? '<span class="flag final">확정 판결</span>' : "";
     var rulingFoot = isNonChristian(item) ? "교단 결의 —"
       : isCatholicRuled(item) ? "천주교 교령·공문 " + C.catholicRulingsOf(item).length
@@ -1273,7 +1274,7 @@
         ? (item.churchRulings && item.churchRulings.length ? "교계 규정 " + item.churchRulings.length + "건 (아래 참조)" : "기독교 교단 결의 없음")
         : isCatholicRuled(item) ? "천주교 교령·공문 " + item.catholicRulings.length + "건 (아래 참조)"
         : item.denomRulings.length ? level + " (" + item.denomRulings.length + "건 결의)" : "확인된 결의 없음"],
-      ["법원 기록", nonChristian ? ((item.cases || []).length ? (item.cases || []).length + "건 (아래 '사건·판결' 참조)" : "형사·민사 기록 없음") : st.label],
+      ["법원 기록", nonChristian ? ((item.cases || []).length ? (item.cases || []).length + "건 (아래 '사건·판결' 참조)" + (st.label !== "형사 기록 없음" ? " · " + st.label : "") : "형사·민사 기록 없음") : st.label],
       ["위장·연계 명칭", (item.aliases || []).join(", ")],
       ["구분 배지", (item.badges || []).join(" · ")]
     ];
@@ -1297,14 +1298,15 @@
       html += "<h3>사건·판결 <span class=\"n\">" + item.cases.length + "건</span></h3><ul>" +
         item.cases.map(function (c) {
           var stateLabel = c.state === "확정" || c.state === "해산확정" ? '<span class="state final">' + esc(c.state === "해산확정" ? "해산 확정" : "확정") + "</span>"
-            : c.state === "1심" ? '<span class="state pending">1심</span>'
+            : c.state === "1심" ? '<span class="state pending">1심 선고</span>'
             : c.state === "진행중" ? '<span class="state pending">재판 중</span>'
             : c.state === "수사" ? '<span class="state pending">수사 중</span>'
             : c.state === "불기소" ? '<span class="state clear">불기소</span>'
             : '<span class="state civil">' + esc(c.state) + "</span>";
           return "<li><span class=\"when\">" + esc(dateShort(c.date)) + "</span>" + esc(c.title) +
             (c.court ? ' <span class="court">· ' + esc(c.court) + "</span>" : "") + stateLabel +
-            '<span style="display:block;color:var(--muted);font-size:12px;margin-top:2px">' + esc(c.result) + "</span></li>";
+            '<span style="display:block;color:var(--muted);font-size:12px;margin-top:2px">' + esc(c.result) + "</span>" +
+            (c.note ? '<span class="case-note">' + esc(c.note) + "</span>" : "") + "</li>";
         }).join("") + "</ul>";
     }
     if (item.catholicRulings && item.catholicRulings.length) {
