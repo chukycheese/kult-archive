@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 import threading
@@ -84,6 +85,9 @@ WIDE_JS = """() => {
 }"""
 
 VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics", "quiz"]
+LD_JS = """() => [...document.querySelectorAll('script[type="application/ld+json"]')]
+  .map((s) => { try { return JSON.parse(s.textContent); } catch (e) { return { error: String(e) }; } })"""
+
 VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "fronts": "위장·유관 도감", "map": "거점 지도", "rulings": "교단 규정·판결", "tactics": "포교 수법", "quiz": "감별 퀴즈"}
 
 
@@ -864,6 +868,39 @@ def run_meta(browser, errors):
     check("description 60~100자", 60 <= dl <= 100, f"{dl}자")
     check("manifest 링크", len(m["manifest"]) == 1 and m["manifest"][0].endswith("/manifest.webmanifest"), str(m["manifest"]))
 
+    # ---------- 첫 화면 JSON-LD (이슈 #21) ----------
+    ld_home = page.evaluate(LD_JS)
+    types_home = [n.get("@type", n.get("error")) for n in ld_home]
+    check("첫 화면 JSON-LD 4블록 파싱", len(ld_home) == 4 and all("@context" in n and "@type" in n for n in ld_home), str(types_home))
+    home_by_type = {n.get("@type"): n for n in ld_home}
+    site_ld = home_by_type.get("WebSite", {})
+    check("JSON-LD WebSite — name·url·inLanguage·description = meta",
+          site_ld.get("name") == "kult-archive" and site_ld.get("url") == "https://kult-archive.inkstone.workers.dev/"
+          and site_ld.get("inLanguage") == "ko" and site_ld.get("description") == m["desc"],
+          f"{site_ld.get('name')} · {site_ld.get('inLanguage')}")
+    list_ld = home_by_type.get("ItemList", {})
+    list_urls = [i.get("url") for i in (list_ld.get("itemListElement") or [])]
+    check("JSON-LD ItemList — 단체 40곳 URL",
+          list_ld.get("numberOfItems") == 40 and len(list_urls) == 40 and len(set(list_urls)) == 40
+          and "https://kult-archive.inkstone.workers.dev/org/scj/" in list_urls,
+          str(len(list_urls)))
+    ds_ld = home_by_type.get("Dataset", {})
+    dist = ds_ld.get("distribution") or []
+    check("JSON-LD Dataset — CC BY 4.0·distribution 3종·대한민국",
+          ds_ld.get("license") == "https://creativecommons.org/licenses/by/4.0/" and ds_ld.get("spatialCoverage") == "대한민국"
+          and [d.get("name") for d in dist] == ["locations.geojson", "locations.csv", "orgs.json"],
+          json.dumps(ds_ld.get("license"), ensure_ascii=False))
+    check("첫 화면 금지 타입·SearchAction 0",
+          not any(t in page.content() for t in ('"@type": "FAQPage"', '"@type": "LocalBusiness"', '"@type": "Article"', '"@type": "NewsArticle"', '"@type": "HowTo"'))
+          and "SearchAction" not in page.content())
+    raw_home = ctx.request.get(BASE).text()
+    try:
+        raw_home_nodes = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw_home, re.S)]
+        check("원문 HTML 첫 화면 JSON-LD 4블록", len(raw_home_nodes) == 4 and all("@type" in n for n in raw_home_nodes), str(len(raw_home_nodes)))
+        check("원문 HTML ItemList 40개", len(raw_home_nodes[2].get("itemListElement") or []) == 40, str(len(raw_home_nodes[2].get("itemListElement") or [])))
+    except Exception as e:  # noqa: BLE001
+        check("원문 HTML 첫 화면 JSON-LD 파싱", False, str(e))
+
     # manifest — 파일·content-type·아이콘 응답
     r = ctx.request.get(BASE + "manifest.webmanifest")
     ctype = r.headers.get("content-type", "")
@@ -951,7 +988,8 @@ def run_static_pages(browser, errors):
     check("정적 페이지 제목", page.title() == "신천지 — 국내 사이비·이단 계보 아카이브", page.title())
     h1 = page.inner_text("h1")
     check("정적 페이지 h1 = 정식명", h1 == "신천지예수교증거장막성전", h1)
-    check("정적 페이지 스크립트 0", page.eval_on_selector_all("script", "els => els.length") == 0)
+    n_exec0 = page.eval_on_selector_all('script:not([type="application/ld+json"])', "els => els.length")
+    check("정적 페이지 실행 스크립트 0 (JSON-LD만 있음)", n_exec0 == 0, str(n_exec0))
 
     m = page.evaluate("""() => {
       const meta = (sel) => (document.querySelector(sel) || {}).content || "";
@@ -973,6 +1011,58 @@ def run_static_pages(browser, errors):
     check("정적 페이지 description 60~160자", 60 <= dl <= 160, f"{dl}자")
     check("정적 페이지 description 고지 문장", "교단의 신학적 판단이며 법적 유죄 판단이 아니다." in m["desc"], m["desc"][-40:])
     check("정적 페이지 lang=ko", m["lang"] == "ko", m["lang"])
+
+    # ---------- JSON-LD 구조화 데이터 (이슈 #21) ----------
+    ld = page.evaluate(LD_JS)
+    check("정적 페이지 JSON-LD 3블록 파싱", len(ld) == 3 and all("@context" in n and "@type" in n for n in ld),
+          str([n.get("@type", n.get("error")) for n in ld]))
+    by_type = {n.get("@type"): n for n in ld}
+    o_ld = by_type.get("Organization", {})
+    check("JSON-LD Organization — 이름·foundingDate ISO·sameAs",
+          o_ld.get("name") == "신천지예수교증거장막성전" and o_ld.get("foundingDate") == "1984-03-14"
+          and o_ld.get("sameAs") == ["https://www.shincheonji.org/ko/introduce/church"],
+          json.dumps({k: o_ld.get(k) for k in ("name", "foundingDate", "sameAs")}, ensure_ascii=False))
+    check("JSON-LD Organization — PostalAddress = hq",
+          o_ld.get("address", {}).get("@type") == "PostalAddress" and o_ld.get("address", {}).get("addressLocality") == "경기 과천",
+          json.dumps(o_ld.get("address"), ensure_ascii=False))
+    check("JSON-LD Organization — alternateName = 다른 이름",
+          "무료성경신학원" in (o_ld.get("alternateName") or []), str(o_ld.get("alternateName")))
+    desc_ld = o_ld.get("description", "")
+    check("JSON-LD Organization description — 고지 포함, 사건·판결 어휘 없음",
+          desc_ld.endswith("교단의 신학적 판단이며 법적 유죄 판단이 아니다.") and "판결" not in desc_ld and "사건" not in desc_ld,
+          desc_ld)
+    wp_ld = by_type.get("WebPage", {})
+    check("JSON-LD WebPage — dateModified·citation 15건",
+          wp_ld.get("dateModified") == "2026-12-05" and len(wp_ld.get("citation") or []) == 15,
+          f"{wp_ld.get('dateModified')} · {len(wp_ld.get('citation') or [])}건")
+    check("JSON-LD WebPage — isPartOf #website·mainEntity #organization",
+          str(wp_ld.get("isPartOf", {}).get("@id", "")).endswith("/#website")
+          and str(wp_ld.get("mainEntity", {}).get("@id", "")).endswith("/org/scj/#organization"),
+          json.dumps(wp_ld.get("isPartOf"), ensure_ascii=False))
+    bc_ld = by_type.get("BreadcrumbList", {})
+    crumbs = bc_ld.get("itemListElement") or []
+    check("JSON-LD BreadcrumbList — 홈 › 단체 아카이브 › 단체명",
+          [c.get("position") for c in crumbs] == [1, 2, 3]
+          and crumbs[0].get("item") == "https://kult-archive.inkstone.workers.dev/"
+          and crumbs[1].get("item") == "https://kult-archive.inkstone.workers.dev/#archive"
+          and crumbs[2].get("item") == "https://kult-archive.inkstone.workers.dev/org/scj/"
+          and crumbs[2].get("name") == "신천지",
+          json.dumps(crumbs, ensure_ascii=False)[:200])
+    check("정적 페이지 금지 타입 0",
+          not any(t in page.content() for t in ('"@type": "FAQPage"', '"@type": "LocalBusiness"', '"@type": "NewsArticle"', '"@type": "HowTo"', '"@type": "Article"')),
+          "FAQPage/LocalBusiness/Article/NewsArticle/HowTo")
+    n_exec = page.eval_on_selector_all('script:not([type="application/ld+json"])', "els => els.length")
+    check("정적 페이지 실행 스크립트 0 (JSON-LD 제외)", n_exec == 0, str(n_exec))
+
+    # 원문 HTML에서도 파싱된다 — JavaScript 없이 읽는 크롤러 기준
+    raw = ctx.request.get(BASE + "org/scj/").text()
+    raw_blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
+    try:
+        raw_nodes = [json.loads(b) for b in raw_blocks]
+        check("원문 HTML JSON-LD 파싱 3블록", len(raw_nodes) == 3 and all("@type" in n for n in raw_nodes), str(len(raw_nodes)))
+        check("원문 HTML Organization.name", raw_nodes[0].get("name") == "신천지예수교증거장막성전", str(raw_nodes[0].get("name")))
+    except Exception as e:  # noqa: BLE001
+        check("원문 HTML JSON-LD 파싱", False, str(e))
 
     body = page.inner_text("body")
     check("본문에 요약 첫 문장", "이만희를 요한계시록의" in body and "신격화하는 단체" in body)
@@ -997,6 +1087,7 @@ def run_static_pages(browser, errors):
     page.wait_for_load_state("networkidle")
     check("같은 흐름 링크 → /org/yeongsaeng/", page.url.rstrip("/").endswith("/org/yeongsaeng"), page.url)
     check("이동한 페이지 h1", "영생교" in page.inner_text("h1"), page.inner_text("h1"))
+    check("이동한 페이지도 JSON-LD 3블록", len(page.evaluate(LD_JS)) == 3)
 
     # 홈으로 돌아가기
     page.click('.org-breadcrumb a[href="/"]')

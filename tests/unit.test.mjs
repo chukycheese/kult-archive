@@ -1012,7 +1012,8 @@ test("정적 페이지: 본문에 정의 한 문장·핵심표·판결·출처�
 test("정적 페이지: 스크립트 0 · 외부 리소스 0 · 내부 링크는 절대 경로", () => {
   for (const org of pageData.orgs) {
     const html = pageHtmlOf(org.id);
-    assert.ok(!/<script/i.test(html), `script ${org.id}`);
+    const noLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    assert.ok(!/<script/i.test(noLd), `script ${org.id}`);
     const refs = [...html.matchAll(/<(?:link|img)[^>]+(?:href|src)="([^"]+)"/g)]
       .filter((m) => !/rel="canonical"/.test(m[0])).map((m) => m[1]);
     assert.ok(refs.every((u) => u.startsWith("/")), `외부 리소스 ${org.id}: ${refs.join(",")}`);
@@ -1089,4 +1090,189 @@ test("noscript: 스크립트 없이도 단체 40곳 페이지로 가는 링크�
   const html = await readFile(join(ROOT, "public/index.html"), "utf8");
   assert.ok(html.includes(block), "noscript 목록이 생성기 출력과 다름 — npm run build");
   assert.match(html, /<noscript><div class="noscript">/);
+});
+
+/* ---------- 구조화 데이터 — JSON-LD (이슈 #21) ---------- */
+const JL = await import("../scripts/build-jsonld.mjs");
+const ldOf = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  .map((m) => JSON.parse(m[1]));
+const ldOfOrg = (id) => ldOf(pageHtmlOf(id));
+const ldNode = (nodes, type) => nodes.find((n) => n["@type"] === type);
+
+test("JSON-LD 상수: build-pages와 같은 사이트·고지 문장", () => {
+  assert.equal(JL.SITE, BP.SITE);
+  assert.equal(JL.DISCLAIMER, "교단의 신학적 판단이며 법적 유죄 판단이 아니다.");
+  assert.equal(JL.DISCLAIMER, BP.DISCLAIMER_SENTENCE);
+});
+
+test("foundingDateOf: 선두 4자리 연도만 · YYYY. M. D.는 ISO · 불명은 null", () => {
+  const cases = [
+    ["1984. 3. 14", "1984-03-14"],
+    ["1969. 11. 30. 서울 영등포 신길동 (성락교회) · 1978 베뢰아아카데미", "1969-11-30"],
+    ["1964. 4. (부산)", "1964"],
+    ["1980년대 후반", "1980"],
+    ["2014년 무렵", "2014"],
+    ["1962 대구 → 1981. 11. 기독교복음침례회", "1962"],
+    ["1970년대 초 (대전 대사동)", "1970"],
+    ["19세기 미국 (찰스 테이즈 러셀)", null],
+    ["", null],
+    [undefined, null],
+  ];
+  for (const [founded, want] of cases) {
+    assert.equal(JL.foundingDateOf({ founded }), want, String(founded));
+  }
+  /* 데이터 40곳 — 값이 있으면 선두 연도로 시작하는 ISO, 없으면 필드를 넣지 않는다 */
+  const withDate = pageData.orgs.filter((o) => JL.foundingDateOf(o));
+  assert.equal(withDate.length, 38);
+  assert.equal(JL.foundingDateOf(pageById.intercop), null);
+  assert.equal(JL.foundingDateOf(pageById.jw), null);
+  for (const org of withDate) {
+    const value = JL.foundingDateOf(org);
+    assert.match(value, /^\d{4}(-\d{2}-\d{2})?$/, `${org.id} ${value}`);
+    assert.ok(value.startsWith(org.founded.trim().slice(0, 4)), `${org.id} 선두 연도`);
+  }
+});
+
+test("Organization.description: 무엇인가 한 문장 + 고지 — 사건·판결 서술은 넣지 않는다", () => {
+  const CASE = /(판결|기소|구속|유죄|무죄|사건|소송|폭행|감금|수사|재판|피소|고소|처벌|징역|벌금|배상|영장|압수수색)/;
+  for (const org of pageData.orgs) {
+    const streamName = pageData.streams.find((s) => s.id === org.stream)?.name || org.stream;
+    const desc = JL.organizationDescriptionOf(org, streamName);
+    assert.ok(desc.endsWith(JL.DISCLAIMER), `고지 ${org.id}`);
+    const core = desc.replace(` ${JL.DISCLAIMER}`, "").trim();
+    assert.ok(core.length >= 10, `한 문장 ${org.id}`);
+    assert.ok(!CASE.test(core), `사건 어휘 ${org.id}: ${core}`);
+  }
+  /* 은혜로교회 — 요약 첫 문장이 사건 서술이라 중립 문장으로 대체한다 */
+  const grace = JL.organizationDescriptionOf(pageById.grace, "1980년대 이후 신흥");
+  assert.ok(grace.startsWith("은혜로교회 — 1980년대 이후 신흥 계보의 단체."), grace);
+  assert.ok(!grace.includes("폭행") && !grace.includes("감금"), grace);
+  /* 신천지 — 첫 문장 그대로 */
+  assert.ok(JL.organizationDescriptionOf(pageById.scj, "전도관·장막성전 계열").startsWith("이만희를 요한계시록의"));
+});
+
+test("sameAs: 표식 자료의 공식·참조 URL 40/40", () => {
+  assert.equal(pageData.symbols.length, 40);
+  for (const org of pageData.orgs) {
+    const sameAs = JL.sameAsOf(org, pageData.symbols);
+    assert.equal(sameAs.length, 1, org.id);
+    assert.match(sameAs[0], /^https?:\/\/[^\s]+$/, org.id);
+    const official = pageData.symbols.find((s) => s.orgId === org.id)?.official?.url;
+    assert.equal(sameAs[0], official, org.id);
+  }
+  /* front-groups의 official은 쓰지 않는다 — 다른 대상(기관)이다 */
+  const frontOfficial = new Set(pageData.fronts.map((f) => f.official).filter(Boolean));
+  for (const org of pageData.orgs) {
+    for (const url of JL.sameAsOf(org, pageData.symbols)) {
+      assert.ok(!frontOfficial.has(url) || pageData.symbols.some((s) => s.official?.url === url), url);
+    }
+  }
+});
+
+test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList 3블록이 데이터와 같다", () => {
+  for (const org of pageData.orgs) {
+    const nodes = ldOfOrg(org.id);
+    assert.equal(nodes.length, 3, org.id);
+    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "WebPage", "BreadcrumbList"], org.id);
+    for (const n of nodes) {
+      assert.equal(n["@context"], "https://schema.org", org.id);
+    }
+    const url = `https://kult-archive.inkstone.workers.dev/org/${org.id}/`;
+    const o = ldNode(nodes, "Organization");
+    const page = ldNode(nodes, "WebPage");
+    const crumb = ldNode(nodes, "BreadcrumbList");
+
+    assert.equal(o["@id"], `${url}#organization`);
+    assert.equal(o.name, org.name);
+    assert.equal(o.url, url);
+    assert.deepEqual(o.alternateName || [], org.aliases || []);
+    assert.equal(o.foundingDate, JL.foundingDateOf(org) || undefined);
+    assert.equal(o.address["@type"], "PostalAddress");
+    assert.equal(o.address.addressLocality, org.hq);
+    assert.deepEqual(o.sameAs, JL.sameAsOf(org, pageData.symbols));
+
+    assert.equal(page["@id"], `${url}#webpage`);
+    assert.equal(page.url, url);
+    assert.equal(page.name, BP.titleOf(org));
+    assert.equal(page.description, BP.descriptionOf(org));
+    assert.equal(page.inLanguage, "ko");
+    assert.equal(page.dateModified, pageData.updated);
+    assert.deepEqual(page.isPartOf, { "@id": "https://kult-archive.inkstone.workers.dev/#website" });
+    assert.deepEqual(page.mainEntity, { "@id": `${url}#organization` });
+    assert.deepEqual(page.citation, [...new Set(org.sources.map((s) => s.url))]);
+
+    assert.equal(crumb["@id"], `${url}#breadcrumb`);
+    assert.deepEqual(crumb.itemListElement.map((i) => [i.position, i.item]), [
+      [1, "https://kult-archive.inkstone.workers.dev/"],
+      [2, "https://kult-archive.inkstone.workers.dev/#archive"],
+      [3, url],
+    ]);
+    assert.equal(crumb.itemListElement[2].name, org.short || org.name);
+  }
+});
+
+test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction 0", () => {
+  for (const org of pageData.orgs) {
+    const html = pageHtmlOf(org.id);
+    for (const banned of ["FAQPage", "LocalBusiness", "NewsArticle", "HowTo"]) {
+      assert.ok(!html.includes(`"@type": "${banned}"`), `${org.id} ${banned}`);
+    }
+    assert.ok(!html.includes('"@type": "Article"'), `${org.id} Article`);
+    assert.ok(!/potentialAction|SearchAction/.test(html), `${org.id} SearchAction`);
+    const rest = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    assert.ok(!/<script/i.test(rest), `${org.id} 실행 스크립트`);
+    const scripts = (html.match(/<script/g) || []).length;
+    assert.equal(scripts, 3, `${org.id} script 태그 ${scripts}`);
+  }
+});
+
+test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 40·Dataset 3종", () => {
+  const nodes = JL.siteJsonLd(pageData);
+  assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "WebSite", "ItemList", "Dataset"]);
+  for (const n of nodes) assert.equal(n["@context"], "https://schema.org");
+
+  const site = nodes[1];
+  assert.equal(site.name, "kult-archive");
+  assert.equal(site.url, "https://kult-archive.inkstone.workers.dev/");
+  assert.equal(site.inLanguage, "ko");
+  assert.equal(site.description, JL.siteDescriptionOf(40));
+  assert.deepEqual(site.publisher, { "@id": "https://kult-archive.inkstone.workers.dev/#publisher" });
+
+  const list = nodes[2];
+  assert.equal(list.numberOfItems, 40);
+  assert.equal(list.itemListElement.length, 40);
+  assert.deepEqual(list.itemListElement.map((i) => i.url).sort(),
+    pageData.orgs.map((o) => `https://kult-archive.inkstone.workers.dev/org/${o.id}/`).sort());
+  assert.ok(list.itemListElement.every((i, k) => i.position === k + 1 && i.name));
+
+  const ds = nodes[3];
+  assert.equal(ds.license, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(ds.spatialCoverage, "대한민국");
+  assert.equal(ds.dateModified, pageData.updated);
+  assert.equal(ds.distribution.length, 3);
+  for (const f of ["locations.geojson", "locations.csv", "orgs.json"]) {
+    const d = ds.distribution.find((x) => x.name === f);
+    assert.ok(d, f);
+    assert.equal(d.contentUrl, `https://kult-archive.inkstone.workers.dev/data/${f}`);
+    assert.ok(d.encodingFormat, f);
+  }
+});
+
+test("첫 화면 JSON-LD: WebSite.description = meta description, 블록이 디스크와 동기", async () => {
+  const html = await readFile(join(ROOT, "public/index.html"), "utf8");
+  const meta = (html.match(/<meta name="description" content="([^"]+)">/) || [])[1];
+  assert.equal(JL.websiteNode(pageData).description, meta);
+  const block = JL.siteJsonLdHtml(pageData);
+  assert.ok(html.includes(block), "index.html의 JSON-LD 블록이 생성기 출력과 다름 — npm run build");
+  const start = html.indexOf("<!-- jsonld:start -->");
+  assert.equal(html.indexOf("<!-- jsonld:start -->", start + 1), -1, "마커 중복");
+  assert.ok(html.indexOf("<!-- jsonld:end -->") > start);
+  assert.equal(ldOf(html).length, 4);
+});
+
+test("JSON-LD: script 안의 < 이스케이프 — 태그가 일찍 닫히지 않는다", () => {
+  const tag = JL.scriptTag({ "@type": "Thing", note: "</script><b>x</b>" });
+  assert.ok(!tag.slice(0, tag.lastIndexOf("</script>")).includes("</script>"));
+  assert.ok(tag.includes("\\u003c"));
+  assert.equal(JSON.parse(tag.replace(/^<script[^>]*>\n/, "").replace(/\n<\/script>$/, "")).note, "</script><b>x</b>");
 });

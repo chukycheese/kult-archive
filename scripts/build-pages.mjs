@@ -15,6 +15,9 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
+import {
+  orgJsonLd, jsonLdHtml, siteJsonLdHtml, JSONLD_START, JSONLD_END,
+} from "./build-jsonld.mjs";
 
 export const SITE = "https://kult-archive.inkstone.workers.dev";
 export const SITE_NAME = "kult-archive";
@@ -173,7 +176,7 @@ function caseStateLabel(state) {
 
 /* ---------- 페이지 조각 ---------- */
 
-function headHtml(org) {
+function headHtml(org, data, streamName) {
   const title = titleOf(org);
   const desc = descriptionOf(org);
   const canonical = canonicalOf(org.id);
@@ -206,6 +209,7 @@ function headHtml(org) {
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">',
     '<link rel="stylesheet" href="/styles.css">',
     '<link rel="stylesheet" href="/org.css">',
+    jsonLdHtml(orgJsonLd(org, data, { title, description: desc, streamName, updated: data.updated })),
   ].join("\n");
 }
 
@@ -335,7 +339,7 @@ export function pageHtml(org, data) {
   out.push("<!DOCTYPE html>");
   out.push('<html lang="ko">');
   out.push("<head>");
-  out.push(headHtml(org));
+  out.push(headHtml(org, data, stream.name));
   out.push("</head>");
   out.push('<body class="org-body">');
   out.push('<a class="skip-link" href="#org-main">본문으로 건너뛰기</a>');
@@ -561,6 +565,7 @@ export async function buildAll() {
   for (const [startMark, endMark, makeBlock] of [
     [START_MARK, END_MARK, indexBlock],
     [NOSCRIPT_START, NOSCRIPT_END, noscriptBlock],
+    [JSONLD_START, JSONLD_END, siteJsonLdHtml],
   ]) {
     const start = indexHtml.indexOf(startMark);
     const end = indexHtml.indexOf(endMark);
@@ -575,6 +580,7 @@ export async function buildAll() {
     pages: data.orgs.length,
     sitemapUrls: data.orgs.length + 1,
     indexLinks: data.orgs.length,
+    jsonLdBlocks: data.orgs.length * 3,
     updated: data.updated,
   };
 }
@@ -583,6 +589,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   buildAll().then((r) => {
     console.log(`  단체 정적 페이지 ${r.pages}개 · sitemap ${r.sitemapUrls} URL · 첫 화면 목록 링크 ${r.indexLinks}개`);
+    console.log(`  JSON-LD — 단체 페이지 ${r.pages}장 × 3블록(Organization·WebPage·BreadcrumbList) + 첫 화면 4블록`);
     console.log(`  기록 기준일 ${r.updated}`);
   }).catch((err) => {
     console.error("빌드 실패:", err.message);

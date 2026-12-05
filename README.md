@@ -72,7 +72,7 @@ JavaScript를 실행하지 않는 검색엔진·LLM 크롤러(GPTBot·ClaudeBot�
 | 본문 | 한 문장 정의, 핵심표(흐름·계통·설립·창시자·본부·교단 규정·법원 기록·배지), 교리, 교단 결의 표, 천주교 교령·교계 규정 표, 사건·판결 표(상태 라벨), 전문가 진단, 표식 도식(미리 그린 SVG), 출처 목록, 기록 기준일 |
 | 내부 링크 | `/`, `/#archive`, 같은 흐름 단체 `/org/<id>/`, 계보도·도감·지도 앵커 |
 
-- 스크립트 0, 외부 리소스 0(같은 사이트의 `styles.css`·`org.css`만). 표는 좁은 화면에서 가로 스크롤 대신 **행마다 카드처럼 쌓인다**.
+- 실행 스크립트 0, 외부 리소스 0(같은 사이트의 `styles.css`·`org.css`만). 머리에 JSON-LD 3블록만 `<script type="application/ld+json">`로 들어간다. 표는 좁은 화면에서 가로 스크롤 대신 **행마다 카드처럼 쌓인다**.
 - **단체 40곳만 만든다.** 위장·유관 41 + 계보 64 + 거점 37까지 페이지로 나누면 180여 개의 얇은 페이지가 되어 doorway page 판정 위험이 있다.
 - `sitemap.xml` = `/` + `/org/<id>/` 41개, `lastmod`는 데이터 기준일. `robots.txt`에 `Sitemap:` 한 줄.
 - 첫 화면 `index.html`의 `<!-- org-index:start --> … <!-- org-index:end -->` 블록과 `<noscript>` 목록도 같은 스크립트가 채운다.
@@ -108,7 +108,8 @@ kult-archive/
 │  ├─ icon-192.png · icon-512.png · apple-touch-icon.png · og.png
 ├─ scripts/
 │  ├─ build-pages.mjs      # 단체 정적 페이지 40 + sitemap + 첫 화면 목록 생성
-│  ├─ validate.mjs         # 데이터 무결성 + GeoJSON + 표식 + 개인정보 + 외부 의존성 + 검색 기본기(canonical·manifest·404) + 정적 페이지 검사
+│  ├─ build-jsonld.mjs     # JSON-LD 생성 — Organization·WebPage·BreadcrumbList·WebSite·ItemList·Dataset
+│  ├─ validate.mjs         # 데이터 무결성 + GeoJSON + 표식 + 개인정보 + 외부 의존성 + 검색 기본기(canonical·manifest·404) + 정적 페이지 + JSON-LD 검사
 │  └─ build-locations-csv.mjs
 ├─ tests/                  # Node 단위 테스트, Playwright E2E
 ├─ screenshots/            # 검증 스크린샷
@@ -119,8 +120,8 @@ kult-archive/
 ## 명령
 
 ```bash
-npm run build         # 데이터 → 단체 정적 페이지 40 + sitemap + 첫 화면 목록 (데이터 수정 후 필수)
-npm run validate      # 데이터·GeoJSON·표식·개인정보·의존성·정적 페이지 검증
+npm run build         # 데이터 → 단체 정적 페이지 40 + sitemap + 첫 화면 목록 + JSON-LD (데이터 수정 후 필수)
+npm run validate      # 데이터·GeoJSON·표식·개인정보·의존성·정적 페이지·JSON-LD 검증
 npm test              # 단위 테스트 (node --test)
 npm run check         # validate + test
 npm run e2e           # Playwright (데스크톱 1280×800 / 모바일 390×844) — 스크린샷 포함
@@ -135,13 +136,13 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 
 | 검사 | 결과 |
 |---|---|
-| `scripts/validate.mjs` | **154/154 통과** — **정적 페이지(단체 40곳 전건 존재·데이터 밖 페이지 0·title·description·canonical 고유·canonical 중복 0·본문이 데이터와 일치·내부 링크 절대 경로·스크립트 0·외부 리소스 0·같은 흐름으로 가는 링크), 첫 화면 목록 40링크·noscript 목록 40링크·sitemap 41 URL·robots Sitemap**, **검색 기본기(canonical 1개 = og:url, robots·og:site_name·og:locale·twitter 명시, description 84자, manifest 필드·아이콘 4종 실재·선언 크기 일치, 404.html 링크·noindex, wrangler `404-page`·소프트 404 없음)**, 단체 40·부록 0, 계보 노드 64·링크 37, 계보-단체 연결 40/40, **사건 open 필드(재판 단계 상태 누락 0·오래된 미확정 사건의 확인 시점)**, **법원 기록 1심 선고 단계·연대 표기(1910년대) 일치**, 천주교 교령 2건(개신교 결의와 분리), **2026년 교단 결의 13건(교단·회기·날짜·수위·상태·문구·출처·제외 매체·단체 카드 연결 4건)·계류·예고 5건·부수 결정 5건**, 거점 38건(36개 단체·orgId 유효·좌표 한국 범위·정밀도·출처), CSV 38행 = GeoJSON 38건, 표식 40개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 40/40, 시도 윤곽 17개, 도감 41곳(아류·분파 7곳·모체 3곳·아류 설명 출처 4건), **감별 신호 39개 단체·퀴즈용 135건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, **커버리지 39/40(제외 1곳 사유 기재)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0 |
-| `node --test` | **81/81 통과** — **정적 페이지 11건(제목·설명 40곳 고유·60~160자, 머리 메타, 본문=데이터, 스크립트·외부 리소스 0, 같은 흐름 링크, 디스크=생성기 출력 동기, 디렉터리 40개, sitemap 41·lastmod, 첫 화면 목록 블록, noscript 목록, 카드 앵커)**, **SEO 기본기 7건(head 메타·manifest 아이콘·404·wrangler)**, 초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 13곳)·도감(아류·분파 계보 포함) + **감별 신호 무결성·커버리지 39/40(제외 사유)·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·단체당 1문제·신규 17개 단체 출제 후보 포함·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** + **사건 상태 회귀 4건(2000년 1심 선고·1990년 수사 건을 재판 중으로 세지 않음, open 필드로만 판정, 1심 선고 필터)** |
-| Playwright 데스크톱 1280×800 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터 7곳·필터 칩 줄바꿈) + **퀴즈 문제→정답 공개(신호 원문·출처)→10문제 결과→다시 하기→키보드 1~4 응답** + **정적 페이지 `/org/scj/`(200·제목·h1·canonical·OG·본문 문장·판결 10행·결의 5행·출처 15건·오버플로 0) → 같은 흐름 링크 → 홈 복귀, 첫 화면 목록 40링크·카드 앵커, sitemap·robots** |
+| `scripts/validate.mjs` | **177/177 통과** — **JSON-LD(첫 화면 4블록·WebSite·ItemList 40·Dataset 3종, 단체 120블록=3×40: Organization·WebPage·BreadcrumbList, name·aliases·foundingDate ISO·address·sameAs 40/40·고지 문장, dateModified·citation, @id 앵커, 금지 타입·SearchAction·실행 스크립트 0)**, **정적 페이지(단체 40곳 전건 존재·데이터 밖 페이지 0·title·description·canonical 고유·canonical 중복 0·본문이 데이터와 일치·내부 링크 절대 경로·스크립트 0·외부 리소스 0·같은 흐름으로 가는 링크), 첫 화면 목록 40링크·noscript 목록 40링크·sitemap 41 URL·robots Sitemap**, **검색 기본기(canonical 1개 = og:url, robots·og:site_name·og:locale·twitter 명시, description 84자, manifest 필드·아이콘 4종 실재·선언 크기 일치, 404.html 링크·noindex, wrangler `404-page`·소프트 404 없음)**, 단체 40·부록 0, 계보 노드 64·링크 37, 계보-단체 연결 40/40, **사건 open 필드(재판 단계 상태 누락 0·오래된 미확정 사건의 확인 시점)**, **법원 기록 1심 선고 단계·연대 표기(1910년대) 일치**, 천주교 교령 2건(개신교 결의와 분리), **2026년 교단 결의 13건(교단·회기·날짜·수위·상태·문구·출처·제외 매체·단체 카드 연결 4건)·계류·예고 5건·부수 결정 5건**, 거점 38건(36개 단체·orgId 유효·좌표 한국 범위·정밀도·출처), CSV 38행 = GeoJSON 38건, 표식 40개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 40/40, 시도 윤곽 17개, 도감 41곳(아류·분파 7곳·모체 3곳·아류 설명 출처 4건), **감별 신호 39개 단체·퀴즈용 135건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, **커버리지 39/40(제외 1곳 사유 기재)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0 |
+| `node --test` | **90/90 통과** — **JSON-LD 9건(foundingDate 정규화·고지·중립 문장, sameAs 40/40, 단체 120블록이 데이터와 일치, 금지 타입·실행 스크립트 0, 첫 화면 4블록·ItemList 40·Dataset, meta description 일치·디스크 동기, `<` 이스케이프)**, **정적 페이지 11건(제목·설명 40곳 고유·60~160자, 머리 메타, 본문=데이터, 스크립트·외부 리소스 0, 같은 흐름 링크, 디스크=생성기 출력 동기, 디렉터리 40개, sitemap 41·lastmod, 첫 화면 목록 블록, noscript 목록, 카드 앵커)**, **SEO 기본기 7건(head 메타·manifest 아이콘·404·wrangler)**, 초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 13곳)·도감(아류·분파 계보 포함) + **감별 신호 무결성·커버리지 39/40(제외 사유)·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·단체당 1문제·신규 17개 단체 출제 후보 포함·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** + **사건 상태 회귀 4건(2000년 1심 선고·1990년 수사 건을 재판 중으로 세지 않음, open 필드로만 판정, 1심 선고 필터)** |
+| Playwright 데스크톱 1280×800 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터 7곳·필터 칩 줄바꿈) + **퀴즈 문제→정답 공개(신호 원문·출처)→10문제 결과→다시 하기→키보드 1~4 응답** + **정적 페이지 `/org/scj/`(200·제목·h1·canonical·OG·본문 문장·판결 10행·결의 5행·출처 15건·오버플로 0) → 같은 흐름 링크 → 홈 복귀, 첫 화면 목록 40링크·카드 앵커, sitemap·robots** + **JSON-LD: `/org/scj/` 3블록(Organization 이름·foundingDate·sameAs·주소·설명 / WebPage dateModified·citation 15 / Breadcrumb 3단계), 첫 화면 4블록(WebSite·ItemList 40·Dataset 3종), 원문 HTML 파싱, 금지 타입·실행 스크립트 0** |
 | Playwright 모바일 390×844 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터·관계 칩 4줄 줄바꿈) + **퀴즈 보기가 화면 폭 안(4개 세로 배치)·정답 공개·결과 화면** + **정적 페이지: 오버플로 0, 판결 표가 머리줄 없이 카드로 쌓이고 칸마다 항목 이름(날짜·법원…) 표시** |
 | 스크립트 없이 | **noscript 목록 40링크 → `/org/maum/` 이동·본문 열람** |
 | 검색·공유·404 (데스크톱·모바일) | **canonical 1개 = og:url, og:site_name·og:locale·robots, description 60~100자, manifest 200 `application/manifest+json`·아이콘 전건 200, 없는 주소 → 404 + 404.html 본문·noindex·오버플로 0, 404 링크 → 아카이브 이동** |
-| 합계 | **E2E 330/330 통과** |
+| 합계 | **E2E 350/350 통과** |
 
 스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `desktop-1280x800-fronts.png`, `desktop-1280x800-front-detail.png`, **`desktop-1280x800-quiz-nav.png`, `desktop-1280x800-quiz-question.png`, `desktop-1280x800-quiz-answer.png`, `desktop-1280x800-quiz-score.png`**, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`, `mobile-390x844-fronts.png`, `mobile-390x844-front-detail.png`, **`desktop-1280x800-issue13-dolnara.png`, `desktop-1280x800-issue13-localchurch.png`, `mobile-390x844-issue13-dolnara.png`**, **`mobile-390x844-quiz-nav.png`, `mobile-390x844-quiz-question.png`, `mobile-390x844-quiz-answer.png`, `mobile-390x844-quiz-score.png`**.
 
@@ -198,6 +199,26 @@ npx wrangler deploy
 - `manifest.webmanifest`: `name`·`short_name`·`start_url: "/"`·`display: "standalone"`·배경/테마 `#0a0c10`·아이콘 4종(180·192·512 PNG + `favicon.svg` any). 512 아이콘은 `favicon.svg`(계시의 전시안)를 같은 도안으로 그대로 래스터화했습니다
 - `404.html`: 같은 CSS·테마의 안내 화면, `noindex,follow`, `/`·`/#archive`·`/#lineage`·`/#rulings` 링크. 링크는 모두 절대 경로(어느 깊이에서 열려도 깨지지 않게)
 - description은 84자 — 식별어(`국내 사이비·이단 40곳`)를 앞에 두고 `교단 판단과 법정 판단은 구분` 문장으로 닫습니다
+
+## 구조화 데이터 — JSON-LD
+
+`scripts/build-jsonld.mjs`가 데이터에서 스키마를 만들고, `npm run build`가 단체 페이지 40장과 첫 화면에 넣는다(결과를 커밋). 스키마는 데이터와 어긋나면 `validate`·`npm test`가 실패한다.
+
+| 위치 | 스키마 | 근거 필드 |
+|---|---|---|
+| `/org/<id>/` | `Organization` | `name`·`alternateName`(aliases)·`foundingDate`·`address`(hq)·`sameAs`(symbols.official)·`description` |
+| `/org/<id>/` | `WebPage` | `name`(title)·`description`·`dateModified`(데이터 기준일)·`citation`(출처 URL)·`inLanguage: ko` |
+| `/org/<id>/` | `BreadcrumbList` | 홈 › 단체 아카이브 › 단체명 |
+| `/` | `Organization`(발행자) · `WebSite` · `ItemList`(단체 40) | `name`·`alternateName`·`url`·`inLanguage`·`description`, 목록은 `/org/<id>/` |
+| `/` | `Dataset` | `license`(CC BY 4.0)·`spatialCoverage: 대한민국`·`distribution`(locations.geojson·locations.csv·orgs.json) |
+
+**쓰지 않는 타입과 이유** — `FAQPage`는 Google이 2023년 8월부터 FAQ 리치 결과를 정부·의료기관으로 제한해 얻는 것 없이 "Q. 이 단체는 이단인가? A. 그렇다"는 기계 판독 주장만 남깁니다. `LocalBusiness`는 종교 단체 거점을 영업장으로 선언하는 셈이고 주소·영업시간 요건도 없습니다(거점은 지도 데이터의 `Place`로만). `Article`·`NewsArticle`은 뉴스 사이트가 아니고 저자·headline·이미지 요건을 채울 수 없으며, `HowTo`는 리치 결과가 종료됐습니다. `potentialAction: SearchAction`도 쓰지 않습니다 — 검색은 URL이 아니라 JS 내부에서 동작합니다.
+
+- **`foundingDate`는 ISO만.** `founded`가 `"1984. 3. 14"`·`"1980년대"`·`"1962 대구 → 1981. 11."`처럼 자유 서술이라 **선두 4자리 연도만** 읽습니다. 날짜 형태(`YYYY. M. D.`)면 `1984-03-14`, 아니면 `1984`. 월까지만 있는 값(`1964. 4.`)은 연도로 줄이고, 연도를 읽을 수 없으면(`"19세기 미국"`, 빈 값) **필드를 넣지 않습니다** — 추정하지 않습니다. 40곳 중 38곳에 값이 있고 인터콥·여호와의 증인은 없습니다.
+- **민감 서술은 `Organization.description`에 넣지 않습니다.** 설명은 요약 첫 문장("무엇인가") + `교단의 신학적 판단이며 법적 유죄 판단이 아니다.`까지입니다. 첫 문장이 사건 서술이면(예: 은혜로교회) 흐름 이름으로 만든 중립 문장으로 바꿉니다. 교단 결의·판결·수사는 본문 표와 `citation`에 있습니다.
+- **`sameAs`는 표식 자료(`symbols.json`)의 `official.url` 40/40**입니다. 그중 일부는 단체 자체 사이트가 아니라 백과·보도·디자인 자료 같은 참조 URL입니다(천부교·여호와의 증인·아가동산 등). `front-groups`의 `official`은 쓰지 않습니다 — 위장·유관 기관은 단체와 다른 대상입니다.
+- **`Organization.url`은 이 아카이브의 단체 페이지**입니다. 단체 자체 사이트를 정본으로 단정하지 않고, 공식·참조 URL은 `sameAs`에 둡니다.
+- 첫 화면 블록은 `public/index.html`의 `<!-- jsonld:start --> … <!-- jsonld:end -->` 사이에 생성됩니다. 단체 페이지는 머리의 `<script type="application/ld+json">` 3블록이고, **실행 스크립트는 0**입니다(JSON-LD만 있음).
 
 ## 고지
 
