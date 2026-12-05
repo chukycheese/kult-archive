@@ -56,13 +56,13 @@ if (orgs) {
   const list = orgs.orgs || [];
   const appendix = orgs.appendix || [];
   list.length >= 20 ? ok(`단체 ${list.length}건 (>=20)`) : fail("단체 수", `${list.length}건`);
-  appendix.length === 4 ? ok(`부록 ${appendix.length}건 (국내 사례·인물)`) : fail("부록 수", `${appendix.length}건`);
+  appendix.length === 0 ? ok("부록 0건 — 부록 단체 본편 승격 완료") : fail("부록 수", `${appendix.length}건 (본편으로 옮겼으므로 0이어야 함)`);
 
   const ids = new Set();
   const streams = new Set((lineage?.streams || []).map((s) => s.id));
   const levels = new Set((rulings?.levels || []).map((l) => l.id));
   const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총"]);
-  const states = new Set(["확정", "1심", "진행중", "기소", "무죄", "불기소", "민사", "해산확정", "미규명", "수사"]);
+  const states = new Set(["확정", "1심", "진행중", "기소", "무죄", "불기소", "민사", "해산확정", "미규명", "수사", "종결", "공소기각"]);
   const traditions = new Set(["기독교", "비기독교"]);
   const BADGES = new Set(["신흥종교", "사회적 논란", "분열·내부 갈등"]);
   const orgIds = new Set();
@@ -142,7 +142,8 @@ if (orgs) {
     for (const l of lineage.links) {
       if (!nodeIds.has(l.from)) fail("계보 링크 from", l.from);
       if (!nodeIds.has(l.to)) fail("계보 링크 to", l.to);
-      if (!["direct", "influence"].includes(l.type)) fail("계보 링크 type", l.type);
+      if (!["direct", "influence", "claim"].includes(l.type)) fail("계보 링크 type", l.type);
+      if (l.type === "claim" && !/주장|사료/.test(l.label || "")) fail("계보 주장 링크 label", `${l.from}->${l.to}`);
       if (l.from === l.to) fail("자기 자신 링크", l.from);
     }
     checks.push({ name: `계보 노드 ${lineage.nodes.length} · 링크 ${lineage.links.length}`, pass: lineage.nodes.length >= 25 && lineage.links.length >= 20 });
@@ -270,7 +271,7 @@ if (locations) {
 const symbols = await json("public/data/symbols.json").catch(() => null);
 if (symbols) {
   const list = symbols.symbols || [];
-  list.length === 23 ? ok("표식 도식 23개 단체") : fail("표식 도식 수", String(list.length));
+  list.length === 33 ? ok("표식 도식 33개 단체") : fail("표식 도식 수", String(list.length));
   if (!/상표/.test(symbols.notice || "") || !/복제/.test(symbols.notice || "")) fail("표식 상표권 고지", "notice");
   else ok("표식 상표권 고지(복제 금지) 포함");
   if (!symbols.grades || !["A", "B", "C", "D"].every((k) => symbols.grades[k])) fail("표식 등급 설명", "grades");
@@ -301,8 +302,15 @@ if (symbols) {
     }
     if (sym.official && !isUrl(sym.official.url)) fail(`표식 공식 URL ${tag}`, sym.official.url);
     if (!sym.official) fail(`표식 공식 링크 없음 ${tag}`, "");
+    /* 등급 D는 도식을 그리지 않고 사유를 적는다. */
+    if (String(sym.grade).trim() === "D") {
+      if (!(sym.marks || []).every((m) => m.art === "none")) fail(`등급 D 표식에 도형이 있음 ${tag}`, "art");
+      if (!sym.caveat) fail(`등급 D 표식 사유 없음 ${tag}`, "caveat");
+    }
   }
-  seen.size === 23 ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
+  seen.size === 33 ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
+  const uncovered = (orgs?.orgs || []).filter((o) => !seen.has(o.id)).map((o) => o.id);
+  uncovered.length === 0 ? ok("모든 단체에 표식 항목 있음 (33/33)") : fail("표식 미수록 단체", uncovered.join(", "));
   const artsUsed = new Set(list.flatMap((s) => (s.marks || []).map((m) => m.art)).filter((a) => a !== "none"));
   [...artsUsed].every((a) => typeof art[a] === "function") ? ok(`도식 art ${artsUsed.size}종 모두 존재`) : fail("도식 art", "누락");
 }

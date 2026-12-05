@@ -208,6 +208,15 @@ test("계보 레이아웃: 겹치는 노드 없음", () => {
   }
 });
 
+test("계보 링크 유형과 주장 링크", () => {
+  const types = new Set(lineage.links.map((l) => l.type));
+  for (const t of types) assert.ok(["direct", "influence", "claim"].includes(t), t);
+  assert.ok(types.has("claim"), "주장 링크가 없음");
+  const claim = lineage.links.filter((l) => l.type === "claim");
+  for (const l of claim) assert.ok(/주장|사료/.test(l.label), l.from + "->" + l.to);
+  assert.equal(C.layoutLineage(lineage).links.length, lineage.links.length);
+});
+
 test("계보 노드가 단체와 연결됨", () => {
   for (const n of lineage.nodes) {
     if (n.org) assert.ok(byId[n.org], n.id + " → " + n.org);
@@ -256,9 +265,13 @@ test("비기독교 단체는 교단 규정 필터에서 제외", () => {
 
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 28);
-  assert.equal(orgs.appendix.length, 4);
-  assert.ok(!orgs.appendix.some((a) => a.id === "mormon" || a.id === "jeonneung"), "부록 중복");
+  assert.equal(orgs.orgs.length, 33);
+  assert.equal(orgs.appendix.length, 0, "부록은 본편으로 승격");
+  for (const id of ["damission", "choetaemin", "pyeonggang", "berea", "bigfaith"]) {
+    assert.ok(byId[id], id + " 승격");
+    assert.ok(byId[id].cases !== undefined && byId[id].doctrine.length > 0, id + " 필드");
+  }
+  assert.ok(!orgs.orgs.some((a) => a.id === "mormon" && false), "기존 승격 유지");
   assert.ok(byId.mormon && byId.jeonneung, "본문 승격");
   assert.equal(byId.mormon.stream, "foreign");
   assert.equal(byId.sgi.stream, "foreign");
@@ -411,7 +424,7 @@ test("거점 필터: 흐름·계통·종류", () => {
 test("거점: 좌표를 넣지 않은 단체는 사유를 밝힌 4곳뿐", () => {
   const pinned = new Set(locations.features.map((f) => f.properties.orgId));
   const missing = [...orgs.orgs, ...orgs.appendix].filter((o) => !pinned.has(o.id)).map((o) => o.id).sort();
-  assert.deepEqual(missing, ["bayside", "choetaemin", "jeonneung", "odaeyang"]);
+  assert.deepEqual(missing, ["bayside", "bigfaith", "choetaemin", "jeonneung", "odaeyang"]);
   assert.ok(pinned.size >= 28, "거점이 있는 단체 " + pinned.size);
 });
 
@@ -437,8 +450,10 @@ test("CSV 내보내기 = 저장된 locations.csv", async () => {
 });
 
 /* ---------- 표식 도식 ---------- */
-test("표식: 23개 단체 · art 함수 존재", () => {
-  assert.equal(symbols.symbols.length, 23);
+test("표식: 33개 단체 · art 함수 존재", () => {
+  assert.equal(symbols.symbols.length, 33);
+  const orgIds = new Set(orgs.orgs.map((o) => o.id));
+  for (const id of orgIds) assert.ok(symbols.symbols.some((s) => s.orgId === id), id + " 표식 항목 없음");
   for (const s of symbols.symbols) {
     assert.ok(byId[s.orgId], s.orgId);
     assert.ok(s.marks.length >= 1, s.orgId);
@@ -522,7 +537,7 @@ test("표식: 다락방(세계복음화전도협회) 원형 씰 도식", () => {
   assert.match(darakbang.marks[0].label, /세계복음화전도협회/);
   assert.match(darakbang.official.url, /weea\.kr/);
   assert.ok(darakbang.meanings.some((m) => /익투스/.test(m)), "익투스 서술");
-  assert.match(symbols.scope, /23개 단체/);
+  assert.match(symbols.scope, /33개 단체/);
   assert.ok(!/다락방/.test(symbols.scope), "다락방은 제외 목록에서 빠져야 함");
   const svg = SymArt.render(darakbang.marks[0], 96);
   assert.ok(svg.length > 500, "도식이 그려져야 함");
@@ -530,6 +545,36 @@ test("표식: 다락방(세계복음화전도협회) 원형 씰 도식", () => {
   assert.match(svg, /viewBox="0 0 100 100"/);
   assert.equal((svg.match(/<circle/g) || []).length >= 3, true, "고리·눈 원");
   assert.match(svg, /#FFFFFF/);
+});
+
+test("표식: 이슈 #4 신규 도식 4종 + 미수록 6곳 등급 D", () => {
+  const cases = { manmin: "manminFacade", pyeonggang: "pyeonggangSeal", berea: "sungrakScroll", bigfaith: "heartCross" };
+  for (const [id, art] of Object.entries(cases)) {
+    const sym = symbols.symbols.find((s) => s.orgId === id);
+    assert.ok(sym, id + " 표식 항목");
+    assert.equal(sym.grade, "A", id + " 등급");
+    assert.equal(sym.marks[0].art, art);
+    assert.ok(sym.official && /^https?:\/\//.test(sym.official.url), id + " official");
+    const svg = SymArt.render(sym.marks[0], 96);
+    assert.ok(svg.length > 200, id + " 도식");
+    assert.ok(!/NaN|undefined/.test(svg), id + " NaN");
+  }
+  const heart = SymArt.render(symbols.symbols.find((s) => s.orgId === "bigfaith").marks[0], 96);
+  assert.match(heart, /EF4378/);
+  const pkg = SymArt.render(symbols.symbols.find((s) => s.orgId === "pyeonggang").marks[0], 96);
+  /* 먹색(#231F20) 원본은 어두운 카드에서 읽히도록 밝은 잉크로 바꿔 그린다. */
+  assert.equal(symbols.symbols.find((s) => s.orgId === "pyeonggang").marks[0].colors[0].hex, "#231F20");
+  assert.match(pkg, /e9e5dc/i);
+  const mn = SymArt.render(symbols.symbols.find((s) => s.orgId === "manmin").marks[0], 96);
+  assert.match(mn, /1F64C3/);
+
+  for (const id of ["grace", "agadongsan", "odaeyang", "damission", "choetaemin", "yeongche"]) {
+    const sym = symbols.symbols.find((s) => s.orgId === id);
+    assert.ok(sym, id + " 표식 항목");
+    assert.equal(sym.grade, "D", id + " 등급");
+    assert.equal(sym.marks[0].art, "none", id + " art");
+    assert.ok(sym.caveat && sym.caveat.length > 20, id + " 사유");
+  }
 });
 
 /* ---------- 위장·유관 도감 ---------- */

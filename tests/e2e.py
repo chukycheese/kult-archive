@@ -150,7 +150,7 @@ def run_desktop(browser, errors):
     # ---- 단체 아카이브 ----
     open_view(page, "archive")
     total = page.inner_text("#result-count")
-    check("전체 단체 카드 28", total.strip() == "28", total)
+    check("전체 단체 카드 33", total.strip() == "33", total)
 
     page.fill("#q", "신천지")
     page.wait_for_timeout(300)
@@ -166,7 +166,7 @@ def run_desktop(browser, errors):
 
     page.eval_on_selector("#q-clear", "e => e.click()")
     page.wait_for_timeout(250)
-    check("검색 지우기 → 28건", page.inner_text("#result-count").strip() == "28")
+    check("검색 지우기 → 33건", page.inner_text("#result-count").strip() == "33")
 
     # 신앙촌 — 천부교의 별칭·초성 검색
     page.fill("#q", "신앙촌")
@@ -445,14 +445,14 @@ def run_desktop(browser, errors):
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
     page.wait_for_timeout(250)
     syms = page.eval_on_selector_all(".sym-card", "els => els.length")
-    check("표식 카드 23개", syms == 23, str(syms))
+    check("표식 카드 33개", syms == 33, str(syms))
     arts = page.eval_on_selector_all(".sym-card svg.sym-art", "els => els.length")
     check("표식 도식 SVG 렌더", arts >= 20, str(arts))
     check("표식 도식 viewBox", page.eval_on_selector(".sym-card svg.sym-art", "e => e.getAttribute('viewBox')") == "0 0 100 100")
     check("도식 alt(aria-label)", page.eval_on_selector(".sym-card svg.sym-art", "e => (e.getAttribute('aria-label') || '').length") > 10)
     check("표식 상표 고지", "상표권" in page.inner_text("#sym-notice") and "복제" in page.inner_text("#sym-notice"))
     offs = page.eval_on_selector_all(".sym-card .sym-foot a", "els => els.map(e => e.getAttribute('href'))")
-    check("공식 링크 23개", len(offs) >= 22, str(len(offs))[:40])
+    check("공식 링크 33개", len(offs) == 33, str(len(offs))[:40])
     page.eval_on_selector('.sym-card [data-org="naju"]', "e => e.click()")
     page.wait_for_timeout(300)
     body = page.inner_text("#detail-body")
@@ -665,7 +665,7 @@ def run_mobile(browser, errors):
     open_view(page, "archive")
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
     page.wait_for_timeout(280)
-    check("모바일 표식 카드 23", page.eval_on_selector_all(".sym-card", "els => els.length") == 23)
+    check("모바일 표식 카드 33", page.eval_on_selector_all(".sym-card", "els => els.length") == 33)
     check_overflow(page, "archive")
     page.screenshot(path=str(SHOTS / "mobile-390x844-symbols.png"))
 
