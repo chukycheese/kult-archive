@@ -142,7 +142,8 @@ if (orgs) {
     for (const l of lineage.links) {
       if (!nodeIds.has(l.from)) fail("계보 링크 from", l.from);
       if (!nodeIds.has(l.to)) fail("계보 링크 to", l.to);
-      if (!["direct", "influence"].includes(l.type)) fail("계보 링크 type", l.type);
+      if (!["direct", "influence", "claim"].includes(l.type)) fail("계보 링크 type", l.type);
+      if (l.type === "claim" && !/주장|사료/.test(l.label || "")) fail("계보 주장 링크 label", `${l.from}->${l.to}`);
       if (l.from === l.to) fail("자기 자신 링크", l.from);
     }
     checks.push({ name: `계보 노드 ${lineage.nodes.length} · 링크 ${lineage.links.length}`, pass: lineage.nodes.length >= 25 && lineage.links.length >= 20 });

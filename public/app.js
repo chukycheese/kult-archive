@@ -188,7 +188,8 @@
     });
 
     layout.links.forEach(function (l) {
-      parts.push('<path class="link ' + (l.link.type === "influence" ? "influence" : "direct") + '" d="' + l.d + '" data-link="' + esc(l.link.from) + '"></path>');
+      var kind = l.link.type === "influence" ? "influence" : l.link.type === "claim" ? "claim" : "direct";
+      parts.push('<path class="link ' + kind + '" d="' + l.d + '" data-link="' + esc(l.link.from) + '"></path>');
     });
 
     layout.nodes.forEach(function (p) {
@@ -223,7 +224,8 @@
     var html = streams.map(function (s) {
       return '<span class="lg"><span class="sw" style="background:' + s.color + '"></span>' + esc(s.name) + "</span>";
     }).join("");
-    html += '<span class="lg"><span class="bar"></span>직접 계승·사사</span><span class="lg"><span class="bar dashed"></span>영향 관계</span>';
+    html += '<span class="lg"><span class="bar"></span>직접 계승·사사</span><span class="lg"><span class="bar dashed"></span>영향 관계</span>' +
+      '<span class="lg"><span class="bar dotted"></span>주장만 있는 연결(사료에 따라 다름)</span>';
     html += '<span class="lg"><span class="sw" style="background:transparent;border:1px solid var(--brass-soft);width:8px;height:8px"></span>단체 카드 있음</span>';
     $("#lineage-legend").innerHTML = html;
   }
