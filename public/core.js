@@ -396,6 +396,132 @@
     return out;
   }
 
+  /* ---------- 수법 감별 퀴즈 (단체별 감별 신호 → 4지선다) ---------- */
+  var QUIZ_TOTAL = 10;
+  var QUIZ_SIGNATURES = 8;
+  var QUIZ_SHARED = 2;
+  var QUIZ_COMMON = "common";
+  var QUIZ_COMMON_LABEL = "공통 수법";
+
+  function quizSeed(str) {
+    var h = 2166136261;
+    for (var i = 0; i < String(str).length; i++) {
+      h = Math.imul(h ^ String(str).charCodeAt(i), 16777619);
+    }
+    return h >>> 0;
+  }
+  function quizMix(h) {
+    h = h >>> 0;
+    h ^= h >>> 16;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 13;
+    h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function quizRandom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function quizShuffle(list, seed) {
+    var rnd = quizRandom(seed);
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function quizPool(data) {
+    if (!data || !Array.isArray(data.groups)) return null;
+    var groups = data.groups.filter(function (g) { return g.quiz !== false; });
+    var sigs = [];
+    groups.forEach(function (g) {
+      (g.signatures || []).forEach(function (s) { if (s.quiz) sigs.push({ kind: "sig", group: g, item: s }); });
+    });
+    if (!sigs.length) return null;
+    var shared = (data.shared || []).map(function (s) { return { kind: "shared", item: s }; });
+    return { groups: groups, sigs: sigs, shared: shared };
+  }
+  function quizRouteHint(routes, ids) {
+    var out = [];
+    (ids || []).forEach(function (id) {
+      for (var i = 0; i < (routes || []).length; i++) {
+        if (routes[i].id === id) { out.push(routes[i].icon + " " + String(routes[i].title).split(" · ")[0]); return; }
+      }
+    });
+    return out.slice(0, 2).join(" · ");
+  }
+  function quizQuestion(entry, pool, routes, slot) {
+    var isSig = entry.kind === "sig";
+    var id = entry.item.id;
+    var correctKey = isSig ? "org:" + entry.group.org : QUIZ_COMMON;
+    var correctLabel = isSig ? entry.group.short : QUIZ_COMMON_LABEL;
+    var others = pool.groups.filter(function (g) { return !isSig || g.org !== entry.group.org; });
+    var distractors = quizShuffle(others, quizSeed(id + "|pick")).slice(0, 3).map(function (g) {
+      return { key: "org:" + g.org, label: g.short };
+    });
+    /* 정답 위치는 문제 id를 정렬한 순번으로 정해 네 위치에 고르게 퍼지고, 다시 열어도 같은 자리다. */
+    var choices = [];
+    for (var i = 0; i < 4; i++) {
+      if (i === slot) choices.push({ key: correctKey, label: correctLabel });
+      else choices.push(distractors.pop());
+    }
+    return {
+      id: id,
+      common: !isSig,
+      prompt: isSig ? entry.item.prompt : entry.item.text,
+      correctKey: correctKey,
+      correctLabel: correctLabel,
+      groupName: isSig ? entry.group.name : null,
+      groupOrg: isSig ? entry.group.org : null,
+      intro: isSig ? entry.group.intro : null,
+      text: entry.item.text,
+      why: isSig ? null : entry.item.why,
+      grade: entry.item.grade,
+      sources: entry.item.sources || [],
+      routeHint: isSig ? quizRouteHint(routes, entry.group.routes) : "여러 단체에 공통",
+      choices: choices
+    };
+  }
+  /* opts: { total, signatures, shared, routes, rng } — 기본값은 10문제(고유 신호 8 + 공통 2). */
+  function buildQuizItems(data, opts) {
+    opts = opts || {};
+    var pool = quizPool(data);
+    if (!pool) return [];
+    var total = opts.total || QUIZ_TOTAL;
+    var sigN = Math.min(opts.signatures || QUIZ_SIGNATURES, pool.sigs.length);
+    var sharedN = Math.min(opts.shared == null ? Math.max(0, total - sigN) : opts.shared, pool.shared.length);
+    var rng = opts.rng || Math.random;
+    var seedOf = function () { return Math.floor(rng() * 4294967296); };
+
+    var byGroup = {};
+    pool.sigs.forEach(function (s) { (byGroup[s.group.org] = byGroup[s.group.org] || []).push(s); });
+    var picked = [];
+    var orgOrder = quizShuffle(Object.keys(byGroup), seedOf());
+    for (var i = 0; i < orgOrder.length && picked.length < sigN; i++) {
+      var list = byGroup[orgOrder[i]];
+      picked.push(list[Math.floor(rng() * list.length)]);
+    }
+    var shared = quizShuffle(pool.shared, seedOf()).slice(0, sharedN);
+    var all = quizShuffle(picked.concat(shared), seedOf()).slice(0, total);
+    var allIds = pool.sigs.map(function (s) { return s.item.id; })
+      .concat(pool.shared.map(function (s) { return s.item.id; })).sort();
+    var slotOf = {};
+    allIds.forEach(function (id, i) { slotOf[id] = i % 4; });
+    return all.map(function (e) { return quizQuestion(e, pool, opts.routes || [], slotOf[e.item.id] || 0); });
+  }
+  function quizScore(items, answers) {
+    var n = 0;
+    for (var i = 0; i < (items || []).length; i++) if (answers && answers[i] && answers[i].ok) n++;
+    return n;
+  }
+
   return {
     LEVEL_ORDER: LEVEL_ORDER,
     chosung: chosung,
@@ -425,6 +551,15 @@
     frontHaystack: frontHaystack,
     frontRelevance: frontRelevance,
     filterFrontGroups: filterFrontGroups,
-    allSources: allSources
+    allSources: allSources,
+    QUIZ_TOTAL: QUIZ_TOTAL,
+    QUIZ_COMMON: QUIZ_COMMON,
+    QUIZ_COMMON_LABEL: QUIZ_COMMON_LABEL,
+    quizSeed: quizSeed,
+    quizRandom: quizRandom,
+    quizShuffle: quizShuffle,
+    quizPool: quizPool,
+    buildQuizItems: buildQuizItems,
+    quizScore: quizScore
   };
 });

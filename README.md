@@ -7,7 +7,7 @@
 - 배포 주소(Cloudflare 연결 후): https://kult-archive.inkstone.workers.dev/
 - 기록 기준일: 2026-12-05
 
-## 보기 6개
+## 보기 7개
 
 | 탭 | 내용 |
 |---|---|
@@ -17,6 +17,7 @@
 | 📍 거점 지도 | **순수 SVG 대한민국 지도**(시도 윤곽 17개 + 서해·동해·남해) 위에 **공식 본부·연수원·역사적 거점 30곳**(28개 단체 — 2026-12-04 다락방 237센터·만민중앙교회·단월드·몰몬교 서울 성전·은혜로교회·평강제일교회·성락교회·다미선교회 터 추가). 지도에 넣지 않은 단체는 사유와 함께 지도 옆에 적었습니다. 흐름·계통·거점 종류 필터가 아카이브와 연동되고, 핀/묶음 클릭 → 거점 요약 · 단체 상세 · 네이버지도/카카오맵/Google 지도. GeoJSON·CSV 내려받기. |
 | ⚖️ 교단 규정 · 판결 | 예장합동·통합·고신·합신·기성·기감·한기총 7개 교단 매트릭스(비기독교·천주교 파생 제외), 형사 확정 / 재판 중 / 민사·헌법 판결 타임라인, 연표. |
 | 🛡️ 포교 수법 · 예방 | 2025~2026 보도 기반 포교 4단계, 통제 3요소, 접근 경로 11종(힐링·명상 프로그램 포함), 자가 점검 체크리스트, 탈퇴 이후, 도움받을 곳. |
+| 🎯 감별 퀴즈 | **단체별 감별 신호 58건**(고유 신호 54 + 공통 수법 4)으로 만든 10문제 4지선다. 상황 한 줄 → 보기 4개(단체 3 + '공통 수법') → 정답·신호 원문·근거 등급(A~D)·출처 공개, 마지막에 점수와 '내가 놓친 신호', 다시 하기·공유 링크·체크리스트 연결. 정답 위치는 문제별로 고정되지만 네 자리에 고르게 퍼지고, C·D 등급에는 '근거 낮음' 표시. `/ #quiz` 딥링크. |
 
 ## 거점 지도 · 데이터 내보내기
 
@@ -30,6 +31,7 @@
 | `public/data/orgs.json` | 단체 33 (부록 0 — 전건 본편 승격, 교리·판결·교단 결의·출처) |
 | `public/data/symbols.json` | 표식 도식 33개 단체 전수 — 구조·색·현장 표기·근거 등급 |
 | `public/data/front-groups.json` | 위장·유관 기관 34곳 — 모체 `orgId`·분야·관계 유형·근거 수준·식별 신호·출처 |
+| `public/data/tactics-by-group.json` | 단체별 포교 수법 15개 단체 — 경로·첫 접근·감별 신호 54 + 공통 수법 4·근거 등급·출처 |
 
 사이트 안의 **📍 거점 지도 → 데이터 내보내기**에서 파일로 받거나, 배포 후 아래 URL로 바로 가져다 쓸 수 있습니다.
 
@@ -39,6 +41,7 @@ https://kult-archive.inkstone.workers.dev/data/locations.csv
 https://kult-archive.inkstone.workers.dev/data/orgs.json
 https://kult-archive.inkstone.workers.dev/data/symbols.json
 https://kult-archive.inkstone.workers.dev/data/front-groups.json
+https://kult-archive.inkstone.workers.dev/data/tactics-by-group.json
 ```
 
 GeoJSON 머리말에 `license`(CC BY 4.0) · `attribution` · `scope` · `disclaimer`를 넣었습니다. 인용할 때 `출처: kult-archive`를 밝혀 주세요.
@@ -60,9 +63,9 @@ kult-archive/
 ├─ public/                 # 배포되는 정적 자산 (assets 디렉터리)
 │  ├─ index.html
 │  ├─ styles.css           # 다크 잉크 테마 · 반응형
-│  ├─ core.js              # 검색·필터·레이아웃·투영·묶음·CSV 등 순수 로직 (브라우저+Node 공용)
+│  ├─ core.js              # 검색·필터·레이아웃·투영·묶음·CSV·퀴즈 출제 등 순수 로직 (브라우저+Node 공용)
 │  ├─ symbols.js           # 표식 구조 도식 28종 (직접 그린 SVG, 외부 의존 0)
-│  ├─ app.js               # 렌더링·탭·다이얼로그·지도 상호작용
+│  ├─ app.js               # 렌더링·탭·다이얼로그·지도·퀴즈 상호작용
 │  ├─ data/
 │  │  ├─ orgs.json         # 단체 33(기독교계 27·비기독교 6) + 부록 0
 │  │  ├─ lineage.json      # 계보 노드·링크·흐름 정의
@@ -70,6 +73,7 @@ kult-archive/
 │  │  ├─ tactics.json      # 포교 경로·체크리스트·출처
 │  │  ├─ symbols.json      # 표식 구조·색·현장 표기·근거 등급 (33개 단체)
 │  │  ├─ front-groups.json # 위장·유관 기관 34곳 (모체·분야·관계 유형·출처)
+│  │  ├─ tactics-by-group.json # 단체별 감별 신호 58건 (근거 등급·출처)
 │  │  ├─ locations.geojson # 공식 거점 30곳 (GeoJSON 원본)
 │  │  ├─ locations.csv     # 같은 내용의 CSV (스크립트로 생성)
 │  │  └─ korea-map.json    # 시도 윤곽 SVG path + 지도 투영 변환
@@ -101,13 +105,13 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 
 | 검사 | 결과 |
 |---|---|
-| `scripts/validate.mjs` | **72/72 통과** — 단체 33·부록 0, 계보 노드 50·링크 25, 계보-단체 연결 33/33, 천주교 교령 2건(개신교 결의와 분리), **거점 30건(orgId 유효·좌표 한국 범위·정밀도·출처)**, **CSV 30행 = GeoJSON 30건**, **표식 33개 단체 전수(art 함수 28종 대조·등급 D 사유 검사)**, **시도 윤곽 17개**, **도감 34곳(orgId 유효·관계 유형·근거 수준·분야·식별 신호·출처 URL)**, 내보내기 링크 5종, 개인정보 문자열 0, 외부 리소스 0 |
-| `node --test` | **47/47 통과** — 초성·검색·필터·계보 좌표·매트릭스 + **투영·거점 좌표 검산(과천·금산·여주·나주)·거점 필터·미수록 단체 5곳 불변식·핀 묶음·CSV 동일성·표식 도식 SVG 유효성·신규 도식 4종·등급 D 6곳** + **도감 검색·필터·모체 연결·제외 매체 0** |
-| Playwright 데스크톱 1280×800 | 6개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · **수도권 확대 → 핀 24개 분리 · 핀→요약→단체 상세 · 외부 지도 링크 3종 · 종류/흐름 필터 연동 · GeoJSON 200 · 단체 카드 33 · 표식 카드 33 · 도감 34곳·검색·필터·상세·모체 이동** |
-| Playwright 모바일 390×844 | 6개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도 핀·목록 30 → 요약(패널 뷰포트 내) · 단체 카드 33 · 표식 카드 33 · 도감 34곳·검색·상세 |
-| 합계 | **E2E 195/195 통과** |
+| `scripts/validate.mjs` | **82/82 통과** — 단체 33·부록 0, 계보 노드 59·링크 36, 계보-단체 연결 33/33, 천주교 교령 2건(개신교 결의와 분리), 거점 30건(orgId 유효·좌표 한국 범위·정밀도·출처), CSV 30행 = GeoJSON 30건, 표식 33개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 33/33, 시도 윤곽 17개, 도감 34곳, **감별 신호 15개 단체·퀴즈용 54건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0 |
+| `node --test` | **56/56 통과** — 초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 6곳)·도감 + **감별 신호 무결성·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** |
+| Playwright 데스크톱 1280×800 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(33)·도감 + **퀴즈 문제→정답 공개(신호 원문·출처)→10문제 결과→다시 하기→키보드 1~4 응답** |
+| Playwright 모바일 390×844 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(33)·도감 + **퀴즈 보기가 화면 폭 안(4개 세로 배치)·정답 공개·결과 화면** |
+| 합계 | **E2E 233/233 통과** |
 
-스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `desktop-1280x800-fronts.png`, `desktop-1280x800-front-detail.png`, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`, `mobile-390x844-fronts.png`, `mobile-390x844-front-detail.png`.
+스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `desktop-1280x800-fronts.png`, `desktop-1280x800-front-detail.png`, **`desktop-1280x800-quiz-nav.png`, `desktop-1280x800-quiz-question.png`, `desktop-1280x800-quiz-answer.png`, `desktop-1280x800-quiz-score.png`**, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`, `mobile-390x844-fronts.png`, `mobile-390x844-front-detail.png`, **`mobile-390x844-quiz-nav.png`, `mobile-390x844-quiz-question.png`, `mobile-390x844-quiz-answer.png`, `mobile-390x844-quiz-score.png`**.
 
 이슈 #4(부록 승격·표식 완성) 확인용: `desktop-1280x800-issue4-promoted-{damission,choetaemin,pyeonggang,berea,bigfaith}.png`, `desktop-1280x800-issue4-symbol-{manmin,pyeonggang,berea,bigfaith,grace}.png`, `desktop-1280x800-issue4-detail-berea.png`, `desktop-1280x800-issue4-symbols-grid.png` 및 같은 이름의 `mobile-390x844-issue4-*`.
 
@@ -120,6 +124,7 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 - **표식은 복제하지 않고 구조만 그린다.** 공식 로고·등록상표 이미지를 쓰지 않고, `symbols.json`의 `marks[].art`가 가리키는 기하 도식만 `symbols.js`에서 직접 그린다. 근거 등급과 공식 링크를 항상 함께 두고, 확인하지 못한 의미는 비워 둔다.
 - **확정되지 않은 사안은 확정처럼 쓰지 않는다.** 재판 중 사건은 '공소사실·1심'으로 표기한다.
 - **위장·유관 도감은 관계의 근거와 수준을 나눠 적는다.** `relation`은 `disclosed`(공식 산하·유관) / `alleged`(위장·전위 지적) / `corporate`(법인·기업) / `school`(학교법인·교육), `certainty`는 A(공식·1차 자료)~D(당사자·탈퇴자 주장)다. '위장' 지적은 법원 판결과 섞지 않고, 수사 중 사안은 항목 `caution`에 '수사 중·미확정'으로 둔다. 출처는 공식 사이트·백과·정론지·교계 연구기관으로 한정하고 제외 매체 7곳은 쓰지 않는다.
+- **감별 신호는 그 단체에서만 확인된 것으로 쓴다.** 여러 단체가 나눠 쓰는 방식은 `shared`(공통 수법)로 빼서 퀴즈 정답이 될 수 없게 한다. 각 신호에는 근거 등급 A~D와 출처 URL을 붙이고, 하나의 신호가 최소 1건의 출처를 가진다. C·D에는 화면에서 '근거 낮음'을 표시하고, **D는 퀴즈에 쓰지 않는다**. 설득 문구·모집 스크립트는 데이터에 넣지 않고 인식 신호와 대응만 적는다.
 - **모든 단체·거점에 출처를 붙인다.** 출처가 확인되지 않은 결의는 `미규정`/`미확인`으로 남긴다.
 - **당사자 반론이 있으면 함께 적는다** (`caution`).
 - 개인정보(실명·핸들·이메일·전화번호·거주 지역)는 사이트에 넣지 않는다. `validate`가 `public/` 전체(GeoJSON·CSV 포함)를 검사한다.

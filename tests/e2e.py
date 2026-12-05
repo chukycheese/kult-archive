@@ -67,8 +67,8 @@ WIDE_JS = """() => {
   return bad.slice(0, 8);
 }"""
 
-VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics"]
-VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "fronts": "위장·유관 도감", "map": "거점 지도", "rulings": "교단 규정·판결", "tactics": "포교 수법"}
+VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics", "quiz"]
+VIEW_LABEL = {"lineage": "계보도", "archive": "단체 아카이브", "fronts": "위장·유관 도감", "map": "거점 지도", "rulings": "교단 규정·판결", "tactics": "포교 수법", "quiz": "감별 퀴즈"}
 
 
 def open_view(page, view):
@@ -506,6 +506,64 @@ def run_desktop(browser, errors):
     page.screenshot(path=str(SHOTS / "desktop-1280x800-tactics-checklist.png"))
     check("스크린샷 desktop-tactics-checklist", (SHOTS / "desktop-1280x800-tactics-checklist.png").exists())
 
+
+    # ---- 감별 퀴즈 ----
+    open_view(page, "quiz")
+    qcards = page.eval_on_selector_all("#quiz-body .quiz-card", "els => els.length")
+    opts = page.eval_on_selector_all("#quiz-body .quiz-opt", "els => els.length")
+    check("퀴즈 문제 카드 1장", qcards == 1, str(qcards))
+    check("퀴즈 보기 4개", opts == 4, str(opts))
+    check("퀴즈 진행 1/10", page.inner_text("#quiz-n").strip() == "1" and page.inner_text("#quiz-total").strip() == "10",
+          page.inner_text("#quiz-n") + "/" + page.inner_text("#quiz-total"))
+    qtext = page.inner_text("#quiz-body .quiz-q")
+    check("퀴즈 상황 문장", len(qtext) >= 20, qtext[:40])
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(120)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-quiz-nav.png"))
+    scroll_to(page, ".quiz-shell", 62)
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-quiz-question.png"))
+    check("스크린샷 desktop-quiz-question", (SHOTS / "desktop-1280x800-quiz-question.png").exists())
+
+    page.eval_on_selector("#quiz-body .quiz-opt", "e => e.click()")
+    page.wait_for_timeout(200)
+    check("퀴즈 정답 공개 패널", page.eval_on_selector_all("#quiz-body .quiz-result", "els => els.length") == 1)
+    check("퀴즈 정답 표시", page.eval_on_selector_all("#quiz-body .quiz-opt.right", "els => els.length") == 1)
+    check("퀴즈 신호 원문", len(page.inner_text("#quiz-body .qr-text").strip()) >= 30, page.inner_text("#quiz-body .qr-text")[:40])
+    check("퀴즈 출처 링크", page.eval_on_selector_all("#quiz-body .qr-src a", "els => els.length") >= 1)
+    check("퀴즈 다음 버튼", page.eval_on_selector_all('#quiz-actions [data-act="next"], #quiz-actions [data-act="finish"]', "els => els.length") == 1)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-quiz-answer.png"))
+    check("스크린샷 desktop-quiz-answer", (SHOTS / "desktop-1280x800-quiz-answer.png").exists())
+
+    # 남은 9문제를 풀고 결과 화면까지
+    for i in range(9):
+        page.eval_on_selector("#quiz-actions [data-act='next'], #quiz-actions [data-act='finish']", "e => e.click()")
+        page.wait_for_timeout(120)
+        page.eval_on_selector("#quiz-body .quiz-opt", "e => e.click()")
+        page.wait_for_timeout(120)
+    page.eval_on_selector("#quiz-actions [data-act='finish']", "e => e.click()")
+    page.wait_for_timeout(220)
+    check("퀴즈 결과 화면", page.eval_on_selector_all("#quiz-body .quiz-score-card", "els => els.length") == 1)
+    result_txt = page.inner_text("#quiz-body")
+    check("퀴즈 점수 표기", "/ 10" in result_txt, result_txt[:40])
+    check("퀴즈 결과 버튼 4개", page.eval_on_selector_all("#quiz-actions [data-act]", "els => els.length") == 4)
+    check_overflow(page, "quiz")
+    scroll_to(page, ".quiz-shell", 62)
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-quiz-score.png"))
+    check("스크린샷 desktop-quiz-score", (SHOTS / "desktop-1280x800-quiz-score.png").exists())
+
+    # 다시 하기
+    page.eval_on_selector('#quiz-actions [data-act="restart"]', "e => e.click()")
+    page.wait_for_timeout(200)
+    check("퀴즈 다시 하기 → 1번 문제", page.inner_text("#quiz-n").strip() == "1" and page.eval_on_selector_all("#quiz-body .quiz-card", "els => els.length") == 1)
+    check("퀴즈 점수 초기화", page.inner_text("#quiz-score").strip() == "정답 0", page.inner_text("#quiz-score"))
+    # 키보드 1~4
+    page.eval_on_selector("#quiz-body .quiz-opt", "e => e.focus()")
+    page.keyboard.press("2")
+    page.wait_for_timeout(180)
+    check("키보드 2번으로 응답", page.eval_on_selector_all("#quiz-body .quiz-result", "els => els.length") == 1)
+
     check("콘솔 오류·경고 0", len(console) == 0, " | ".join(console[:5]))
     check("HTTP 4xx/5xx 0", len(bad_resp) == 0, " | ".join(bad_resp[:5]))
     return ctx
@@ -620,6 +678,38 @@ def run_mobile(browser, errors):
     open_view(page, "tactics")
     scroll_to(page, "#view-tactics .section-head", 62)
     page.screenshot(path=str(SHOTS / "mobile-390x844-tactics.png"))
+
+
+    open_view(page, "quiz")
+    check("모바일 퀴즈 카드", page.eval_on_selector_all("#quiz-body .quiz-card", "els => els.length") == 1)
+    mq = page.eval_on_selector_all("#quiz-body .quiz-opt", "els => els.map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width); })")
+    check("모바일 보기 폭이 화면 안", all(w <= 390 for w in mq), str(mq))
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(120)
+    page.screenshot(path=str(SHOTS / "mobile-390x844-quiz-nav.png"))
+    scroll_to(page, ".quiz-shell", 58)
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(SHOTS / "mobile-390x844-quiz-question.png"))
+    page.eval_on_selector("#quiz-body .quiz-opt", "e => e.click()")
+    page.wait_for_timeout(220)
+    check("모바일 정답 공개", page.eval_on_selector_all("#quiz-body .quiz-result", "els => els.length") == 1)
+    check_overflow(page, "quiz")
+    page.screenshot(path=str(SHOTS / "mobile-390x844-quiz-answer.png"))
+    check("스크린샷 mobile-quiz-answer", (SHOTS / "mobile-390x844-quiz-answer.png").exists())
+
+    for i in range(9):
+        page.eval_on_selector("#quiz-actions [data-act='next'], #quiz-actions [data-act='finish']", "e => e.click()")
+        page.wait_for_timeout(110)
+        page.eval_on_selector("#quiz-body .quiz-opt", "e => e.click()")
+        page.wait_for_timeout(110)
+    page.eval_on_selector("#quiz-actions [data-act='finish']", "e => e.click()")
+    page.wait_for_timeout(220)
+    check("모바일 결과 화면", page.eval_on_selector_all("#quiz-body .quiz-score-card", "els => els.length") == 1)
+    check_overflow(page, "quiz")
+    scroll_to(page, ".quiz-shell", 58)
+    page.wait_for_timeout(150)
+    page.screenshot(path=str(SHOTS / "mobile-390x844-quiz-score.png"))
+    check("스크린샷 mobile-quiz-score", (SHOTS / "mobile-390x844-quiz-score.png").exists())
 
     check("모바일 콘솔 오류 0", len(console) == 0, " | ".join(console[:5]))
     check("모바일 HTTP 오류 0", len(bad_resp) == 0, " | ".join(bad_resp[:5]))
