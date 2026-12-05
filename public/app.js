@@ -893,10 +893,63 @@
     $("#ruling-notes").innerHTML = "<h3>읽는 법</h3><ul>" +
       rulings.reading.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
 
+    renderDenomRulings();
     renderRulingLists();
     $("#milestones").innerHTML = rulings.milestones.map(function (m) {
       return '<li><span class="yr">' + esc(m.year) + '</span><span class="tx">' + esc(m.text) + "</span></li>";
     }).join("");
+  }
+
+  function renderDenomRulings() {
+    var dr = state.data.rulings.denomRulings;
+    var box = $("#denom-list");
+    var notes = $("#denom-notes");
+    if (!box) return;
+    if (!dr || !Array.isArray(dr.items) || !dr.items.length) { box.innerHTML = ""; if (notes) notes.innerHTML = ""; return; }
+
+    var groups = {}, order = [];
+    dr.items.forEach(function (it) {
+      if (!groups[it.body]) { groups[it.body] = []; order.push(it.body); }
+      groups[it.body].push(it);
+    });
+    box.innerHTML = order.map(function (body) {
+      var list = groups[body].slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      var sessions = list.map(function (x) { return x.session; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join("·");
+      var lis = list.map(function (it) {
+        var tone = LEVEL_TONE[it.level] || "none";
+        var src = (it.sources || []).map(function (s) {
+          return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.outlet) + "</a>";
+        }).join(" · ");
+        return '<li data-level="' + esc(it.level) + '">' +
+          '<div class="dh"><span class="lvl ' + tone + '">' + esc(it.level) + "</span> <strong>" + esc(it.subject) + "</strong>" +
+          (it.orgId ? ' <button type="button" class="linkish" data-org="' + esc(it.orgId) + '">단체 카드</button>' : "") +
+          '<span class="dd">' + esc(dateShort(it.date)) + "</span></div>" +
+          '<p class="dec">' + esc(it.decision) + "</p>" +
+          (it.detail ? '<p class="det">' + esc(it.detail) + "</p>" : "") +
+          (it.vote ? '<p class="vote">표결 — ' + esc(it.vote) + "</p>" : "") +
+          (it.counter ? '<p class="ctr">반론 — ' + esc(it.counter) + "</p>" : "") +
+          (src ? '<p class="src">출처 — ' + src + "</p>" : "") +
+          "</li>";
+      }).join("");
+      return '<section class="denom-group"><h4>' + esc(body) + ' <span class="n">제' + esc(sessions) + "회 · " + list.length + "건</span></h4><ul class=\"denom-items\">" + lis + "</ul></section>";
+    }).join("");
+
+    if (!notes) return;
+    var up = state.data.rulings.upcoming || [];
+    var other = state.data.rulings.otherDecisions || [];
+    var html = "";
+    if (up.length) {
+      html += '<h3>계류·예고 <span class="n">결의 아님</span></h3><ul class="denom-sub">' + up.map(function (u) {
+        return "<li><strong>" + esc(u.body) + "</strong> · " + esc(u.subject) + ' <span class="dd">' + esc(u.due) + "</span><br>" + esc(u.note) + "</li>";
+      }).join("") + "</ul>";
+    }
+    if (other.length) {
+      html += '<h3>같은 총회의 다른 결정</h3><ul class="denom-sub">' + other.map(function (o) {
+        return "<li><strong>" + esc(o.body) + "</strong> 제" + esc(o.session) + "회 · " + esc(o.subject) + " — " + esc(o.text) + "</li>";
+      }).join("") + "</ul>";
+    }
+    html += '<p class="denom-foot">예수교대한하나님의성회(예하성)의 정동수 이단 결의는 위 매트릭스 7개 교단에 들지 않아 이 표에만 적었습니다. 교단 결의는 신학적 판단이며 법원의 유죄 판단과 다릅니다.</p>';
+    notes.innerHTML = html;
   }
 
   function renderRulingLists() {
