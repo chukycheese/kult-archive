@@ -69,7 +69,7 @@ JavaScript를 실행하지 않는 검색엔진·LLM 크롤러(GPTBot·ClaudeBot�
 | `<title>` | `<짧은이름> — 국내 사이비·이단 계보 아카이브` (40곳 고유) |
 | `description` | 요약 첫 문장(필요하면 둘째 문장까지) + "교단의 신학적 판단이며 법적 유죄 판단이 아니다." — 60~160자·고유 |
 | canonical · OG | `/org/<id>/` 자기 주소, `og:type=article`, 사이트 공용 `og.png` |
-| 본문 | 한 문장 정의, 핵심표(흐름·계통·설립·창시자·본부·교단 규정·법원 기록·배지), 교리, 교단 결의 표, 천주교 교령·교계 규정 표, 사건·판결 표(상태 라벨), 전문가 진단, 표식 도식(미리 그린 SVG), 출처 목록, 기록 기준일 |
+| 본문 | 한 문장 정의 + 고지 1문장(정의 바로 아래), 4문항 질문과 답(무엇인가·언제 시작됐나·어떤 공적 기록이 있나·어떻게 구별하나), 핵심표(흐름·계통·설립·창시자·본부·교단 규정·법원 기록·배지), 교리, 교단 결의 표, 천주교 교령·교계 규정 표, 사건·판결 표(상태 라벨), 전문가 진단, 표식 도식(미리 그린 SVG), 출처 목록, 기록 기준일 |
 | 내부 링크 | `/`, `/#archive`, 같은 흐름 단체 `/org/<id>/`, 계보도·도감·지도 앵커 |
 
 - 실행 스크립트 0, 외부 리소스 0(같은 사이트의 `styles.css`·`org.css`만). 머리에 JSON-LD 3블록만 `<script type="application/ld+json">`로 들어간다. 표는 좁은 화면에서 가로 스크롤 대신 **행마다 카드처럼 쌓인다**.
@@ -136,13 +136,13 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 
 | 검사 | 결과 |
 |---|---|
-| `scripts/validate.mjs` | **177/177 통과** — **JSON-LD(첫 화면 4블록·WebSite·ItemList 40·Dataset 3종, 단체 120블록=3×40: Organization·WebPage·BreadcrumbList, name·aliases·foundingDate ISO·address·sameAs 40/40·고지 문장, dateModified·citation, @id 앵커, 금지 타입·SearchAction·실행 스크립트 0)**, **정적 페이지(단체 40곳 전건 존재·데이터 밖 페이지 0·title·description·canonical 고유·canonical 중복 0·본문이 데이터와 일치·내부 링크 절대 경로·스크립트 0·외부 리소스 0·같은 흐름으로 가는 링크), 첫 화면 목록 40링크·noscript 목록 40링크·sitemap 41 URL·robots Sitemap**, **검색 기본기(canonical 1개 = og:url, robots·og:site_name·og:locale·twitter 명시, description 84자, manifest 필드·아이콘 4종 실재·선언 크기 일치, 404.html 링크·noindex, wrangler `404-page`·소프트 404 없음)**, 단체 40·부록 0, 계보 노드 64·링크 37, 계보-단체 연결 40/40, **사건 open 필드(재판 단계 상태 누락 0·오래된 미확정 사건의 확인 시점)**, **법원 기록 1심 선고 단계·연대 표기(1910년대) 일치**, 천주교 교령 2건(개신교 결의와 분리), **2026년 교단 결의 13건(교단·회기·날짜·수위·상태·문구·출처·제외 매체·단체 카드 연결 4건)·계류·예고 5건·부수 결정 5건**, 거점 38건(36개 단체·orgId 유효·좌표 한국 범위·정밀도·출처), CSV 38행 = GeoJSON 38건, 표식 40개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 40/40, 시도 윤곽 17개, 도감 41곳(아류·분파 7곳·모체 3곳·아류 설명 출처 4건), **감별 신호 39개 단체·퀴즈용 135건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, **커버리지 39/40(제외 1곳 사유 기재)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0 |
-| `node --test` | **90/90 통과** — **JSON-LD 9건(foundingDate 정규화·고지·중립 문장, sameAs 40/40, 단체 120블록이 데이터와 일치, 금지 타입·실행 스크립트 0, 첫 화면 4블록·ItemList 40·Dataset, meta description 일치·디스크 동기, `<` 이스케이프)**, **정적 페이지 11건(제목·설명 40곳 고유·60~160자, 머리 메타, 본문=데이터, 스크립트·외부 리소스 0, 같은 흐름 링크, 디스크=생성기 출력 동기, 디렉터리 40개, sitemap 41·lastmod, 첫 화면 목록 블록, noscript 목록, 카드 앵커)**, **SEO 기본기 7건(head 메타·manifest 아이콘·404·wrangler)**, 초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 13곳)·도감(아류·분파 계보 포함) + **감별 신호 무결성·커버리지 39/40(제외 사유)·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·단체당 1문제·신규 17개 단체 출제 후보 포함·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** + **사건 상태 회귀 4건(2000년 1심 선고·1990년 수사 건을 재판 중으로 세지 않음, open 필드로만 판정, 1심 선고 필터)** |
-| Playwright 데스크톱 1280×800 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터 7곳·필터 칩 줄바꿈) + **퀴즈 문제→정답 공개(신호 원문·출처)→10문제 결과→다시 하기→키보드 1~4 응답** + **정적 페이지 `/org/scj/`(200·제목·h1·canonical·OG·본문 문장·판결 10행·결의 5행·출처 15건·오버플로 0) → 같은 흐름 링크 → 홈 복귀, 첫 화면 목록 40링크·카드 앵커, sitemap·robots** + **JSON-LD: `/org/scj/` 3블록(Organization 이름·foundingDate·sameAs·주소·설명 / WebPage dateModified·citation 15 / Breadcrumb 3단계), 첫 화면 4블록(WebSite·ItemList 40·Dataset 3종), 원문 HTML 파싱, 금지 타입·실행 스크립트 0** |
-| Playwright 모바일 390×844 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터·관계 칩 4줄 줄바꿈) + **퀴즈 보기가 화면 폭 안(4개 세로 배치)·정답 공개·결과 화면** + **정적 페이지: 오버플로 0, 판결 표가 머리줄 없이 카드로 쌓이고 칸마다 항목 이름(날짜·법원…) 표시** |
+| `scripts/validate.mjs` | **192/192 통과** — **JSON-LD(첫 화면 4블록·WebSite·ItemList 40·Dataset 3종, 단체 120블록=3×40: Organization·WebPage·BreadcrumbList, name·aliases·foundingDate ISO·address·sameAs 40/40·고지 문장, dateModified·citation, @id 앵커, 금지 타입·SearchAction·실행 스크립트 0)**, **정적 페이지(단체 40곳 전건 존재·데이터 밖 페이지 0·title·description·canonical 고유·canonical 중복 0·본문이 데이터와 일치·내부 링크 절대 경로·스크립트 0·외부 리소스 0·같은 흐름으로 가는 링크), 첫 화면 목록 40링크·noscript 목록 40링크·sitemap 41 URL·robots Sitemap**, **검색 기본기(canonical 1개 = og:url, robots·og:site_name·og:locale·twitter 명시, description 84자, manifest 필드·아이콘 4종 실재·선언 크기 일치, 404.html 링크·noindex, wrangler `404-page`·소프트 404 없음)**, 단체 40·부록 0, 계보 노드 64·링크 37, 계보-단체 연결 40/40, **사건 open 필드(재판 단계 상태 누락 0·오래된 미확정 사건의 확인 시점)**, **법원 기록 1심 선고 단계·연대 표기(1910년대) 일치**, 천주교 교령 2건(개신교 결의와 분리), **2026년 교단 결의 13건(교단·회기·날짜·수위·상태·문구·출처·제외 매체·단체 카드 연결 4건)·계류·예고 5건·부수 결정 5건**, 거점 38건(36개 단체·orgId 유효·좌표 한국 범위·정밀도·출처), CSV 38행 = GeoJSON 38건, 표식 40개 단체 전수(art 28종 대조·등급 D 사유 검사)·모든 단체 표식 항목 40/40, 시도 윤곽 17개, 도감 41곳(아류·분파 7곳·모체 3곳·아류 설명 출처 4건), **감별 신호 39개 단체·퀴즈용 135건·공통 4건(orgId 유효·경로 참조·근거 등급·출처 URL·제외 매체 0)**, **커버리지 39/40(제외 1곳 사유 기재)**, 내보내기 링크 6종, 개인정보 문자열 0, 외부 리소스 0, **AEO(`llms.txt` 첫 줄·절 3·`data/` 링크 9개 실재, robots AI 크롤러 4종 `Allow: /`·이유 주석, 단체 40곳 상단 정의·고지 각 1회, 4문항 순서·빈 답 0, 기록 기준일·`dateModified` = `updated`, 첫 화면 날짜 마커 2곳)** |
+| `node --test` | **97/97 통과** — **JSON-LD 9건(foundingDate 정규화·고지·중립 문장, sameAs 40/40, 단체 120블록이 데이터와 일치, 금지 타입·실행 스크립트 0, 첫 화면 4블록·ItemList 40·Dataset, meta description 일치·디스크 동기, `<` 이스케이프)**, **정적 페이지 11건(제목·설명 40곳 고유·60~160자, 머리 메타, 본문=데이터, 스크립트·외부 리소스 0, 같은 흐름 링크, 디스크=생성기 출력 동기, 디렉터리 40개, sitemap 41·lastmod, 첫 화면 목록 블록, noscript 목록, 카드 앵커)**, **SEO 기본기 7건(head 메타·manifest 아이콘·404·wrangler)**, 초성·검색·필터·계보 좌표·계보 레이아웃 겹침 없음·매트릭스·투영·거점 좌표 검산·표식 도식(등급 D 13곳)·도감(아류·분파 계보 포함) + **감별 신호 무결성·커버리지 39/40(제외 사유)·퀴즈 10문제 구성(고유 신호 8 + 공통 2)·단체당 1문제·신규 17개 단체 출제 후보 포함·보기 4개 중복 0·시드 고정 배치·정답 위치 분산** + **사건 상태 회귀 4건(2000년 1심 선고·1990년 수사 건을 재판 중으로 세지 않음, open 필드로만 판정, 1심 선고 필터) + **AEO 7건(`llms.txt` 문구·수치·디스크 동기, robots 4종, 상단 정의·고지 각 1회, 4문항 답이 데이터 그대로, 4문항은 스키마 아님, 첫 화면 날짜 마커)** |
+| Playwright 데스크톱 1280×800 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터 7곳·필터 칩 줄바꿈) + **퀴즈 문제→정답 공개(신호 원문·출처)→10문제 결과→다시 하기→키보드 1~4 응답** + **정적 페이지 `/org/scj/`(200·제목·h1·canonical·OG·본문 문장·판결 10행·결의 5행·출처 15건·오버플로 0) → 같은 흐름 링크 → 홈 복귀, 첫 화면 목록 40링크·카드 앵커, sitemap·robots** + **JSON-LD: `/org/scj/` 3블록(Organization 이름·foundingDate·sameAs·주소·설명 / WebPage dateModified·citation 15 / Breadcrumb 3단계), 첫 화면 4블록(WebSite·ItemList 40·Dataset 3종), 원문 HTML 파싱, 금지 타입·실행 스크립트 0** + **AEO: `llms.txt` 200·`data/` 링크 전부 200, robots 4종 `Allow`, `/org/scj/` 정의·고지·4문항·순서(정의→고지→핵심표→질문과 답), 4문항 스키마 0, 첫 화면 기록 기준일** |
+| Playwright 모바일 390×844 | 7개 탭 가로 오버플로 0 · 콘솔/HTTP 오류 0 · 지도·표식(40)·도감(아류 필터·관계 칩 4줄 줄바꿈) + **퀴즈 보기가 화면 폭 안(4개 세로 배치)·정답 공개·결과 화면** + **정적 페이지: 오버플로 0, 판결 표가 머리줄 없이 카드로 쌓이고 칸마다 항목 이름(날짜·법원…) 표시** + **정의·고지·4문항 보임·오버플로 0** |
 | 스크립트 없이 | **noscript 목록 40링크 → `/org/maum/` 이동·본문 열람** |
 | 검색·공유·404 (데스크톱·모바일) | **canonical 1개 = og:url, og:site_name·og:locale·robots, description 60~100자, manifest 200 `application/manifest+json`·아이콘 전건 200, 없는 주소 → 404 + 404.html 본문·noindex·오버플로 0, 404 링크 → 아카이브 이동** |
-| 합계 | **E2E 350/350 통과** |
+| 합계 | **E2E 375/375 통과** |
 
 스크린샷: `screenshots/desktop-1280x800-lineage.png`, `desktop-1280x800-archive.png`, `desktop-1280x800-map.png`, `desktop-1280x800-map-selected.png`, `desktop-1280x800-symbols.png`, `desktop-1280x800-rulings.png`, `desktop-1280x800-rulings-timeline.png`, `desktop-1280x800-tactics.png`, `desktop-1280x800-tactics-checklist.png`, `desktop-1280x800-fronts.png`, `desktop-1280x800-front-detail.png`, **`desktop-1280x800-quiz-nav.png`, `desktop-1280x800-quiz-question.png`, `desktop-1280x800-quiz-answer.png`, `desktop-1280x800-quiz-score.png`**, `mobile-390x844-lineage.png`, `mobile-390x844-archive.png`, `mobile-390x844-map.png`, `mobile-390x844-symbols.png`, `mobile-390x844-rulings.png`, `mobile-390x844-tactics.png`, `mobile-390x844-detail.png`, `mobile-390x844-fronts.png`, `mobile-390x844-front-detail.png`, **`desktop-1280x800-issue13-dolnara.png`, `desktop-1280x800-issue13-localchurch.png`, `mobile-390x844-issue13-dolnara.png`**, **`mobile-390x844-quiz-nav.png`, `mobile-390x844-quiz-question.png`, `mobile-390x844-quiz-answer.png`, `mobile-390x844-quiz-score.png`**.
 
@@ -153,6 +153,8 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 이슈 #23(사건 상태·연대 표기 정합성) 확인용: `desktop-1280x800-issue23-court-pending.png`(‘재판 중’ 필터 5곳 — 대순진리회·천부교 제외), `desktop-1280x800-issue23-court-first.png`(‘1심 선고’ 필터 3곳 — JMS·하나님의교회·대순진리회).
 
 이슈 #20(검색 기본기) 확인용: `desktop-1280x800-404.png`, `mobile-390x844-404.png`.
+
+이슈 #22(AEO) 확인용: `aeo-org-desktop-1280x800.png`(`/org/scj/` 상단 정의·고지·4문항), `aeo-org-mobile-390x844.png`(같은 화면 390px), `aeo-index-desktop-1280x800.png`(첫 화면 — 머리 날짜 `갱신`).
 
 이슈 #19(단체 정적 페이지) 확인용: `desktop-1280x800-org-scj.png`(`/org/scj/` 데스크톱 전체), `mobile-390x844-org-scj.png`(`/org/scj/` 모바일 — 판결 표가 카드로 쌓임), `desktop-1280x800-org-index.png`(첫 화면 '단체 전체 목록' 40곳).
 
@@ -219,6 +221,22 @@ npx wrangler deploy
 - **`sameAs`는 표식 자료(`symbols.json`)의 `official.url` 40/40**입니다. 그중 일부는 단체 자체 사이트가 아니라 백과·보도·디자인 자료 같은 참조 URL입니다(천부교·여호와의 증인·아가동산 등). `front-groups`의 `official`은 쓰지 않습니다 — 위장·유관 기관은 단체와 다른 대상입니다.
 - **`Organization.url`은 이 아카이브의 단체 페이지**입니다. 단체 자체 사이트를 정본으로 단정하지 않고, 공식·참조 URL은 `sameAs`에 둡니다.
 - 첫 화면 블록은 `public/index.html`의 `<!-- jsonld:start --> … <!-- jsonld:end -->` 사이에 생성됩니다. 단체 페이지는 머리의 `<script type="application/ld+json">` 3블록이고, **실행 스크립트는 0**입니다(JSON-LD만 있음).
+
+## AEO — 답변 엔진이 인용하게
+
+ChatGPT·Perplexity·Claude·네이버 AI 브리핑 같은 답변 엔진이 이 아카이브를 **인용할 수 있게** 만드는 부분입니다. 스키마를 늘리는 대신, 이미 검수한 문장과 데이터를 밖에서 읽히게 하는 데 집중했습니다.
+
+| 자산 | 내용 | 생성 |
+|---|---|---|
+| `public/llms.txt` | llmstxt.org 형식 — `# kult-archive`, 2줄 정의, `## 무엇이 있나`(단체·계보·도감·거점·감별 신호·결의/판결·출처 수치), `## 데이터`(JSON 6종 링크 + 1줄 설명), `## 읽을 때`(고지·인용 문구) | `npm run build` — 수치는 전부 데이터에서 센다 |
+| `public/robots.txt` | `GPTBot`·`ClaudeBot`·`PerplexityBot`·`Google-Extended` 에 `Allow: /` 를 **명시**하고 이유를 주석으로 남긴다 | 손으로 쓴 파일(정책) |
+| 단체 페이지 상단 | `summary` 첫 문장 그대로인 **한 문장 정의** + 바로 아래 고지 1문장(`교단의 신학적 판단이며 법적 유죄 판단이 아니다.`) — 문장 하나만 뽑혀도 맥락이 따라간다 | `scripts/build-pages.mjs` |
+| 단체 페이지 4문항 | 무엇인가(`summary` 나머지) · 언제 시작됐나(`founded` 원문, 없으면 "확인된 설립 연도가 데이터에 없습니다.") · 어떤 공적 기록이 있나(결의·교령·교계 규정·사건 건수와 확정/재판 중) · 어떻게 구별하나(`symbols.field` + `tactics-by-group` 고유 신호) — **화면에 보이는 문장이며 스키마가 아니다** | 같은 스크립트 |
+| 기록 기준일 | 첫 화면 머리·푸터의 `<!-- updated:start -->…<!-- updated:end -->` 를 데이터 `updated` 로 치환. 단체 페이지 `dateModified`·`기록 기준일`도 같은 값 | 같은 스크립트 |
+
+- **`FAQPage` 는 여전히 쓰지 않습니다** — 4문항은 본문 문장으로만 두고 구조화 데이터로 넣지 않습니다(위 JSON-LD 절의 이유와 같음).
+- `llms.txt` 의 `data/` 링크는 `validate` 가 실제 파일과 대조하고, `npm test` 가 디스크 파일과 생성기 출력이 같은지 확인합니다. 수치는 `llmsStats()` 가 데이터에서 세므로 단체·신호가 늘면 자동으로 따라갑니다.
+- 차단으로 정책을 바꾸려면 `robots.txt` 의 네 `Allow: /` 를 `Disallow: /` 로 바꾸면 됩니다(그 판단은 운영자 몫).
 
 ## 고지
 

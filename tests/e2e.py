@@ -1158,6 +1158,91 @@ def run_static_pages(browser, errors):
     ctx3.close()
 
 
+def run_aeo(browser, errors):
+    """이슈 #22 — llms.txt·AI 크롤러 정책·상단 정의/고지·4문항"""
+    site = "https://kult-archive.inkstone.workers.dev"
+    orgs = json.loads((PUBLIC / "data" / "orgs.json").read_text(encoding="utf-8"))
+    updated = orgs["updated"]
+    y, mo, d = updated.split("-")
+    label = f"{y}. {int(mo)}. {int(d)}."
+    scj = next(o for o in orgs["orgs"] if o["id"] == "scj")
+    first = re.match(r"^[\s\S]*?[.!?](?=\s|$)", scj["summary"].strip()).group(0).strip()
+
+    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    page = ctx.new_page()
+
+    # ---------- llms.txt ----------
+    r = ctx.request.get(BASE + "llms.txt")
+    txt = r.text()
+    check("llms.txt 200", r.status == 200, str(r.status))
+    check("llms.txt 첫 줄 # kult-archive", txt.split("\n")[0] == "# kult-archive", txt.split("\n")[0][:40])
+    check("llms.txt 절 3개", all(h in txt for h in ("## 무엇이 있나", "## 데이터", "## 읽을 때")))
+    check("llms.txt 읽을 때 고지", "'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다." in txt)
+    data_links = re.findall(r"\]\((https?://[^)\s]+/data/[^)\s]+)\)", txt)
+    check("llms.txt data/ 링크 6개 이상", len(data_links) >= 6, str(len(data_links)))
+    check("llms.txt 링크 = 정본 도메인", all(u.startswith(site + "/") for u in data_links))
+    bad = []
+    for u in data_links:
+        rr = ctx.request.get(BASE + u[len(site) + 1:])
+        if rr.status != 200:
+            bad.append(f"{u} → {rr.status}")
+    check("llms.txt data/ 링크 전부 200", not bad, ", ".join(bad))
+
+    # ---------- robots.txt AI 크롤러 정책 ----------
+    rt = ctx.request.get(BASE + "robots.txt").text()
+    rl = [l.strip() for l in rt.split("\n")]
+    for bot in ("GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"):
+        i = rl.index(f"User-agent: {bot}") if f"User-agent: {bot}" in rl else -1
+        nxt = next((l for l in rl[i + 1:] if l and not l.startswith("#")), "") if i >= 0 else ""
+        check(f"robots.txt {bot} Allow: /", nxt == "Allow: /", nxt)
+
+    # ---------- 단체 페이지 상단: 정의·고지·4문항 ----------
+    page.goto(BASE + "org/scj/", wait_until="networkidle")
+    check("/org/scj/ 정의 = 요약 첫 문장", page.inner_text(".org-def") == first, page.inner_text(".org-def"))
+    check("/org/scj/ 고지 문장이 정의 바로 아래",
+          page.inner_text(".org-def-note").endswith("교단의 신학적 판단이며 법적 유죄 판단이 아니다."),
+          page.inner_text(".org-def-note"))
+    qs = page.eval_on_selector_all(".org-qa-item dt", "els => els.map(e => e.textContent.trim())")
+    check("/org/scj/ 질문과 답 4문항", qs == ["무엇인가", "언제 시작됐나", "어떤 공적 기록이 있나", "어떻게 구별하나"], json.dumps(qs, ensure_ascii=False))
+    ans = page.eval_on_selector_all(".org-qa-item dd", "els => els.map(e => e.textContent.trim())")
+    check("/org/scj/ 4문항 모두 답이 보임", len(ans) == 4 and all(a for a in ans), str([len(a) for a in ans]))
+    check("/org/scj/ '무엇인가' 답 = 요약 나머지", ans[0] == scj["summary"].strip()[len(first):].strip(), ans[0][:40])
+    shown = page.evaluate("""() => ['org-def','org-def-note','org-facts','qa'].map(id => {
+      const el = document.getElementById(id) || document.querySelector('.' + id);
+      return [id, el ? el.getBoundingClientRect().top : null];
+    })""")
+    tops = dict(shown)
+    check("/org/scj/ 순서: 정의 → 고지 → 핵심표 → 질문과 답",
+          tops["org-def"] < tops["org-def-note"] < tops["org-facts"] < tops["qa"],
+          json.dumps(tops))
+    ld_js = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.content(), re.S)
+    check("/org/scj/ 4문항은 스키마 아님 (FAQPage·Question 0)",
+          not any(("FAQPage" in t or '"@type": "Question"' in t) for t in ld_js))
+    page.screenshot(path=str(SHOTS / "aeo-org-desktop-1280x800.png"))
+    check("스크린샷 aeo-org-desktop", (SHOTS / "aeo-org-desktop-1280x800.png").exists())
+
+    # ---------- 첫 화면: 기록 기준일 ----------
+    page.goto(BASE, wait_until="networkidle")
+    eyebrow = page.inner_text(".eyebrow")
+    colophon = page.inner_text(".colophon")
+    check("첫 화면 머리 날짜 = 데이터 updated", f"{label} 갱신" in eyebrow, eyebrow)
+    check("첫 화면 푸터 기록 기준일 = 데이터 updated", f"기록 기준일 {label}" in colophon, colophon)
+    page.screenshot(path=str(SHOTS / "aeo-index-desktop-1280x800.png"))
+    ctx.close()
+
+    # ---------- 모바일: 정의·고지·4문항이 접히지 않고 읽힌다 ----------
+    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    p2 = ctx2.new_page()
+    p2.goto(BASE + "org/scj/", wait_until="networkidle")
+    check("[390] 정의·고지 보임", p2.is_visible(".org-def") and p2.is_visible(".org-def-note"))
+    check("[390] 질문과 답 4문항 보임", p2.eval_on_selector_all(".org-qa-item", "els => els.filter(e => e.offsetHeight > 0).length") == 4)
+    o = p2.evaluate("() => ({s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth})")
+    check("[390] AEO 블록 가로 오버플로 0", o["s"] <= o["c"] + 1, json.dumps(o))
+    p2.screenshot(path=str(SHOTS / "aeo-org-mobile-390x844.png"))
+    check("스크린샷 aeo-org-mobile", (SHOTS / "aeo-org-mobile-390x844.png").exists())
+    ctx2.close()
+
+
 def main():
     httpd = start_server()
     errors = []
@@ -1170,6 +1255,7 @@ def main():
             c2.close()
             run_meta(browser, errors)
             run_static_pages(browser, errors)
+            run_aeo(browser, errors)
             browser.close()
     finally:
         httpd.shutdown()
