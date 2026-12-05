@@ -401,15 +401,15 @@ def run_desktop(browser, errors):
     pins0 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
     clust0 = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
     check("지도 핀 렌더", pins0 + clust0 > 0, f"pins {pins0} clusters {clust0}")
-    check("지도 목록 37행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 37,
+    check("지도 목록 38행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 38,
           str(page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")))
-    check("지도 요약 '공식 거점 37곳'", "공식 거점 37곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+    check("지도 요약 '공식 거점 38곳'", "공식 거점 38곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
     check("지도 목록에 영체마을", "영체마을" in page.inner_text("#kmap-list"))
 
     page.eval_on_selector("#kmap-seoul", "e => e.click()")
     page.wait_for_timeout(350)
     pins1 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
-    check("수도권 확대 → 묶음 풀림(핀 29)", pins1 == 29, str(pins1))
+    check("수도권 확대 → 묶음 풀림(핀 30)", pins1 == 30, str(pins1))
     check("지도에 넣지 않은 단체 안내", "전능신교" in page.inner_text("#kmap-info") and "오대양" in page.inner_text("#kmap-info"))
     check("확대 후 viewBox 축소", page.eval_on_selector("#kmap", "e => parseFloat(e.getAttribute('viewBox').split(' ')[2])") < 620)
 
@@ -462,7 +462,7 @@ def run_desktop(browser, errors):
     r = page.request.get(BASE + "data/locations.geojson")
     check("locations.geojson HTTP 200", r.status == 200, str(r.status))
     geo = r.json()
-    check("GeoJSON features 37", len(geo.get("features", [])) == 37, str(len(geo.get("features", []))))
+    check("GeoJSON features 38", len(geo.get("features", [])) == 38, str(len(geo.get("features", []))))
     r2 = page.request.get(BASE + "data/locations.csv")
     check("locations.csv HTTP 200", r2.status == 200, str(r2.status))
     check("라이브 URL 표시", "locations.geojson" in page.inner_text("#live-url"), page.inner_text("#live-url"))
@@ -677,7 +677,7 @@ def run_mobile(browser, errors):
     mp = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
     mc = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
     check("모바일 지도 핀", mp + mc > 0, f"{mp}+{mc}")
-    check("모바일 지도 목록 37", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 37)
+    check("모바일 지도 목록 38", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 38)
     page.eval_on_selector('#kmap [data-loc="naju-mary"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
     page.wait_for_timeout(300)
     check("모바일 핀 탭 → 요약", "신광로" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])

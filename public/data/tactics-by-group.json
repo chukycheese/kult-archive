@@ -16,7 +16,7 @@
     "시사타파뉴스",
     "민들레"
   ],
-  "scopeNote": "개인 실명은 공적 보도에 나온 단체·직책만 적었고, 주소·연락처는 넣지 않았습니다. 재판 중 사안은 확정 판결이 아닙니다.",
+  "scopeNote": "개인 실명은 공적 보도에 나온 단체·직책만 적었고, 주소·연락처는 넣지 않았습니다. 재판 중 사안은 확정 판결이 아닙니다. 단체 40곳 가운데 39곳에 감별 신호를 넣었고, 오대양은 포교·모집 수법을 다룬 공적 자료가 확인되지 않아 coverage.excluded에 사유와 함께 남겼습니다.",
   "shared": [
     {
       "id": "share-funnel",
@@ -1358,12 +1358,6 @@
           "url": "https://www.newscj.com/news/articleView.html?idxno=779941"
         },
         {
-          "outlet": "뉴스파워",
-          "title": "예장통합 111회 사랑제일교회 결의",
-          "date": "2026-09-16",
-          "url": "http://www.newspower.co.kr/64612"
-        },
-        {
           "outlet": "예장합동 총회",
           "title": "111회 이단사이비 결의",
           "date": "2026-10-00",
@@ -2700,6 +2694,1876 @@
         }
       ],
       "common": false
+    },
+    {
+      "org": "grace",
+      "name": "은혜로교회",
+      "short": "은혜로교회",
+      "routes": [
+        "healing"
+      ],
+      "intro": "부흥회와 설교로 모인 신도들에게 남태평양 피지를 기근과 재앙을 피할 유일한 땅으로 제시하고, 2013년부터 400여 명을 이주시킨 단체. 현지에서 폭행 의식과 무임금 노동이 이어졌고 법원에서 유죄가 확정됐다.",
+      "evidence": "A",
+      "note": "신옥주는 2020년 징역 7년, 2025년 추가 징역 4년 6개월이 확정됐다. 피지 현지 법인은 지금도 운영되는 것으로 보도된다.",
+      "signatures": [
+        {
+          "id": "grace-nakto",
+          "quiz": true,
+          "grade": "A",
+          "text": "설교에서 남태평양 피지를 기근과 재앙, 핵전쟁을 피할 수 있는 유일한 땅으로 제시하고 신도들에게 이주를 결단하도록 압박했다.",
+          "sources": [
+            {
+              "outlet": "디지털타임스",
+              "title": "`그알` 은혜로교회 400명 신도 왜 피지로 갔나? `그레이스로드`의 실체",
+              "date": "2018-08-24",
+              "url": "https://www.dt.co.kr/article/11185836"
+            },
+            {
+              "outlet": "국민일보",
+              "title": "‘피지 노동력 착취’ 신옥주집단 본거지 과천 은혜로교회 가 보니",
+              "date": "2018-08-13",
+              "url": "https://www.kmib.co.kr/article/20180813500030"
+            }
+          ],
+          "prompt": "다니던 교회에서 남태평양의 한 섬을 성경에 나오는 낙토라며 그곳으로 이주해야 한다고 설교하기 시작했다."
+        },
+        {
+          "id": "grace-tajak",
+          "quiz": true,
+          "grade": "A",
+          "text": "타작마당이라 부르며 귀신을 쫓는다는 명목으로 부모와 자식이 서로 뺨을 때리게 하고, 특정 신도를 집단으로 폭행하는 의식을 매일 밤 진행했다.",
+          "sources": [
+            {
+              "outlet": "디지털타임스",
+              "title": "`그알` 은혜로교회 400명 신도 왜 피지로 갔나? `그레이스로드`의 실체",
+              "date": "2018-08-24",
+              "url": "https://www.dt.co.kr/article/11185836"
+            },
+            {
+              "outlet": "이투데이",
+              "title": "은혜로 교회, 피지서 여전히 집단 농장 운영…폭행에 아동학대까지 지속",
+              "date": "2018-10-19",
+              "url": "https://www.etoday.co.kr/news/view/1676059"
+            },
+            {
+              "outlet": "뉴스앤조이",
+              "title": "딸이 엄마 따귀를…은혜로교회 '타작마당' 논란",
+              "date": "2018-08-27",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=219317"
+            }
+          ],
+          "prompt": "이주한 공동체에서 매일 밤 타작마당이라는 이름으로 가족끼리 서로 뺨을 때리게 하는 의식이 열렸다."
+        },
+        {
+          "id": "grace-asset",
+          "quiz": true,
+          "grade": "B",
+          "text": "사도행전의 아나니아와 삽비라 이야기를 근거로 재산을 교회에 바쳐야 한다고 설교하고, 전 재산을 헌납한 신도에게는 전세 보증금을 교회에 위임한다는 각서를 쓰게 했다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "딸이 엄마 따귀를…은혜로교회 '타작마당' 논란",
+              "date": "2018-08-27",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=219317"
+            }
+          ],
+          "prompt": "교회가 성경 구절을 근거로 전 재산을 헌납하라고 하고, 전세 보증금을 교회에 맡긴다는 각서를 요구했다."
+        },
+        {
+          "id": "grace-grace-road",
+          "quiz": true,
+          "grade": "B",
+          "text": "이주한 현지에서 교회 이름을 딴 법인을 세워 식당·농장·미용실 등을 운영하고, 신도를 임금 없이 일하게 했다.",
+          "sources": [
+            {
+              "outlet": "국민일보",
+              "title": "‘피지 노동력 착취’ 신옥주집단 본거지 과천 은혜로교회 가 보니",
+              "date": "2018-08-13",
+              "url": "https://www.kmib.co.kr/article/20180813500030"
+            },
+            {
+              "outlet": "이투데이",
+              "title": "은혜로 교회, 피지서 여전히 집단 농장 운영…폭행에 아동학대까지 지속",
+              "date": "2018-10-19",
+              "url": "https://www.etoday.co.kr/news/view/1676059"
+            }
+          ],
+          "prompt": "이주한 나라에서 교회 이름을 딴 법인이 식당과 농장을 운영하는데, 일하는 사람은 대부분 같은 교회 신도였다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "디지털타임스",
+          "title": "`그알` 은혜로교회 400명 신도 왜 피지로 갔나? `그레이스로드`의 실체",
+          "date": "2018-08-24",
+          "url": "https://www.dt.co.kr/article/11185836"
+        },
+        {
+          "outlet": "국민일보",
+          "title": "‘피지 노동력 착취’ 신옥주집단 본거지 과천 은혜로교회 가 보니",
+          "date": "2018-08-13",
+          "url": "https://www.kmib.co.kr/article/20180813500030"
+        },
+        {
+          "outlet": "이투데이",
+          "title": "은혜로 교회, 피지서 여전히 집단 농장 운영…폭행에 아동학대까지 지속",
+          "date": "2018-10-19",
+          "url": "https://www.etoday.co.kr/news/view/1676059"
+        },
+        {
+          "outlet": "뉴스앤조이",
+          "title": "딸이 엄마 따귀를…은혜로교회 '타작마당' 논란",
+          "date": "2018-08-27",
+          "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=219317"
+        }
+      ]
+    },
+    {
+      "org": "pyeonggang",
+      "name": "평강제일교회 (구 대성교회) · 박윤식",
+      "short": "평강제일교회",
+      "routes": [
+        "class"
+      ],
+      "intro": "박윤식의 구속사 시리즈를 교재로 한 평신도·목회자 대상 구속사 세미나를 국내외에서 열어 말씀 운동을 넓혀 온 대형 교회. 예장통합·합동이 이단으로 결의했고, 박윤식 사후 후계 갈등으로 신도 충돌이 있었다.",
+      "evidence": "A",
+      "note": "교회가 공개한 수치는 교회·세미나 주최 측 집계다. 서울 구로구 오류동 일대 6만여 평 부지에 모리아 대성전 등 성전 40여 곳을 두고 있다고 밝힌다.",
+      "signatures": [
+        {
+          "id": "pg-seminar",
+          "quiz": true,
+          "grade": "A",
+          "text": "전국 주요 도시와 해외 호텔에서 구속사 세미나를 열어 목회자·평신도를 초청하고, 자체 성경 해석을 교재로 가르친다.",
+          "sources": [
+            {
+              "outlet": "평강제일교회",
+              "title": "교회소개 — 구속사 세미나·지교회 현황",
+              "url": "https://www.pyungkang.com/pk_01"
+            },
+            {
+              "outlet": "평강제일교회",
+              "title": "[평강제일교회] 필리핀 구속사 세미나(12/4-5)",
+              "date": "2026-11-26",
+              "url": "https://www.pyungkang.com/news_01/195428"
+            },
+            {
+              "outlet": "평강제일교회",
+              "title": "제1회 세계 전도인 구속사 세미나",
+              "date": "2016-07-14",
+              "url": "https://www.pyungkang.com/news_01/162126"
+            }
+          ],
+          "prompt": "초청받은 세미나에 갔더니 교회가 자체 간행한 성경 해석 시리즈를 교재로 몇 시간씩 강의했다."
+        },
+        {
+          "id": "pg-books",
+          "quiz": true,
+          "grade": "B",
+          "text": "구속사 시리즈를 여러 언어로 번역해 세미나 교재로 쓰고, 유튜브로 영어·일본어·중국어 동시 통역 생중계를 한다.",
+          "sources": [
+            {
+              "outlet": "평강제일교회",
+              "title": "교회소개 — 구속사 세미나·지교회 현황",
+              "url": "https://www.pyungkang.com/pk_01"
+            },
+            {
+              "outlet": "평강제일교회",
+              "title": "제12회 성경 구속사 세미나",
+              "date": "2023-10-28",
+              "url": "https://www.pyungkang.com/news_01/183060"
+            }
+          ],
+          "prompt": "교회가 낸 성경 해석 책이 여러 언어로 번역돼 해외 세미나 교재로 쓰이고, 유튜브로 동시 통역 중계된다."
+        },
+        {
+          "id": "pg-branch",
+          "quiz": true,
+          "grade": "B",
+          "text": "국내외 230여 개 지교회와 청평·여주·주문진·구례 연수원을 두고, 그 연수원에서 전도인 세미나를 연다.",
+          "sources": [
+            {
+              "outlet": "평강제일교회",
+              "title": "교회소개 — 구속사 세미나·지교회 현황",
+              "url": "https://www.pyungkang.com/pk_01"
+            },
+            {
+              "outlet": "평강제일교회",
+              "title": "제1회 세계 전도인 구속사 세미나",
+              "date": "2016-07-14",
+              "url": "https://www.pyungkang.com/news_01/162126"
+            }
+          ],
+          "prompt": "세미나 참석차 간 연수원이 특정 교회 소유였고, 그 교회 지교회가 국내외에 200곳 넘는다고 안내받았다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "평강제일교회",
+          "title": "교회소개 — 구속사 세미나·지교회 현황",
+          "url": "https://www.pyungkang.com/pk_01"
+        },
+        {
+          "outlet": "평강제일교회",
+          "title": "[평강제일교회] 필리핀 구속사 세미나(12/4-5)",
+          "date": "2026-11-26",
+          "url": "https://www.pyungkang.com/news_01/195428"
+        },
+        {
+          "outlet": "평강제일교회",
+          "title": "제1회 세계 전도인 구속사 세미나",
+          "date": "2016-07-14",
+          "url": "https://www.pyungkang.com/news_01/162126"
+        },
+        {
+          "outlet": "평강제일교회",
+          "title": "제12회 성경 구속사 세미나",
+          "date": "2023-10-28",
+          "url": "https://www.pyungkang.com/news_01/183060"
+        }
+      ]
+    },
+    {
+      "org": "bigfaith",
+      "name": "큰믿음교회 · 사랑하는교회 (변승우)",
+      "short": "큰믿음·사랑하는교회",
+      "routes": [
+        "healing"
+      ],
+      "intro": "직통계시와 예언·신유·입신을 앞세운 신비주의 사역으로 여러 교단에서 이단·참여금지로 규정된 교회. 예언전도학교·선지자학교·중보기도학교를 운영하며 개인 예언과 치유 사역을 상설로 열어 왔다.",
+      "evidence": "A",
+      "note": "교회는 2015년 부목사 사건 뒤 이름을 사랑하는교회로 바꿨다. 치유 집회는 지금도 화요일과 토요일에 열린다.",
+      "signatures": [
+        {
+          "id": "bf-prophecy",
+          "quiz": true,
+          "grade": "A",
+          "text": "예언전도학교와 선지자학교에서 신도에게 개인 예언을 해 주고, 예언 사역을 받으려면 안내위원에게 번호표를 받아 순서를 기다리게 한다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "변승우 집단의 교리와 예언 및 신유 사역의 문제점 ②",
+              "date": "2016-09-19",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=14711"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "변승우 집단의 교리와 예언 및 신유 사역의 문제점 ①",
+              "date": "2016-09-18",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=14707"
+            }
+          ],
+          "prompt": "교회에 갔더니 안내위원에게서 번호표를 받은 뒤 2인 1조 예언팀에게 개인 예언을 받았다."
+        },
+        {
+          "id": "bf-heal",
+          "quiz": true,
+          "grade": "B",
+          "text": "신유 집회를 상설로 열고 각종 중환자를 데려오라는 광고를 신문에 냈으며, 치유 사역도 예약과 번호표로 진행했다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "변승우 집단의 교리와 예언 및 신유 사역의 문제점 ②",
+              "date": "2016-09-19",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=14711"
+            }
+          ],
+          "prompt": "교회가 신문 광고에 중환자를 데려오라고 하면서, 치유 사역은 예약제로 운영한다고 안내했다."
+        },
+        {
+          "id": "bf-rhema",
+          "quiz": true,
+          "grade": "A",
+          "text": "성령이 설교할 말씀을 직접 준다는 레마를 설교의 근거로 삼아, 개인이 받은 계시를 성경 해석의 출발점에 둔다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "변승우(사랑하는 교회) 이단 규정, 합신 보고서",
+              "date": "2022-09-30",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=19184"
+            },
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 큰믿음교회(변승우 목사)에 대한 연구보고서(94회)",
+              "url": "https://www.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=78"
+            }
+          ],
+          "prompt": "설교자가 하나님께 직접 들은 말을 근거로 성경 본문을 해석한다고 말한다."
+        },
+        {
+          "id": "bf-rapture",
+          "quiz": false,
+          "grade": "B",
+          "text": "천국과 지옥을 다녀왔다는 입신 간증과 방언·쓰러지는 현상을 예배에서 훈련한다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "변승우 집단의 교리와 예언 및 신유 사역의 문제점 ①",
+              "date": "2016-09-18",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=14707"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "교회와신앙",
+          "title": "변승우 집단의 교리와 예언 및 신유 사역의 문제점 ②",
+          "date": "2016-09-19",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=14711"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "변승우 집단의 교리와 예언 및 신유 사역의 문제점 ①",
+          "date": "2016-09-18",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=14707"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "변승우(사랑하는 교회) 이단 규정, 합신 보고서",
+          "date": "2022-09-30",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=19184"
+        },
+        {
+          "outlet": "예장합동 총회",
+          "title": "[이단사이비 총회 주요결의] 큰믿음교회(변승우 목사)에 대한 연구보고서(94회)",
+          "url": "https://www.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=78"
+        }
+      ]
+    },
+    {
+      "org": "berea",
+      "name": "베뢰아 · 서울성락교회 (김기동)",
+      "short": "베뢰아 · 김기동",
+      "routes": [
+        "healing"
+      ],
+      "intro": "김기동이 세운 성락교회를 중심으로 한 베뢰아 계열. 죽은 불신자의 영이 귀신이라는 귀신론으로 모든 질병을 축사로 다스린다고 가르쳐 여러 교단이 이단으로 규정했다. 베뢰아아카데미와 신학원으로 베뢰아 사람을 길러 냈다.",
+      "evidence": "A",
+      "note": "김기동은 2022년 사망해 재정 사건 형이 확정되지 않았고, 감독지위부존재확인 소송에서는 대법원이 그가 더 이상 감독이 아니라고 확정했다.",
+      "signatures": [
+        {
+          "id": "be-gwisin",
+          "quiz": true,
+          "grade": "A",
+          "text": "모든 질병의 원인을 귀신으로 설명하고, 병을 낫게 하는 방법을 예수 이름으로 귀신을 내쫓는 축사로 가르친다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "'귀신' 집착했다가 '이단' 규정된 김기동 목사",
+              "date": "2018-03-28",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=216852"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "김기동 계열의 귀신론과 질병관",
+              "date": "1995-02-01",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=55"
+            },
+            {
+              "outlet": "기독일보",
+              "title": "[신앙 Q&A] 성락교회 김기동목사가 가르친 '베레아 귀신론'은 뭔가요?",
+              "date": "2017-06-25",
+              "url": "https://kr.christianitydaily.com/articles/92350/20170624/%EC%8B%A0%EC%95%99-q-%EA%B9%80%EA%B8%B0%EB%8F%99%EB%AA%A9%EC%82%AC-%EA%B0%80%EB%A5%B4%EC%B9%9C-%EB%B2%A0%EB%A0%88%EC%95%84-%EA%B7%80%EC%8B%A0%EB%A1%A0-%EC%9D%80-%EB%AD%94%EA%B0%80%EC%9A%94.htm"
+            }
+          ],
+          "prompt": "교회에서 앓는 병을 병원 치료가 아니라 들어온 귀신 문제로 설명하고 축사를 받으라고 한다."
+        },
+        {
+          "id": "be-academy",
+          "quiz": true,
+          "grade": "B",
+          "text": "베뢰아아카데미에서 2년 과정으로 성경을 가르치고, 전국의 목회자·평신도가 이 과정을 거쳐 축사·신유를 배운다.",
+          "sources": [
+            {
+              "outlet": "기독일보",
+              "title": "[신앙 Q&A] 성락교회 김기동목사가 가르친 '베레아 귀신론'은 뭔가요?",
+              "date": "2017-06-25",
+              "url": "https://kr.christianitydaily.com/articles/92350/20170624/%EC%8B%A0%EC%95%99-q-%EA%B9%80%EA%B8%B0%EB%8F%99%EB%AA%A9%EC%82%AC-%EA%B0%80%EB%A5%B4%EC%B9%9C-%EB%B2%A0%EB%A0%88%EC%95%84-%EA%B7%80%EC%8B%A0%EB%A1%A0-%EC%9D%80-%EB%AD%94%EA%B0%80%EC%9A%94.htm"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "김기동 계열의 귀신론과 질병관",
+              "date": "1995-02-01",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=55"
+            }
+          ],
+          "prompt": "다니는 교회 목사가 2년짜리 성경 아카데미를 수료했다며, 축사와 신유를 교회의 중심 사역으로 삼는다."
+        },
+        {
+          "id": "be-like",
+          "quiz": true,
+          "grade": "A",
+          "text": "성경 닮기 운동이라며 예수처럼 축사하고 병을 고치는 표적을 행해야 한다고 가르치고, 신유 집회에서 축사를 시연한다.",
+          "sources": [
+            {
+              "outlet": "뉴스앤조이",
+              "title": "'귀신' 집착했다가 '이단' 규정된 김기동 목사",
+              "date": "2018-03-28",
+              "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=216852"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "베뢰아가 한국교계에 끼친 영향",
+              "date": "2024-08-21",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=20449"
+            }
+          ],
+          "prompt": "예수처럼 귀신을 쫓고 병을 고치는 표적을 보여야 한다는 가르침 아래 집회에서 축사 시연이 이어진다."
+        },
+        {
+          "id": "be-book",
+          "quiz": true,
+          "grade": "B",
+          "text": "김기동이 전국 부흥회와 전도집회를 인도하며 축사 사례를 조사해 책으로 냈고, 그 책이 베뢰아 확산의 교재가 됐다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "김기동 계열의 귀신론과 질병관",
+              "date": "1995-02-01",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=55"
+            },
+            {
+              "outlet": "기독일보",
+              "title": "[신앙 Q&A] 성락교회 김기동목사가 가르친 '베레아 귀신론'은 뭔가요?",
+              "date": "2017-06-25",
+              "url": "https://kr.christianitydaily.com/articles/92350/20170624/%EC%8B%A0%EC%95%99-q-%EA%B9%80%EA%B8%B0%EB%8F%99%EB%AA%A9%EC%82%AC-%EA%B0%80%EB%A5%B4%EC%B9%9C-%EB%B2%A0%EB%A0%88%EC%95%84-%EA%B7%80%EC%8B%A0%EB%A1%A0-%EC%9D%80-%EB%AD%94%EA%B0%80%EC%9A%94.htm"
+            }
+          ],
+          "prompt": "부흥회에서 축사 사례를 모은 책을 팔고, 그 책을 교재로 축사 방법을 배운다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "뉴스앤조이",
+          "title": "'귀신' 집착했다가 '이단' 규정된 김기동 목사",
+          "date": "2018-03-28",
+          "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=216852"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "김기동 계열의 귀신론과 질병관",
+          "date": "1995-02-01",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=55"
+        },
+        {
+          "outlet": "기독일보",
+          "title": "[신앙 Q&A] 성락교회 김기동목사가 가르친 '베레아 귀신론'은 뭔가요?",
+          "date": "2017-06-25",
+          "url": "https://kr.christianitydaily.com/articles/92350/20170624/%EC%8B%A0%EC%95%99-q-%EA%B9%80%EA%B8%B0%EB%8F%99%EB%AA%A9%EC%82%AC-%EA%B0%80%EB%A5%B4%EC%B9%9C-%EB%B2%A0%EB%A0%88%EC%95%84-%EA%B7%80%EC%8B%A0%EB%A1%A0-%EC%9D%80-%EB%AD%94%EA%B0%80%EC%9A%94.htm"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "베뢰아가 한국교계에 끼친 영향",
+          "date": "2024-08-21",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=20449"
+        }
+      ]
+    },
+    {
+      "org": "naju",
+      "name": "마리아의 구원방주 (나주 성모동산)",
+      "short": "마리아의 구원방주",
+      "routes": [
+        "healing"
+      ],
+      "intro": "1985년 윤 율리아(윤홍선)가 나주 집의 성모상에서 눈물이 흘렀다고 주장한 뒤 형성된 천주교 파생 단체. 광주대교구가 초자연성을 인정하지 않고 2008년 교령으로 파문 대상임을 밝혔고, 2026년 주교회의가 온라인 홍보 확산에 주의를 요청했다.",
+      "evidence": "A",
+      "note": "천주교 교회법상 이곳의 임의 경당·성모동산에서 성사 집행·참여는 자동 파문 대상이다. 교구는 이 단체와 관련한 행사 참여를 금지하고 있다.",
+      "signatures": [
+        {
+          "id": "naju-approval",
+          "quiz": true,
+          "grade": "A",
+          "text": "교황청과 교황의 이름을 거론하며 교회의 공식 승인이 곧 이루어진다고 홍보한다. 광주대교구와 주교회의는 이를 거짓 홍보라고 밝혔다.",
+          "sources": [
+            {
+              "outlet": "한국천주교주교회의",
+              "title": "나주 윤 율리아 문제와 관련한 현황 공유와 주의 요청",
+              "date": "2026-01-13",
+              "url": "https://www.cbck.or.kr/Notice/20260030"
+            },
+            {
+              "outlet": "가톨릭신문",
+              "title": "“주의하세요”…나주 윤 율리아 ‘마리아 구원방주’ 온라인 홍보 활개",
+              "date": "2026-01-28",
+              "url": "https://www.catholictimes.org/article/20260126500170"
+            }
+          ],
+          "prompt": "성지 순례 안내를 받았는데, 교황청이 곧 공식 인정할 것이라며 교회 승인을 앞세웠다."
+        },
+        {
+          "id": "naju-pilgrim",
+          "quiz": true,
+          "grade": "A",
+          "text": "여러 지역에 지부를 만들어 성지순례 명목으로 나주 방문을 권하고, 기도 모임에 해외 성직자들을 초청해 사진·영상으로 알린다.",
+          "sources": [
+            {
+              "outlet": "한국천주교주교회의",
+              "title": "나주 윤 율리아 문제와 관련한 현황 공유와 주의 요청",
+              "date": "2026-01-13",
+              "url": "https://www.cbck.or.kr/Notice/20260030"
+            },
+            {
+              "outlet": "가톨릭신문",
+              "title": "주교회의, 나주 윤 율리아 관련 영상 확산에 주의 요청",
+              "date": "2026-01-14",
+              "url": "https://www.catholictimes.org/article/20260114500001"
+            }
+          ],
+          "prompt": "동네 신자 모임에서 나주로 성지순례를 가자고 하고, 지역별로 명단을 받아 버스를 채운다."
+        },
+        {
+          "id": "naju-shortform",
+          "quiz": true,
+          "grade": "B",
+          "text": "인스타그램·유튜브·틱톡에 성체 거동 같은 숏폼 영상을 올려 불특정 다수에게 접근한다. 한 영상은 조회수 34만 회를 넘겼다.",
+          "sources": [
+            {
+              "outlet": "가톨릭신문",
+              "title": "“주의하세요”…나주 윤 율리아 ‘마리아 구원방주’ 온라인 홍보 활개",
+              "date": "2026-01-28",
+              "url": "https://www.catholictimes.org/article/20260126500170"
+            }
+          ],
+          "prompt": "유튜브 추천에 떠서 본 성체 거동 영상이 한국 교회의 공인된 전통처럼 소개돼 있었다."
+        },
+        {
+          "id": "naju-cathedral",
+          "quiz": true,
+          "grade": "A",
+          "text": "성모동산 터에 교회 승인 없이 경당을 짓고 성전 건축을 예고하며 모금한 것이 교구 교령의 지적 사항이다.",
+          "sources": [
+            {
+              "outlet": "한겨레",
+              "title": "“나주 성모동산 성사 참여땐 파문”",
+              "date": "2008-01-24",
+              "url": "https://www.hani.co.kr/arti/society/religious/265370.html"
+            },
+            {
+              "outlet": "가톨릭신문",
+              "title": "교령의 배경과 의미 — 나주 윤율리아 교령 전문",
+              "date": "2008-02-03",
+              "url": "https://www.catholictimes.org/article/200802030185055"
+            }
+          ],
+          "prompt": "교구 허락 없이 지은 건물에서 성전 건축 헌금을 받고 있었다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "한국천주교주교회의",
+          "title": "나주 윤 율리아 문제와 관련한 현황 공유와 주의 요청",
+          "date": "2026-01-13",
+          "url": "https://www.cbck.or.kr/Notice/20260030"
+        },
+        {
+          "outlet": "가톨릭신문",
+          "title": "“주의하세요”…나주 윤 율리아 ‘마리아 구원방주’ 온라인 홍보 활개",
+          "date": "2026-01-28",
+          "url": "https://www.catholictimes.org/article/20260126500170"
+        },
+        {
+          "outlet": "가톨릭신문",
+          "title": "주교회의, 나주 윤 율리아 관련 영상 확산에 주의 요청",
+          "date": "2026-01-14",
+          "url": "https://www.catholictimes.org/article/20260114500001"
+        },
+        {
+          "outlet": "한겨레",
+          "title": "“나주 성모동산 성사 참여땐 파문”",
+          "date": "2008-01-24",
+          "url": "https://www.hani.co.kr/arti/society/religious/265370.html"
+        },
+        {
+          "outlet": "가톨릭신문",
+          "title": "교령의 배경과 의미 — 나주 윤율리아 교령 전문",
+          "date": "2008-02-03",
+          "url": "https://www.catholictimes.org/article/200802030185055"
+        }
+      ]
+    },
+    {
+      "org": "bayside",
+      "name": "베이사이드 성모 발현 운동 (성 미카엘회)",
+      "short": "베이사이드",
+      "routes": [
+        "healing"
+      ],
+      "intro": "1970년 미국 뉴욕 베이사이드에서 베로니카 루에겐의 발현 주장으로 시작된 천주교 파생 운동. 1986년 브루클린교구장이 신빙성이 없다고 선언했고 국내 교구들도 잇따라 주의 공문을 냈다. 2026년에는 본당 안까지 들어와 신자를 외부로 유인한 사례가 보도됐다.",
+      "evidence": "A",
+      "note": "국내에는 로사리오·미국의 루르드·미카엘회로도 알려져 있고, 인천·광주·대구·수원교구가 주의·금지 공문을 냈다.",
+      "signatures": [
+        {
+          "id": "bd-leaflet",
+          "quiz": true,
+          "grade": "A",
+          "text": "신문 형식 유인물과 갈색 스카풀라를 본당 사무실이나 주임신부에게 직접 보내고 배포한다.",
+          "sources": [
+            {
+              "outlet": "가톨릭신문",
+              "title": "본당까지 파고드는 ‘그릇된 성모 신심’ 주의",
+              "date": "2026-05-20",
+              "url": "https://www.catholictimes.org/article/20260519500009"
+            },
+            {
+              "outlet": "천주교 대구대교구",
+              "title": "잘못된 성모신심 — 베이사이드 운동(일명 미카엘회) 금지",
+              "date": "2009-01-23",
+              "url": "https://www.daegu-archdiocese.or.kr/page/news.html?gotopage=119&idx=2776&process=read&searchPart=&searchStr=&sections=arch&srl=arch"
+            }
+          ],
+          "prompt": "본당 사무실에 신문처럼 인쇄된 유인물과 갈색 스카풀라가 우편으로 와 있었다."
+        },
+        {
+          "id": "bd-lure",
+          "quiz": true,
+          "grade": "B",
+          "text": "성경공부를 명목으로 동료 신자를 외부의 특정 장소로 데려가려 한다. 교적을 옮기며 본당을 떠나는 사례도 보도됐다.",
+          "sources": [
+            {
+              "outlet": "가톨릭신문",
+              "title": "본당까지 파고드는 ‘그릇된 성모 신심’ 주의",
+              "date": "2026-05-20",
+              "url": "https://www.catholictimes.org/article/20260519500009"
+            }
+          ],
+          "prompt": "성당에서 만난 신자가 성경공부를 하자며 다른 장소에서 만나자고 해 나가 보니 외부 단체였다."
+        },
+        {
+          "id": "bd-isolate",
+          "quiz": true,
+          "grade": "A",
+          "text": "제2차 바티칸공의회 이전 방식으로 돌아가 세상과 격리된 생활을 해야 한다고 강조하고, 교회가 공인한 신심인지 확인하지 않은 채 따르게 한다.",
+          "sources": [
+            {
+              "outlet": "가톨릭신문",
+              "title": "본당까지 파고드는 ‘그릇된 성모 신심’ 주의",
+              "date": "2026-05-20",
+              "url": "https://www.catholictimes.org/article/20260519500009"
+            },
+            {
+              "outlet": "천주교 대구대교구",
+              "title": "잘못된 성모신심 — 베이사이드 운동(일명 미카엘회) 금지",
+              "date": "2009-01-23",
+              "url": "https://www.daegu-archdiocese.or.kr/page/news.html?gotopage=119&idx=2776&process=read&searchPart=&searchStr=&sections=arch&srl=arch"
+            }
+          ],
+          "prompt": "신자 모임에서 2차 바티칸공의회 이전 방식으로 돌아가 세상과 격리된 생활을 해야 한다고 가르친다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "가톨릭신문",
+          "title": "본당까지 파고드는 ‘그릇된 성모 신심’ 주의",
+          "date": "2026-05-20",
+          "url": "https://www.catholictimes.org/article/20260519500009"
+        },
+        {
+          "outlet": "천주교 대구대교구",
+          "title": "잘못된 성모신심 — 베이사이드 운동(일명 미카엘회) 금지",
+          "date": "2009-01-23",
+          "url": "https://www.daegu-archdiocese.or.kr/page/news.html?gotopage=119&idx=2776&process=read&searchPart=&searchStr=&sections=arch&srl=arch"
+        }
+      ]
+    },
+    {
+      "org": "sda",
+      "name": "제칠일안식일예수재림교회",
+      "short": "안식교",
+      "routes": [
+        "class"
+      ],
+      "intro": "1863년 미국에서 조직된 전통 교단으로 토요일 안식일 준수와 엘렌 화이트를 예언자로 인정한다. 국내에서는 삼육대·삼육서울병원·시조사·어학원 등 교육·의료·출판 사업으로 활동 영역을 넓혀 왔고, 2014년 기감이 이단 9개 단체에 포함했다.",
+      "evidence": "A",
+      "note": "교단별 규정이 갈리는 대표 사례다. 미국 등 여러 나라에서는 이단 범주에서 벗어나 있으나 한국 개신교계는 아직 이단으로 규정한다.",
+      "signatures": [
+        {
+          "id": "sda-lang",
+          "quiz": true,
+          "grade": "B",
+          "text": "삼육어학원(SDA 어학원) 간판으로 원어민 영어학원을 운영하며, 수강 초기에는 종교색을 숨기다가 일정 단계 이후 바이블 클래스와 영어집회 참석을 권한다.",
+          "sources": [
+            {
+              "outlet": "주간기독신문",
+              "title": "이단들의 영어교육 실태",
+              "date": "2006-11-09",
+              "url": "https://www.kidok.com/news/articleView.html?idxno=43742"
+            },
+            {
+              "outlet": "제칠일안식일예수재림교회",
+              "title": "외국어학원 사업 — 삼육외국어학원과 바이블 클래스",
+              "date": "2020-06-13",
+              "url": "https://adventist.kr/%ec%9e%ac%eb%a6%bc%ea%b5%90%ed%9a%8c%eb%8a%94-%ec%96%b4%eb%96%a4-%ea%b5%90%ed%9a%8c%ec%9e%85%eb%8b%88%ea%b9%8c/%ec%9e%ac%eb%a6%bc%ea%b5%90%ed%9a%8c-%ec%82%ac%ec%97%85/%ec%99%b8%ea%b5%ad%ec%96%b4%ed%95%99%ec%9b%90-%ec%82%ac%ec%97%85/"
+            }
+          ],
+          "prompt": "영어학원 상담을 갔더니 초반에는 종교 이야기가 없다가 고급 단계에서 영어 예배와 성경공부 참석을 권했다."
+        },
+        {
+          "id": "sda-sabbath",
+          "quiz": true,
+          "grade": "B",
+          "text": "토요일을 안식일로 지켜 토요일 시험·행사·근무를 피하게 되고, 국가자격시험이 토요일에 열리는 문제로 교단이 종교자유부를 두고 대응해 왔다.",
+          "sources": [
+            {
+              "outlet": "불교평론",
+              "title": "이진구 — 한국 기독교 신생교단의 현황과 성격",
+              "date": "2026-03-28",
+              "url": "http://www.budreview.kr/news/articleView.html?idxno=20992"
+            }
+          ],
+          "prompt": "교회 사람이 토요일 시험은 안식일이라 볼 수 없다며 학교·회사 일정을 토요일을 피해 잡으라고 했다."
+        },
+        {
+          "id": "sda-edu",
+          "quiz": true,
+          "grade": "A",
+          "text": "교육·의료·출판을 하나의 선교 구조로 묶어 대학과 병원, 출판사, 식품회사까지 운영한다.",
+          "sources": [
+            {
+              "outlet": "불교평론",
+              "title": "이진구 — 한국 기독교 신생교단의 현황과 성격",
+              "date": "2026-03-28",
+              "url": "http://www.budreview.kr/news/articleView.html?idxno=20992"
+            },
+            {
+              "outlet": "재림교회 120주년 역사관",
+              "title": "1969. 9월 29일 삼육영어학원 개원",
+              "url": "https://120.adventist.kr/pages/history/history_08.php"
+            }
+          ],
+          "prompt": "친구가 다니는 교회가 대학과 병원과 출판사를 함께 운영한다고 해서 찾아가 봤다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "주간기독신문",
+          "title": "이단들의 영어교육 실태",
+          "date": "2006-11-09",
+          "url": "https://www.kidok.com/news/articleView.html?idxno=43742"
+        },
+        {
+          "outlet": "제칠일안식일예수재림교회",
+          "title": "외국어학원 사업 — 삼육외국어학원과 바이블 클래스",
+          "date": "2020-06-13",
+          "url": "https://adventist.kr/%ec%9e%ac%eb%a6%bc%ea%b5%90%ed%9a%8c%eb%8a%94-%ec%96%b4%eb%96%a4-%ea%b5%90%ed%9a%8c%ec%9e%85%eb%8b%88%ea%b9%8c/%ec%9e%ac%eb%a6%bc%ea%b5%90%ed%9a%8c-%ec%82%ac%ec%97%85/%ec%99%b8%ea%b5%ad%ec%96%b4%ed%95%99%ec%9b%90-%ec%82%ac%ec%97%85/"
+        },
+        {
+          "outlet": "불교평론",
+          "title": "이진구 — 한국 기독교 신생교단의 현황과 성격",
+          "date": "2026-03-28",
+          "url": "http://www.budreview.kr/news/articleView.html?idxno=20992"
+        },
+        {
+          "outlet": "재림교회 120주년 역사관",
+          "title": "1969. 9월 29일 삼육영어학원 개원",
+          "url": "https://120.adventist.kr/pages/history/history_08.php"
+        }
+      ]
+    },
+    {
+      "org": "sgi",
+      "name": "한국SGI (국제창가학회)",
+      "short": "한국SGI",
+      "routes": [
+        "class"
+      ],
+      "intro": "니치렌 불법을 계승한 일본 창가학회의 한국 조직. 1964년 포교 금지 처분을 1966년 대법원에서 취소받아 종교의 자유를 확인했고, 2000년 재단법인 한국SGI로 출범했다. 매월 좌담회와 가정방문으로 신입 회원을 늘려 왔다.",
+      "evidence": "B",
+      "note": "좌담회·가정방문 방식은 한국SGI가 공개한 자체 매뉴얼에 적힌 내용이다. 포교를 절복이라 부르는 것도 단체의 용어다.",
+      "signatures": [
+        {
+          "id": "sgi-zadan",
+          "quiz": true,
+          "grade": "B",
+          "text": "매월 한 번 좌담회를 열고, 누가 누구를 연락·방문해 참석시킬지를 사람 단위로 정해 지인을 데려온다.",
+          "sources": [
+            {
+              "outlet": "한국SGI",
+              "title": "좌담회 운영방안 — 참가 목표와 가정방문",
+              "url": "https://ksgi.or.kr/cs/meeting/meeting02.ksgi"
+            },
+            {
+              "outlet": "한국SGI",
+              "title": "좌담회 매뉴얼 — 포교의 장으로서의 좌담회",
+              "url": "https://ksgi.or.kr/cs/meeting/meeting01.ksgi"
+            }
+          ],
+          "prompt": "지인에게 작은 모임이 있다며 집으로 찾아와, 매달 한 번씩 사람을 데려오라고 한다."
+        },
+        {
+          "id": "sgi-shakubuku",
+          "quiz": true,
+          "grade": "B",
+          "text": "포교를 절복(折伏)이라 부르며, 자신의 신앙 체험담과 공덕담을 말하는 방식으로 권유한다.",
+          "sources": [
+            {
+              "outlet": "한국SGI",
+              "title": "SGI 철학과 실천 — 절복·홍교와 좌담회",
+              "url": "https://www.ksgi.or.kr/philosophy/activity/activity.ksgi"
+            },
+            {
+              "outlet": "한국SGI",
+              "title": "좌담회 매뉴얼 — 포교의 장으로서의 좌담회",
+              "url": "https://ksgi.or.kr/cs/meeting/meeting01.ksgi"
+            }
+          ],
+          "prompt": "권유하는 사람이 남묘호렌게쿄를 외우고 나서 삶이 나아졌다는 체험담을 계속 들려준다."
+        },
+        {
+          "id": "sgi-home",
+          "quiz": true,
+          "grade": "B",
+          "text": "지역 회원들이 가정방문과 개인 격려로 끈을 잇고, 신입 회원을 좌담회와 교학 공부로 이어 붙인다.",
+          "sources": [
+            {
+              "outlet": "한국SGI",
+              "title": "SGI 철학과 실천 — 절복·홍교와 좌담회",
+              "url": "https://www.ksgi.or.kr/philosophy/activity/activity.ksgi"
+            },
+            {
+              "outlet": "한국SGI",
+              "title": "좌담회 운영방안 — 참가 목표와 가정방문",
+              "url": "https://ksgi.or.kr/cs/meeting/meeting02.ksgi"
+            }
+          ],
+          "prompt": "입회를 고민한다고 했더니 집으로 찾아와 아침저녁 근행·창제를 함께 하자고 한다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "한국SGI",
+          "title": "좌담회 운영방안 — 참가 목표와 가정방문",
+          "url": "https://ksgi.or.kr/cs/meeting/meeting02.ksgi"
+        },
+        {
+          "outlet": "한국SGI",
+          "title": "좌담회 매뉴얼 — 포교의 장으로서의 좌담회",
+          "url": "https://ksgi.or.kr/cs/meeting/meeting01.ksgi"
+        },
+        {
+          "outlet": "한국SGI",
+          "title": "SGI 철학과 실천 — 절복·홍교와 좌담회",
+          "url": "https://www.ksgi.or.kr/philosophy/activity/activity.ksgi"
+        }
+      ]
+    },
+    {
+      "org": "tenrikyo",
+      "name": "천리교 (대한천리교 · 천리교 한국교단)",
+      "short": "천리교",
+      "routes": [
+        "healing"
+      ],
+      "intro": "1838년 나카야마 미키가 세운 일본의 신종교로 병 고침을 매개로 퍼졌다. 1893년 부산에 상륙해 일제강점기 조선인 포교가 가장 활발했고, 해방 뒤 왜색 종교로 위축됐다가 1963년 대한천리교로 재건됐다.",
+      "evidence": "B",
+      "note": "1930년대 말 조선인 신도는 2만 3천 명 안팎으로 집계됐고, 해방 직전에는 포교소가 1,200여 곳에 이르렀다. 1988년 신앙 상징물 문제로 두 교단으로 갈라졌다.",
+      "signatures": [
+        {
+          "id": "tn-heal",
+          "quiz": true,
+          "grade": "B",
+          "text": "가족·친족 가운데 병자를 구제하는 일을 통해 교리를 알리며 교세를 넓혔다. 포교 초기부터 병 치유가 중심 통로였다.",
+          "sources": [
+            {
+              "outlet": "부산역사문화대전",
+              "title": "천리교 — 일제강점기 부산 포교와 병자 구제",
+              "url": "http://www.grandculture.net/busan/toc/GC04206574"
+            }
+          ],
+          "prompt": "며칠째 아픈 가족 이야기를 했더니 천리교에서 구제를 받으면 낫는다며 집으로 사람을 데리고 왔다."
+        },
+        {
+          "id": "tn-dai",
+          "quiz": true,
+          "grade": "A",
+          "text": "대물·차물 교리로 몸은 신에게 빌린 것이라 가르쳐, 재산과 노동을 신전에 바치는 것을 당연하게 만든다.",
+          "sources": [
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "천리교 한국교단",
+              "date": "2023-11-22",
+              "url": "https://encykorea.aks.ac.kr/Article/E0055842"
+            },
+            {
+              "outlet": "천리교",
+              "title": "천리교의 가르침 — 차물·마음",
+              "date": "2017-12-03",
+              "url": "https://www.tenrikyo.org/kor/teaching/"
+            }
+          ],
+          "prompt": "교회 사람이 네 몸은 신에게 빌린 것이라며 재산을 신전에 바치라고 말했다."
+        },
+        {
+          "id": "tn-shukan",
+          "quiz": true,
+          "grade": "B",
+          "text": "수강원에서 3개월 합숙으로 교역자를 양성해 전국 1,000여 포교소의 포교사로 보낸다.",
+          "sources": [
+            {
+              "outlet": "CRS NEWS",
+              "title": "장정태 박사의 한국종교학 — 한반도에 천리교 전래와 전개③",
+              "date": "2022-02-06",
+              "url": "http://www.crs-news.com/18997"
+            }
+          ],
+          "prompt": "포교하러 온 사람이 3개월 합숙 교육을 받은 교역자라고 자신을 소개했다."
+        },
+        {
+          "id": "tn-visit",
+          "quiz": true,
+          "grade": "B",
+          "text": "포교사는 2인 이상 함께 가정을 방문하고, 병이나 고민 이야기를 들으며 신상(질병)·사정(고민)을 상담하는 방식으로 접근한다.",
+          "sources": [
+            {
+              "outlet": "천리교 고성교회",
+              "title": "깨달음이란 무엇인가 7 — 포교 체험담",
+              "date": "2020-05-26",
+              "url": "http://www.tenrikyo.kr/ssure/19930"
+            }
+          ],
+          "prompt": "두 사람이 함께 집을 찾아와 가족의 병과 고민을 물어보고 기도를 권했다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "부산역사문화대전",
+          "title": "천리교 — 일제강점기 부산 포교와 병자 구제",
+          "url": "http://www.grandculture.net/busan/toc/GC04206574"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "천리교 한국교단",
+          "date": "2023-11-22",
+          "url": "https://encykorea.aks.ac.kr/Article/E0055842"
+        },
+        {
+          "outlet": "천리교",
+          "title": "천리교의 가르침 — 차물·마음",
+          "date": "2017-12-03",
+          "url": "https://www.tenrikyo.org/kor/teaching/"
+        },
+        {
+          "outlet": "CRS NEWS",
+          "title": "장정태 박사의 한국종교학 — 한반도에 천리교 전래와 전개③",
+          "date": "2022-02-06",
+          "url": "http://www.crs-news.com/18997"
+        },
+        {
+          "outlet": "천리교 고성교회",
+          "title": "깨달음이란 무엇인가 7 — 포교 체험담",
+          "date": "2020-05-26",
+          "url": "http://www.tenrikyo.kr/ssure/19930"
+        }
+      ]
+    },
+    {
+      "org": "daesoon",
+      "name": "대순진리회",
+      "short": "대순진리회",
+      "routes": [],
+      "intro": "증산 강일순의 천지공사를 정산 조철제의 태극도에서 이어받아 박한경이 1969년 창설한 증산계 종단. 2003년 기준 포덕소 1,115곳·방면 1,400여 개로 집계됐고, 가족·친지 중심의 연운포덕으로 조용히 신도를 늘려 왔다.",
+      "evidence": "A",
+      "note": "1996년 박한경 별세 뒤 대표자 소송과 신도 충돌로 내홍을 겪었고, 2006년 법원이 두 인물 모두 대표자가 아니라고 확정했다.",
+      "signatures": [
+        {
+          "id": "ds-street",
+          "quiz": true,
+          "grade": "B",
+          "text": "도를 아십니까라는 말로 길에서 접근하는 거리 포덕이 오랫동안 문제가 됐다. 종단은 1990년대에 금지했고 2001년 문화관광부에 금지 각서를 냈다고 밝히지만, 일부 신도·분파가 계속하고 있다고 한다.",
+          "sources": [
+            {
+              "outlet": "최보식의언론",
+              "title": "[추적] \"도(道)를 아십니까?\"… 그 감춰진 막후 스토리",
+              "date": "2024-03-02",
+              "url": "https://www.bosik.kr/news/articleView.html?idxno=13504"
+            }
+          ],
+          "prompt": "길을 걷는데 낯선 사람이 말을 걸어 도를 아십니까라고 물었다."
+        },
+        {
+          "id": "ds-yeonun",
+          "quiz": true,
+          "grade": "A",
+          "text": "가족·친지·친구·동료처럼 아는 사람에게만 조용히 교리를 설명하는 연운포덕 방식을 쓴다. 대중 집회나 대규모 포교는 하지 않는다고 밝힌다.",
+          "sources": [
+            {
+              "outlet": "월간중앙",
+              "title": "[심층취재] 相生 믿음으로 精進하는 또하나의 유력 宗團 '대순진리회'",
+              "date": "2003-12-18",
+              "url": "https://www.m-joongang.com/news/articleView.html?idxno=212584"
+            },
+            {
+              "outlet": "최보식의언론",
+              "title": "[추적] \"도(道)를 아십니까?\"… 그 감춰진 막후 스토리",
+              "date": "2024-03-02",
+              "url": "https://www.bosik.kr/news/articleView.html?idxno=13504"
+            }
+          ],
+          "prompt": "가족 모임 자리에서 한 친척이 계속 마음의 도 이야기를 꺼내며 다른 가족들도 데려오라고 한다."
+        },
+        {
+          "id": "ds-podeok",
+          "quiz": true,
+          "grade": "B",
+          "text": "포덕소 1,115곳과 방면 1,400여 개의 연결망을 두고, 1,000호 이상을 포덕한 신도에게 선감·교감 직위를 준다.",
+          "sources": [
+            {
+              "outlet": "월간중앙",
+              "title": "[심층취재] 相生 믿음으로 精進하는 또하나의 유력 宗團 '대순진리회'",
+              "date": "2003-12-18",
+              "url": "https://www.m-joongang.com/news/articleView.html?idxno=212584"
+            }
+          ],
+          "prompt": "교회처럼 보이지 않는 작은 모임 장소에서 이번 달 몇 호 포덕했느냐는 이야기가 오간다."
+        },
+        {
+          "id": "ds-sudo",
+          "quiz": false,
+          "grade": "B",
+          "text": "수도를 안심·안신 이율령과 성·경·신 삼요체로 정리해, 정해진 시간의 기도와 주문 송독을 수행의 기본으로 삼는다.",
+          "sources": [
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "대순진리회",
+              "date": "2023-02-07",
+              "url": "https://encykorea.aks.ac.kr/Article/E0014532"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "최보식의언론",
+          "title": "[추적] \"도(道)를 아십니까?\"… 그 감춰진 막후 스토리",
+          "date": "2024-03-02",
+          "url": "https://www.bosik.kr/news/articleView.html?idxno=13504"
+        },
+        {
+          "outlet": "월간중앙",
+          "title": "[심층취재] 相生 믿음으로 精進하는 또하나의 유력 宗團 '대순진리회'",
+          "date": "2003-12-18",
+          "url": "https://www.m-joongang.com/news/articleView.html?idxno=212584"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "대순진리회",
+          "date": "2023-02-07",
+          "url": "https://encykorea.aks.ac.kr/Article/E0014532"
+        }
+      ]
+    },
+    {
+      "org": "jeungsando",
+      "name": "증산도",
+      "short": "증산도",
+      "routes": [
+        "everytime",
+        "exhibit"
+      ],
+      "intro": "증산 강일순을 상제로, 고판례→안운산→안경전으로 종통이 이어졌다고 보는 증산계 종교. 1980년대 대학가 동아리 증산도우회로 빠르게 확장했고, 1992년 도전, 2007년 STB 상생방송, 2012년 환단고기 역주본으로 논쟁의 당사자가 됐다.",
+      "evidence": "A",
+      "note": "증산도 측은 신도 100만 명 규모라고 밝히지만, 학계와 언론은 교세 집계가 단체 발표에 의존한다고 지적한다.",
+      "signatures": [
+        {
+          "id": "jsd-club",
+          "quiz": true,
+          "grade": "A",
+          "text": "1981년 한양대 동아리를 시작으로 전국 대학에 증산도우회를 등록해, 1990년에는 151개 대학 동아리로 늘었다.",
+          "sources": [
+            {
+              "outlet": "증산도대학생연합회",
+              "title": "증산도랑郞 — 연혁(1981~1990년대 대학 동아리)",
+              "url": "https://jsdrang.jsd.or.kr/pages/jsdrang/history.php"
+            },
+            {
+              "outlet": "중앙일보",
+              "title": "대학가서 뿌리내린다 — 증산교 학생서클",
+              "date": "1988",
+              "url": "https://www.joongang.co.kr/article/2244151"
+            }
+          ],
+          "prompt": "동아리 등록 목록을 보니 증산도우회가 여러 대학에 같은 이름으로 올라 있었다."
+        },
+        {
+          "id": "jsd-cheonje",
+          "quiz": true,
+          "grade": "A",
+          "text": "대학별로 천제를 봉행하고 한국사상대토론회·민족학교·국토횡단대장정 같은 문화 행사를 열어 학생들을 모았다.",
+          "sources": [
+            {
+              "outlet": "중앙일보",
+              "title": "대학가서 뿌리내린다 — 증산교 학생서클",
+              "date": "1988",
+              "url": "https://www.joongang.co.kr/article/2244151"
+            },
+            {
+              "outlet": "증산도대학생연합회",
+              "title": "증산도랑郞 — 연혁(1981~1990년대 대학 동아리)",
+              "url": "https://jsdrang.jsd.or.kr/pages/jsdrang/history.php"
+            }
+          ],
+          "prompt": "민족문화 행사라고 해서 갔더니 하늘에 제사지내는 천제가 열리고 특정 종교의 교리가 설명됐다."
+        },
+        {
+          "id": "jsd-lecture",
+          "quiz": true,
+          "grade": "B",
+          "text": "저자 초청 강연회와 교리강좌로 지식인·학생층에 접근했고, 1986년 부산 강연회에는 4백여 명이 모였다.",
+          "sources": [
+            {
+              "outlet": "부산일보",
+              "title": "관심끄는 신흥종교 甑山道 — 저자 초청 강연회",
+              "date": "1986-07-22",
+              "url": "https://www.busan.com/view/busan/view.php?code=19860722000311"
+            }
+          ],
+          "prompt": "서점에서 본 책의 저자 강연회에 갔더니 강연 내내 특정 종교의 경전과 교리가 소개됐다."
+        },
+        {
+          "id": "jsd-broadcast",
+          "quiz": false,
+          "grade": "B",
+          "text": "STB 상생방송을 개국해 방송으로 교리와 역사관을 알린다.",
+          "sources": [
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "안세찬 — 증산도 창립자",
+              "date": "2024-11-11",
+              "url": "https://encykorea.aks.ac.kr/Article/E0076992"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "증산도대학생연합회",
+          "title": "증산도랑郞 — 연혁(1981~1990년대 대학 동아리)",
+          "url": "https://jsdrang.jsd.or.kr/pages/jsdrang/history.php"
+        },
+        {
+          "outlet": "중앙일보",
+          "title": "대학가서 뿌리내린다 — 증산교 학생서클",
+          "date": "1988",
+          "url": "https://www.joongang.co.kr/article/2244151"
+        },
+        {
+          "outlet": "부산일보",
+          "title": "관심끄는 신흥종교 甑山道 — 저자 초청 강연회",
+          "date": "1986-07-22",
+          "url": "https://www.busan.com/view/busan/view.php?code=19860722000311"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "안세찬 — 증산도 창립자",
+          "date": "2024-11-11",
+          "url": "https://encykorea.aks.ac.kr/Article/E0076992"
+        }
+      ]
+    },
+    {
+      "org": "danworld",
+      "name": "단월드 (구 단학선원)",
+      "short": "단월드",
+      "routes": [
+        "healing"
+      ],
+      "intro": "1980년 이승헌이 공원에서 심신 수련을 지도하며 시작해 1985년 단학선원을 연 건강·명상 기업. 뇌호흡·뇌교육으로 확장해 수련원과 대학·법인을 운영했고, 2008년 예장합신이 사이비종교로 규정했으며 2019년 대법원은 교주 표현이 허위가 아니라고 봤다.",
+      "evidence": "B",
+      "note": "단월드는 종교단체가 아니라 건강·명상 기업이라고 주장한다. 수련법의 의학적 효과는 주류 의학계에서 검증되지 않았다는 비판을 받는다.",
+      "signatures": [
+        {
+          "id": "dw-center",
+          "quiz": true,
+          "grade": "B",
+          "text": "수련생이 강사·사범 과정을 거쳐 관공서·복지기관·기업·공원에서 무료 수련을 지도하며 회원을 늘린다.",
+          "sources": [
+            {
+              "outlet": "단월드",
+              "title": "공식 홈페이지 — 센터·강사·사범 양성",
+              "url": "https://dahn.world/"
+            }
+          ],
+          "prompt": "회사 연수로 온 명상 강사가 자기 센터에서 사범 과정을 들으면 지도자가 될 수 있다고 권했다."
+        },
+        {
+          "id": "dw-school",
+          "quiz": true,
+          "grade": "B",
+          "text": "뇌교육 프로그램으로 학교·교육청에 들어가 교장·교사 연수를 하고 인성교육 협약을 맺었다. 부산시교육청 해피스쿨 협약이 대표 사례다.",
+          "sources": [
+            {
+              "outlet": "코람데오닷컴",
+              "title": "단월드 이승헌 씨의 뇌교육 해피스쿨 유감",
+              "date": "2009-04-25",
+              "url": "http://www.kscoramdeo.com/news/articleView.html?idxno=2270"
+            }
+          ],
+          "prompt": "학교에서 학부모 대상 뇌교육 설명회를 열고, 교사 연수도 같은 단체가 맡았다."
+        },
+        {
+          "id": "dw-father",
+          "quiz": true,
+          "grade": "A",
+          "text": "내부에서 이승헌을 영혼의 아버지로 부르는 관행이 있었고, 법원은 이를 교주로 표현한 것이 허위가 아니라고 판단했다.",
+          "sources": [
+            {
+              "outlet": "CBS 노컷뉴스",
+              "title": "단월드, 사이비종교 아니라더니…'이승헌을 영혼의 아버지로 숭배'",
+              "date": "2024-05-09",
+              "url": "https://www.nocutnews.co.kr/news/6142536"
+            },
+            {
+              "outlet": "GOODTV",
+              "title": "'뇌 복음서' 주장하는 '단월드' 논란 조명",
+              "date": "2024-05-15",
+              "url": "https://news.goodtv.co.kr/news/articleView.html?idxno=17735"
+            }
+          ],
+          "prompt": "수련원 사람들이 설립자를 영혼의 아버지라고 부르며 그 말을 따르라고 한다."
+        },
+        {
+          "id": "dw-claim",
+          "quiz": false,
+          "grade": "B",
+          "text": "뇌호흡이 병을 낫게 한다는 식의 광고가 방송심의 경고와 지하철 광고 철거로 이어졌다.",
+          "sources": [
+            {
+              "outlet": "코람데오닷컴",
+              "title": "단월드 이승헌 씨의 뇌교육 해피스쿨 유감",
+              "date": "2009-04-25",
+              "url": "http://www.kscoramdeo.com/news/articleView.html?idxno=2270"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "단월드",
+          "title": "공식 홈페이지 — 센터·강사·사범 양성",
+          "url": "https://dahn.world/"
+        },
+        {
+          "outlet": "코람데오닷컴",
+          "title": "단월드 이승헌 씨의 뇌교육 해피스쿨 유감",
+          "date": "2009-04-25",
+          "url": "http://www.kscoramdeo.com/news/articleView.html?idxno=2270"
+        },
+        {
+          "outlet": "CBS 노컷뉴스",
+          "title": "단월드, 사이비종교 아니라더니…'이승헌을 영혼의 아버지로 숭배'",
+          "date": "2024-05-09",
+          "url": "https://www.nocutnews.co.kr/news/6142536"
+        },
+        {
+          "outlet": "GOODTV",
+          "title": "'뇌 복음서' 주장하는 '단월드' 논란 조명",
+          "date": "2024-05-15",
+          "url": "https://news.goodtv.co.kr/news/articleView.html?idxno=17735"
+        }
+      ]
+    },
+    {
+      "org": "cheonbu",
+      "name": "천부교 (한국예수교 전도관 · 신앙촌)",
+      "short": "천부교",
+      "routes": [
+        "healing"
+      ],
+      "intro": "1955년 박태선이 세운 전도관에서 출발해 1960년대 말 전국 600여 교회·교인 120만으로 추정된 단체. 소사·덕소·기장에 신도 공동체 신앙촌을 세우고 섬유·식품을 신앙촌 상표로 팔아 교단 수입을 만들었다.",
+      "evidence": "B",
+      "note": "박태선은 1990년 사망했고, 교단은 1980년 교리 재정립으로 갈라져 신도가 2천 명 안팎으로 줄었다. 기장 신앙촌만 남아 있다.",
+      "signatures": [
+        {
+          "id": "cb-camp",
+          "quiz": true,
+          "grade": "B",
+          "text": "부흥회 전국순회로 선지자인 나를 따라야 성령의 은총을 체험한다고 설교해 2~3년 만에 전국적 열풍을 일으켰다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "“천년왕국 건설”…한때 신도 백20만 — 비리수사 착수 한국 천부교",
+              "date": "1990-11-20",
+              "url": "https://www.hankookilbo.com/news/article/199011200040592143"
+            }
+          ],
+          "prompt": "전국 순회 부흥회가 열린다기에 가 봤더니 강사가 자신을 선지자라 부르며 따라오라고 한다."
+        },
+        {
+          "id": "cb-village",
+          "quiz": true,
+          "grade": "B",
+          "text": "신앙촌에 들어와야 천년왕국에 간다며 재산을 정리하고 공동체로 입주하라고 요구했다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "박태선의 천부교(한국천부교전도관부흥협회) 비판",
+              "date": "2017-10-30",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=15768"
+            },
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 박태선(4-73회)",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=32"
+            }
+          ],
+          "prompt": "교회에서 재산을 정리하고 공동체 마을로 들어오라고 하며 입주 신청서를 받았다."
+        },
+        {
+          "id": "cb-anchal",
+          "quiz": true,
+          "grade": "B",
+          "text": "안찰과 생수로 죄를 사하고 병을 고친다고 가르쳐, 물에 안수한 생수를 병 치료와 죄사함에 쓰게 하고 상품으로도 팔았다.",
+          "sources": [
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 박태선(4-73회)",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=32"
+            },
+            {
+              "outlet": "교회와신앙",
+              "title": "박태선의 천부교(한국천부교전도관부흥협회) 비판",
+              "date": "2017-10-30",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=15768"
+            }
+          ],
+          "prompt": "예배 뒤에 목사가 기도한 물을 받아 마시면 병이 낫는다고 해서 물통을 들고 갔다."
+        },
+        {
+          "id": "cb-shave",
+          "quiz": true,
+          "grade": "B",
+          "text": "1980년대 모발에 마귀가 붙었다며 삭발령과 부부별거·이혼 명령을 내렸다.",
+          "sources": [
+            {
+              "outlet": "교회와신앙",
+              "title": "박태선의 천부교(한국천부교전도관부흥협회) 비판",
+              "date": "2017-10-30",
+              "url": "https://www.amennews.com/news/articleView.html?idxno=15768"
+            },
+            {
+              "outlet": "예장합동 총회",
+              "title": "[이단사이비 총회 주요결의] 박태선(4-73회)",
+              "date": "2022-11-10",
+              "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=32"
+            }
+          ],
+          "prompt": "교회가 갑자기 머리를 다 깎으라고 하고 부부가 따로 살라고 지시했다."
+        },
+        {
+          "id": "cb-village-life",
+          "quiz": false,
+          "grade": "B",
+          "text": "신앙촌 안의 공장에서 생활용품을 만들어 팔았고, 신도들은 그 노동을 하나님의 일로 여기게 됐다.",
+          "sources": [
+            {
+              "outlet": "한국민족문화대백과사전",
+              "title": "신앙촌",
+              "date": "2023-07-17",
+              "url": "https://encykorea.aks.ac.kr/Article/E0073852"
+            },
+            {
+              "outlet": "한국일보",
+              "title": "“천년왕국 건설”…한때 신도 백20만 — 비리수사 착수 한국 천부교",
+              "date": "1990-11-20",
+              "url": "https://www.hankookilbo.com/news/article/199011200040592143"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "한국일보",
+          "title": "“천년왕국 건설”…한때 신도 백20만 — 비리수사 착수 한국 천부교",
+          "date": "1990-11-20",
+          "url": "https://www.hankookilbo.com/news/article/199011200040592143"
+        },
+        {
+          "outlet": "교회와신앙",
+          "title": "박태선의 천부교(한국천부교전도관부흥협회) 비판",
+          "date": "2017-10-30",
+          "url": "https://www.amennews.com/news/articleView.html?idxno=15768"
+        },
+        {
+          "outlet": "예장합동 총회",
+          "title": "[이단사이비 총회 주요결의] 박태선(4-73회)",
+          "date": "2022-11-10",
+          "url": "https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=32"
+        },
+        {
+          "outlet": "한국민족문화대백과사전",
+          "title": "신앙촌",
+          "date": "2023-07-17",
+          "url": "https://encykorea.aks.ac.kr/Article/E0073852"
+        }
+      ]
+    },
+    {
+      "org": "yeongsaeng",
+      "name": "영생교 (승리재단)",
+      "short": "영생교",
+      "routes": [
+        "healing"
+      ],
+      "intro": "박태선 천부교 전도사 출신 조희성이 1981년 세운 단체. 자신을 하나님·구세주·정도령·생미륵불로 칭하게 하며 불로불사를 주장했고, 배교자 살해·암매장 사건으로 교주가 체포됐다. 1994년 사기·횡령 등으로 구속됐다.",
+      "evidence": "A",
+      "note": "조희성은 2004년 항소심에서 살인교사는 무죄, 범인도피만 유죄로 징역 2년을 선고받고 그해 사망했다.",
+      "signatures": [
+        {
+          "id": "ys-dew",
+          "quiz": true,
+          "grade": "A",
+          "text": "자신의 사진을 찍으면 감로(이슬)가 내린다거나 몸에서 이슬성신이 나와 신도 핏속의 마귀를 없앤다고 설교했다.",
+          "sources": [
+            {
+              "outlet": "MBC 뉴스데스크",
+              "title": "조희성이 1981년 만든 영생교의 정체",
+              "date": "1995-03-06",
+              "url": "https://imnews.imbc.com/replay/1995/nwdesk/article/1948794_30705.html"
+            },
+            {
+              "outlet": "한국일보",
+              "title": "민심현혹 사이비종교 철퇴/영생교 교주 구속의미",
+              "date": "1994-01-13",
+              "url": "https://www.hankookilbo.com/news/article/199401130066902475"
+            }
+          ],
+          "prompt": "교주가 자신의 사진에서 이슬이 내린다며 사진을 찍어 보라고 한다."
+        },
+        {
+          "id": "ys-deadline",
+          "quiz": true,
+          "grade": "B",
+          "text": "1992년→1993년 2월→1995년으로 종말 시한을 계속 미루며 긴박감을 유지했다.",
+          "sources": [
+            {
+              "outlet": "MBC 뉴스데스크",
+              "title": "조희성이 1981년 만든 영생교의 정체",
+              "date": "1995-03-06",
+              "url": "https://imnews.imbc.com/replay/1995/nwdesk/article/1948794_30705.html"
+            }
+          ],
+          "prompt": "종말 날짜가 지나자 교주가 날짜를 다시 정정하며 이번에는 확실하다고 말한다."
+        },
+        {
+          "id": "ys-marriage",
+          "quiz": true,
+          "grade": "B",
+          "text": "기혼자에게 이혼을 권하고, 미혼자에게는 교주와의 정신적 혼인을 이유로 결혼을 금했다. 장례식·결혼식은 마귀의 행사로 배척했다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "민심현혹 사이비종교 철퇴/영생교 교주 구속의미",
+              "date": "1994-01-13",
+              "url": "https://www.hankookilbo.com/news/article/199401130066902475"
+            }
+          ],
+          "prompt": "교회가 결혼식과 장례식을 마귀의 일이라며 열지 말고, 기혼자에게는 이혼을 권한다."
+        },
+        {
+          "id": "ys-front",
+          "quiz": true,
+          "grade": "B",
+          "text": "한국관광뉴스 월간지를 발행하고 무궁화봉사단을 만들어 건전한 단체로 행세했다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "민심현혹 사이비종교 철퇴/영생교 교주 구속의미",
+              "date": "1994-01-13",
+              "url": "https://www.hankookilbo.com/news/article/199401130066902475"
+            }
+          ],
+          "prompt": "관광 잡지와 봉사단 이름으로 접근해 왔는데, 나중에 알고 보니 같은 교단이 운영하고 있었다."
+        },
+        {
+          "id": "ys-factory",
+          "quiz": false,
+          "grade": "B",
+          "text": "봉제 하청공장 근화실업을 교단 건물 안에 두고 신도를 고용해 임금을 교단 자금으로 돌렸다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "민심현혹 사이비종교 철퇴/영생교 교주 구속의미",
+              "date": "1994-01-13",
+              "url": "https://www.hankookilbo.com/news/article/199401130066902475"
+            },
+            {
+              "outlet": "매일신문",
+              "title": "교주 조희성은 누구",
+              "date": "1995-03-08",
+              "url": "https://www.imaeil.com/page/view/1995030808300828576"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "MBC 뉴스데스크",
+          "title": "조희성이 1981년 만든 영생교의 정체",
+          "date": "1995-03-06",
+          "url": "https://imnews.imbc.com/replay/1995/nwdesk/article/1948794_30705.html"
+        },
+        {
+          "outlet": "한국일보",
+          "title": "민심현혹 사이비종교 철퇴/영생교 교주 구속의미",
+          "date": "1994-01-13",
+          "url": "https://www.hankookilbo.com/news/article/199401130066902475"
+        },
+        {
+          "outlet": "매일신문",
+          "title": "교주 조희성은 누구",
+          "date": "1995-03-08",
+          "url": "https://www.imaeil.com/page/view/1995030808300828576"
+        }
+      ]
+    },
+    {
+      "org": "damission",
+      "name": "다미선교회 · 1992 휴거 소동",
+      "short": "다미선교회",
+      "routes": [
+        "class"
+      ],
+      "intro": "이장림이 1992년 10월 28일 자정의 휴거와 1999년 종말을 예언해 전국 166개 교회 신도 8천여 명을 끌어들인 시한부 종말론 단체. 예언 불발 뒤 대국민 사과와 해체를 선언했고, 이장림은 헌금 사기로 징역 1년을 선고받았다.",
+      "evidence": "A",
+      "note": "경찰이 확인한 피해는 24건 39명이었다. 휴거라는 말은 이장림이 랩처를 의역해 만든 번역어로 알려져 있다.",
+      "signatures": [
+        {
+          "id": "dm-deadline",
+          "quiz": true,
+          "grade": "B",
+          "text": "휴거 날짜를 못 박아 직장 사직·학업 중단·재산 헌납을 유도했다.",
+          "sources": [
+            {
+              "outlet": "서울신문",
+              "title": "종말론/2백50여교회에 신도 2만명 — 휴거주장 교세 실태·피해사례",
+              "date": "1992-08-27",
+              "url": "https://www.seoul.co.kr/news/1992/08/27/19920827018002"
+            }
+          ],
+          "prompt": "교회에서 10월 28일 자정에 예수가 오니 그 전에 직장을 그만두고 재산을 정리하라고 한다."
+        },
+        {
+          "id": "dm-network",
+          "quiz": true,
+          "grade": "B",
+          "text": "국내 90여·해외 10여 지부를 두고, 신도 50명 미만의 가정교회까지 같은 예언을 퍼뜨렸다.",
+          "sources": [
+            {
+              "outlet": "서울신문",
+              "title": "종말론/2백50여교회에 신도 2만명 — 휴거주장 교세 실태·피해사례",
+              "date": "1992-08-27",
+              "url": "https://www.seoul.co.kr/news/1992/08/27/19920827018002"
+            }
+          ],
+          "prompt": "작은 가정 모임인데도 특정 날짜의 휴거를 얘기하며 다른 지역 지부와 같은 설교 테이프를 돌린다."
+        },
+        {
+          "id": "dm-heal",
+          "quiz": true,
+          "grade": "B",
+          "text": "안수기도로 병을 고쳐 준다며 병자를 모았고, 그 과정에서 구타로 숨진 사례가 보도됐다.",
+          "sources": [
+            {
+              "outlet": "서울신문",
+              "title": "종말론/2백50여교회에 신도 2만명 — 휴거주장 교세 실태·피해사례",
+              "date": "1992-08-27",
+              "url": "https://www.seoul.co.kr/news/1992/08/27/19920827018002"
+            }
+          ],
+          "prompt": "안수기도로 병을 낫게 해 준다는 사람에게 가족을 데려갔더니 몸을 때리는 식으로 치료한다고 했다."
+        },
+        {
+          "id": "dm-offering",
+          "quiz": true,
+          "grade": "A",
+          "text": "휴거 예정일 전 재산을 헌납받아 개인 장부로 관리한 혐의로 구속됐고, 34억 원대 헌금이 보도됐다.",
+          "sources": [
+            {
+              "outlet": "서울신문",
+              "title": "이장림목사 사기혐의 구속 — 종말론 신도 헌금 34억원 개인관리",
+              "date": "1992-09-25",
+              "url": "https://www.seoul.co.kr/news/1992/09/25/19920925019001"
+            },
+            {
+              "outlet": "중앙일보",
+              "title": "종말론신도 첫 손배소 — “헌금 돌려달라”",
+              "date": "1992-11-06",
+              "url": "https://www.joongang.co.kr/article/2761013"
+            }
+          ],
+          "prompt": "휴거가 얼마 안 남았다며 전 재산을 교회에 맡기라고 해서 집과 땅을 팔았다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "서울신문",
+          "title": "종말론/2백50여교회에 신도 2만명 — 휴거주장 교세 실태·피해사례",
+          "date": "1992-08-27",
+          "url": "https://www.seoul.co.kr/news/1992/08/27/19920827018002"
+        },
+        {
+          "outlet": "서울신문",
+          "title": "이장림목사 사기혐의 구속 — 종말론 신도 헌금 34억원 개인관리",
+          "date": "1992-09-25",
+          "url": "https://www.seoul.co.kr/news/1992/09/25/19920925019001"
+        },
+        {
+          "outlet": "중앙일보",
+          "title": "종말론신도 첫 손배소 — “헌금 돌려달라”",
+          "date": "1992-11-06",
+          "url": "https://www.joongang.co.kr/article/2761013"
+        }
+      ]
+    },
+    {
+      "org": "choetaemin",
+      "name": "최태민 · 영세교 (영세계)",
+      "short": "최태민·영세교",
+      "routes": [
+        "healing"
+      ],
+      "intro": "1970년대 초 불교·기독교·천도교를 섞어 살아 영생을 내세운 최태민의 소규모 교단. 스스로 칙사·원세경이라 부르게 하며 난치병 치유를 내세웠고, 1975년 간판을 내린 뒤 대한구국선교회·새마음봉사단으로 활동했다.",
+      "evidence": "C",
+      "note": "학계는 정식 교리·유인물·신도 규모가 확인되지 않아 한국신종교대사전 부록에 이름만 올렸다. 아래 신호는 1973년 신문 광고와 수사자료 기록에 근거한다.",
+      "signatures": [
+        {
+          "id": "ct-ad",
+          "quiz": true,
+          "grade": "B",
+          "text": "1973년 5월 지역 신문에 영세계에서 알리는 말씀이라는 광고를 내고, 칙사 강연과 난치병 상담을 받으러 오라고 했다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "최태민 옹호한 朴 '영적 후계자' 최순실에도 홀렸나",
+              "date": "2016-10-27",
+              "url": "https://www.hankookilbo.com/news/article/201610271778810475"
+            }
+          ],
+          "prompt": "지역 신문 광고에 조물주가 보낸 칙사가 난치병자를 상담한다고 실려 있었다."
+        },
+        {
+          "id": "ct-names",
+          "quiz": true,
+          "grade": "B",
+          "text": "개명을 거쳐 7개 이름을 쓰며 서울·대전 일대에서 난치병을 치료한다는 사이비 종교 행각을 벌였다는 수사자료가 남아 있다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "최태민 옹호한 朴 '영적 후계자' 최순실에도 홀렸나",
+              "date": "2016-10-27",
+              "url": "https://www.hankookilbo.com/news/article/201610271778810475"
+            }
+          ],
+          "prompt": "같은 사람이 상황에 따라 다른 이름을 쓰고, 이름마다 다른 단체를 내세운다."
+        },
+        {
+          "id": "ct-dream",
+          "quiz": true,
+          "grade": "C",
+          "text": "죽은 사람의 목소리를 들려줄 수 있다고 주장해, 1974년 육영수 사망 직후 박근혜 당시 22세에게 편지를 보냈다는 회고록 기록이 있다.",
+          "sources": [
+            {
+              "outlet": "한국일보",
+              "title": "최태민 옹호한 朴 '영적 후계자' 최순실에도 홀렸나",
+              "date": "2016-10-27",
+              "url": "https://www.hankookilbo.com/news/article/201610271778810475"
+            }
+          ],
+          "prompt": "상담자가 돌아가신 어머니 목소리를 들려줄 수 있다며 개인 상담을 권한다."
+        },
+        {
+          "id": "ct-void",
+          "quiz": false,
+          "grade": "C",
+          "text": "1975년 영세교 간판을 내린 뒤 대한구국선교회·새마음봉사단 등 이름을 바꿔 활동을 이어 갔다.",
+          "sources": [
+            {
+              "outlet": "중앙일보",
+              "title": "최순실 아버지 최태민씨가 세운 ‘영세교’는",
+              "date": "2016-10-26",
+              "url": "https://www.joongang.co.kr/article/20784455"
+            }
+          ],
+          "prompt": ""
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "한국일보",
+          "title": "최태민 옹호한 朴 '영적 후계자' 최순실에도 홀렸나",
+          "date": "2016-10-27",
+          "url": "https://www.hankookilbo.com/news/article/201610271778810475"
+        },
+        {
+          "outlet": "중앙일보",
+          "title": "최순실 아버지 최태민씨가 세운 ‘영세교’는",
+          "date": "2016-10-26",
+          "url": "https://www.joongang.co.kr/article/20784455"
+        }
+      ]
+    },
+    {
+      "org": "agadongsan",
+      "name": "아가동산",
+      "short": "아가동산",
+      "routes": [],
+      "intro": "삭발교로 불린 이교부의 주현교회에서 파생된 집단. 신도들은 김기순을 재림예수로 믿었고, 이천에 협동농장을 세워 구성원을 세상과 격리한 채 공동생활을 시켰다. 1997년 살인·사기 혐의는 무죄, 횡령·조세포탈만 유죄로 확정됐다.",
+      "evidence": "B",
+      "note": "법원은 협업마을이 변질된 점은 있지만 검찰 주장처럼 교주를 중심으로 한 사이비 종교집단으로 보기는 힘들다고 밝혔다. 아래 신호는 1996년 수사 보도에 근거한다.",
+      "signatures": [
+        {
+          "id": "ag-farm",
+          "quiz": true,
+          "grade": "B",
+          "text": "겉으로는 협동농장·협업농장 공동체를 표방하고 종교 색을 감춰, 농업시범단지 명목으로 정부·지방자치단체 지원을 받기도 했다.",
+          "sources": [
+            {
+              "outlet": "MBC 뉴스데스크",
+              "title": "아가동산의 실체, 광신 사이비 종교집단",
+              "date": "1996-12-11",
+              "url": "https://imnews.imbc.com/replay/1996/nwdesk/article/2011726_30711.html"
+            },
+            {
+              "outlet": "부산일보",
+              "title": "교주 김기순은 누구",
+              "date": "1996-12-12",
+              "url": "https://www.busan.com/view/busan/view.php?code=19961212000930"
+            }
+          ],
+          "prompt": "농장 공동체 견학을 갔더니 겉으로는 종교 이야기가 없고 생활 규칙만 아주 세세하게 정해져 있었다."
+        },
+        {
+          "id": "ag-common",
+          "quiz": true,
+          "grade": "A",
+          "text": "신도 사유재산을 교단 공동재산으로 귀속시키고, 임금을 주지 않은 채 새벽부터 밤까지 장시간 노동을 시켰다.",
+          "sources": [
+            {
+              "outlet": "MBC 뉴스데스크",
+              "title": "아가동산의 실체, 광신 사이비 종교집단",
+              "date": "1996-12-11",
+              "url": "https://imnews.imbc.com/replay/1996/nwdesk/article/2011726_30711.html"
+            },
+            {
+              "outlet": "KBS 뉴스",
+              "title": "김기순 누구인가?",
+              "date": "1996-12-11",
+              "url": "https://news.kbs.co.kr/news/view.do?ncd=3768832"
+            }
+          ],
+          "prompt": "공동체에 들어가면 재산을 모두 맡기고, 일한 대가를 받지 못한 채 새벽부터 밤까지 일한다."
+        },
+        {
+          "id": "ag-ayaya",
+          "quiz": true,
+          "grade": "A",
+          "text": "김기순을 재림예수로 여기게 하고 아가야라고 부르게 했으며, 예배 대신 교주를 주인공으로 한 행사를 열었다.",
+          "sources": [
+            {
+              "outlet": "MBC 뉴스데스크",
+              "title": "아가동산 교주 김기순의 정체",
+              "date": "1996-12-11",
+              "url": "https://imnews.imbc.com/replay/1996/nwdesk/article/2011724_30711.html"
+            },
+            {
+              "outlet": "KBS 뉴스",
+              "title": "김기순 누구인가?",
+              "date": "1996-12-11",
+              "url": "https://news.kbs.co.kr/news/view.do?ncd=3768832"
+            }
+          ],
+          "prompt": "교회에서 예배 대신 교주를 주인공으로 한 연극과 행사를 열고, 교주를 아가야라고 부른다."
+        },
+        {
+          "id": "ag-control",
+          "quiz": true,
+          "grade": "A",
+          "text": "사유재산 소유와 부부 관계를 금지하고, 총기를 휴대한 경호원이 생활을 통제했다.",
+          "sources": [
+            {
+              "outlet": "KBS 뉴스",
+              "title": "김기순 누구인가?",
+              "date": "1996-12-11",
+              "url": "https://news.kbs.co.kr/news/view.do?ncd=3768832"
+            },
+            {
+              "outlet": "동아일보",
+              "title": "사이비종교 아가동산 광란 살인극…교주검거 주력",
+              "date": "1996-12-11",
+              "url": "https://www.donga.com/news/Society/article/all/19961211/7214556/1"
+            }
+          ],
+          "prompt": "공동체에서 부부가 따로 생활하고, 경호원이 문을 지키며 외출을 통제한다."
+        }
+      ],
+      "common": false,
+      "sources": [
+        {
+          "outlet": "MBC 뉴스데스크",
+          "title": "아가동산의 실체, 광신 사이비 종교집단",
+          "date": "1996-12-11",
+          "url": "https://imnews.imbc.com/replay/1996/nwdesk/article/2011726_30711.html"
+        },
+        {
+          "outlet": "부산일보",
+          "title": "교주 김기순은 누구",
+          "date": "1996-12-12",
+          "url": "https://www.busan.com/view/busan/view.php?code=19961212000930"
+        },
+        {
+          "outlet": "KBS 뉴스",
+          "title": "김기순 누구인가?",
+          "date": "1996-12-11",
+          "url": "https://news.kbs.co.kr/news/view.do?ncd=3768832"
+        },
+        {
+          "outlet": "MBC 뉴스데스크",
+          "title": "아가동산 교주 김기순의 정체",
+          "date": "1996-12-11",
+          "url": "https://imnews.imbc.com/replay/1996/nwdesk/article/2011724_30711.html"
+        },
+        {
+          "outlet": "동아일보",
+          "title": "사이비종교 아가동산 광란 살인극…교주검거 주력",
+          "date": "1996-12-11",
+          "url": "https://www.donga.com/news/Society/article/all/19961211/7214556/1"
+        }
+      ]
     }
-  ]
+  ],
+  "coverage": {
+    "orgs": 40,
+    "covered": 39,
+    "excluded": [
+      {
+        "org": "odaeyang",
+        "name": "오대양",
+        "reason": "1987년 사건 보도가 사채와 공장 공동체, 사망 경위에 집중돼 있고 진상도 미규명이어서, 포교·모집 수법을 다룬 공적 자료를 확인하지 못했습니다. 사건 보도에 나온 공장 소재지는 기업 시설 주소여서 거점으로도 넣지 않았습니다."
+      }
+    ]
+  }
 }
