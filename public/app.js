@@ -63,13 +63,13 @@
     return d.streams.find(function (s) { return s.id === id; }) || { id: id, name: id, color: "#8e97a4", desc: "" };
   }
   function orgById(id) {
-    var list = state.data.orgs.concat(state.data.appendix);
+    var list = state.data.orgs;
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
   }
   function orgMap() {
     var map = {};
-    state.data.orgs.concat(state.data.appendix).forEach(function (o) { map[o.id] = o; });
+    state.data.orgs.forEach(function (o) { map[o.id] = o; });
     return map;
   }
   /* ---------- 표식 도식 ---------- */
@@ -114,37 +114,12 @@
   }
   function dateShort(s) { return C.formatDate(s); }
 
-  /* ---------- 데이터 정리 ---------- */
-  function normalizeAppendix() {
-    state.data.appendix = state.data.appendix.map(function (a) {
-      return {
-        id: a.id,
-        name: a.name,
-        short: a.name,
-        stream: a.stream,
-        founded: "",
-        founder: "",
-        hq: "",
-        aliases: [],
-        summary: a.summary,
-        doctrine: [],
-        cases: [],
-        denomRulings: a.denomRulings || [],
-        experts: [],
-        caution: "",
-        sources: a.sources || [],
-        isAppendix: true
-      };
-    });
-  }
-
-  function allItems() { return state.data.orgs.concat(state.data.appendix); }
+  function allItems() { return state.data.orgs; }
 
   /* ---------- 헤더 통계 ---------- */
   function renderStats() {
     var items = allItems();
     $("#stat-orgs").textContent = String(state.data.orgs.length);
-    $("#stat-appendix").textContent = String(state.data.appendix.length);
     $("#stat-rulings").textContent = String(C.countRulings(items));
     $("#stat-cases").textContent = String(C.countCases(items));
     var seen = {};
@@ -153,7 +128,7 @@
     $("#stat-sources").textContent = String(Object.keys(seen).length);
     var nonChristian = state.data.orgs.filter(isNonChristian).length;
     var sub = $("#archive-sub");
-    if (sub) sub.textContent = state.data.orgs.length + "개 단체(기독교계 " + (state.data.orgs.length - nonChristian) + " · 비기독교 " + nonChristian + ") + 부록 " + state.data.appendix.length;
+    if (sub) sub.textContent = state.data.orgs.length + "개 단체(기독교계 " + (state.data.orgs.length - nonChristian) + " · 비기독교 " + nonChristian + ")";
     var fronts = (state.fronts && state.fronts.groups) || [];
     var fstat = $("#stat-fronts");
     if (fstat) fstat.textContent = String(fronts.length);
@@ -311,16 +286,6 @@
     $("#result-count").textContent = String(items.length);
     $("#org-grid").innerHTML = items.map(cardHtml).join("");
     $("#org-empty").hidden = items.length !== 0;
-
-    var appendix = state.data.appendix.filter(function (a) {
-      return C.matchesQuery(a, state.q) && (state.stream === "all" || a.stream === state.stream) &&
-        (state.tradition === "all" || state.tradition === "기독교");
-    });
-    var box = $("#appendix-grid");
-    box.innerHTML = appendix.map(cardHtml).join("");
-    box.hidden = appendix.length === 0;
-    var wrap = $("#appendix");
-    if (wrap) wrap.hidden = appendix.length === 0;
   }
 
   /* ---------- 표식 도식 ---------- */
@@ -360,9 +325,8 @@
   function symbolDetailHtml(orgId) {
     var sym = symbolOf(orgId);
     if (!sym) {
-      return '<div class="sym-empty">표식 · 식별 도식 — 이 단체는 표식 조사 대상(' +
-        ((state.symbols && state.symbols.symbols.length) || 0) +
-        '개 단체)에 포함되지 않아 도식을 수록하지 않았습니다.</div>';
+      return '<div class="sym-empty">표식 · 식별 도식 — 이 단체의 표식 도식은 아직 준비되지 않았습니다. 표식 갤러리(' +
+        ((state.symbols && state.symbols.symbols.length) || 0) + "개 단체)를 확인하세요.</div>";
     }
     var marks = sym.marks || [];
     var html = "<h3>표식 · 식별 도식 <span class=\"n\">공식 로고 아님 · 근거 " + esc(sym.grade) + "</span></h3>";
@@ -1435,7 +1399,7 @@
     ]).then(function (res) {
       state.data = {
         orgs: res[0].orgs,
-        appendix: res[0].appendix,
+        appendix: res[0].appendix || [],
         lineage: res[1],
         streams: res[1].streams,
         rulings: res[2],
@@ -1446,7 +1410,6 @@
       state.locations = res[5];
       state.kmap = res[6];
       state.fronts = res[7];
-      normalizeAppendix();
       renderStats();
       renderFilterOptions();
       renderLineage();
