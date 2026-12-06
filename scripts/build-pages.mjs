@@ -143,7 +143,7 @@ async function readJson(rel) {
 }
 
 export async function loadData() {
-  const [orgs, lineage, rulings, symbols, fronts, locations, tacticsByGroup] = await Promise.all([
+  const [orgs, lineage, rulings, symbols, fronts, locations, tacticsByGroup, scenarios] = await Promise.all([
     readJson("public/data/orgs.json"),
     readJson("public/data/lineage.json"),
     readJson("public/data/rulings.json"),
@@ -151,6 +151,7 @@ export async function loadData() {
     readJson("public/data/front-groups.json"),
     readJson("public/data/locations.geojson"),
     readJson("public/data/tactics-by-group.json"),
+    readJson("public/data/scenarios.json"),
   ]);
   return {
     orgs: orgs.orgs || [],
@@ -163,6 +164,7 @@ export async function loadData() {
     linkTypes: fronts.linkTypes || [],
     locations: locations.features || [],
     tactics: tacticsByGroup.groups || [],
+    scenarios: scenarios.scenarios || [],
   };
 }
 
@@ -658,6 +660,8 @@ export function llmsStats(data) {
     casesFinal: cases.filter((c) => c.state === "확정" || c.state === "해산확정").length,
     casesOpen: cases.filter((c) => c.open === true).length,
     sources: count("sources"),
+    scenarios: (data.scenarios || []).length,
+    scenarioSteps: (data.scenarios || []).reduce((n, sc) => n + (sc.nodes || []).length, 0),
   };
 }
 
@@ -668,6 +672,7 @@ export const LLMS_DATA_FILES = [
   ["data/symbols.json", (s) => `표식 구조 도식 ${s.orgs}곳 — 도형·색·의미·현장 표기. 공식 로고·등록상표는 복제하지 않음`],
   ["data/locations.geojson", (s) => `공개된 공식 본부·연수원 좌표 ${s.places}곳 (GeoJSON, Point)`],
   ["data/rulings.json", () => "교단 결의 수위 정의와 판결 타임라인 — 확정·재판 중 구분"],
+  ["data/scenarios.json", (s) => `포교 접근 시나리오 ${s.scenarios}개 경로·${s.scenarioSteps}단계. 단계별 상황·감별 신호 참조·대응(계속/선 긋기)·종료. 설득 문구 없음`],
 ];
 
 /** 보탬 링크 — 이슈 #22 의 6개 목록 밖, 같은 데이터의 다른 형식. */
@@ -695,6 +700,7 @@ export function llmsTxt(data) {
     `- 위장·유관 도감 ${s.fronts}곳 — 모체 단체와의 관계 유형을 공적 근거로 붙인 목록`,
     `- 거점 ${s.places}곳(단체 ${s.placeOrgs}곳) — 공개된 공식 본부·연수원 좌표`,
     `- 감별 신호 ${s.signals}건 — 단체에서만 확인된 포교 접근 신호, 근거 등급 포함`,
+    `- 포교 시나리오 ${s.scenarios}개 경로 · ${s.scenarioSteps}단계 — 단계별 접근 신호와 대응(계속/선 긋기) 훈련, 감별용`,
     `- 교단 결의 ${s.denom}건 · 천주교 교령·공문 ${s.catholic}건 · 교계 규정 ${s.church}건 · ` +
       `사건·판결 ${s.cases}건(그중 확정 ${s.casesFinal} · 재판 중 ${s.casesOpen})`,
     `- 공적 출처 ${s.sources}건 — 보도·판결·교단 결의·공식 사이트`,

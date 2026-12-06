@@ -18,6 +18,9 @@
     checks: [],
     tacticsByGroup: null,
     quiz: { items: null, i: 0, answers: [], done: false, shared: false },
+    scenarios: null,
+    quizMode: "quiz",
+    scenario: { id: null, node: null, path: [], ending: null, seen: {} },
     symbols: null,
     locations: null,
     fronts: null,
@@ -1220,6 +1223,7 @@
       else if (name === "help") { setView("tactics"); scrollToTactics("#help-list"); }
     });
     view.addEventListener("keydown", function (e) {
+      if (state.quizMode !== "quiz") return;
       if (state.quiz.done || !state.quiz.items || state.quiz.answers[state.quiz.i]) return;
       if (e.key >= "1" && e.key <= "4") {
         var q = state.quiz.items[state.quiz.i];
@@ -1233,6 +1237,254 @@
     if (!el) return;
     var y = el.getBoundingClientRect().top + window.scrollY - 64;
     window.scrollTo(0, y);
+  }
+
+  /* ---------- 포교 시나리오 체험 ---------- */
+  function currentScenario() {
+    return state.scenarios ? C.scenarioById(state.scenarios, state.scenario.id) : null;
+  }
+  function scenarioOrgName(id) {
+    var o = orgById(id);
+    return o ? (o.short || o.name) : id;
+  }
+  function scenarioGroupOrgs(sc) {
+    var list = C.scenarioRoutesOf(state.tacticsByGroup, sc.route).map(function (g) { return g.org; });
+    return list.length ? list : (sc.groups || [sc.org]).slice();
+  }
+  function setScenarioFlagCount(n) {
+    var el = $("#scenario-flags");
+    if (el) el.innerHTML = "빨간 신호 <strong>" + n + "</strong>";
+  }
+  function scenarioSignalItem(s, step) {
+    return '<li class="sc-sig">' +
+      (step ? '<span class="sf-step">STEP ' + String(step).padStart(2, "0") + "</span>" : "") +
+      '<p class="sc-sig-head"><span class="badge neutral">' + esc(s.short) + "</span>" + quizGradeChip(s.grade) +
+      (s.org ? '<button type="button" class="linkish" data-org-link="' + esc(s.org) + '">' + esc(s.short) + " 기록 열기 →</button>" : "") +
+      "</p>" +
+      '<p class="sc-sig-text">' + esc(s.text) + "</p>" + quizSourcesHtml(s.sources) + "</li>";
+  }
+  function scenarioSubText() {
+    if (!state.scenarios) return;
+    var counts = state.scenarios.scenarios.map(function (s) { return C.scenarioStepCount(s); });
+    var min = Math.min.apply(null, counts);
+    var max = Math.max.apply(null, counts);
+    $("#scenario-sub").textContent = state.scenarios.scenarios.length + "개 경로 · " + (min === max ? min : min + "~" + max) + "단계";
+  }
+  function renderScenarioPick() {
+    var grid = $("#scenario-grid");
+    if (!grid) return;
+    if (!state.scenarios) {
+      grid.innerHTML = '<p class="empty">시나리오 데이터를 불러오지 않았습니다. 포교 수법 화면은 그대로 볼 수 있습니다.</p>';
+      return;
+    }
+    grid.innerHTML = state.scenarios.scenarios.map(function (sc) {
+      var refs = C.scenarioSignalRefs(sc);
+      return '<article class="sc-card" data-scenario="' + esc(sc.id) + '">' +
+        '<p class="sc-card-kicker"><span class="ic" aria-hidden="true">' + sc.icon + '</span><span class="rt">' + esc(sc.routeLabel) + "</span>" +
+        (state.scenario.seen[sc.id] ? '<span class="done">체험 완료</span>' : "") + "</p>" +
+        '<h3 class="sc-card-title">' + esc(sc.title) + "</h3>" +
+        '<p class="sc-card-intro">' + esc(sc.intro) + "</p>" +
+        '<p class="sc-card-meta">' + C.scenarioStepCount(sc) + "단계 · 빨간 신호 " + refs.length + "개 · " + (sc.groups || [sc.org]).map(scenarioOrgName).join(" · ") + "</p>" +
+        '<button type="button" class="sc-start" data-start="' + esc(sc.id) + '">체험 시작 <span aria-hidden="true">→</span></button>' +
+        "</article>";
+    }).join("");
+  }
+  function renderScenarioNode() {
+    var sc = currentScenario();
+    if (!sc) return;
+    var node = C.scenarioNode(sc, state.scenario.node);
+    if (!node) return;
+    var idx = C.scenarioNodeIndex(sc, node.id);
+    var total = C.scenarioStepCount(sc);
+    var flags = C.scenarioFlags(state.tacticsByGroup, sc, state.scenario.path);
+    var stepFlags = flags.filter(function (f) { return f.step === idx + 1; });
+    var choices = C.scenarioChoices(sc, node.id);
+    $("#scenario-body").innerHTML = '<article class="scenario-card" data-node="' + esc(node.id) + '">' +
+      '<p class="sc-kicker"><span class="sno">STEP ' + String(idx + 1).padStart(2, "0") + "</span>" +
+      '<span class="sroute">' + sc.icon + " " + esc(sc.routeLabel) + "</span></p>" +
+      '<h3 class="sc-title">' + esc(node.title) + "</h3>" +
+      '<p class="sc-situation">' + esc(node.situation) + "</p>" +
+      '<div class="sc-signals"><p class="sc-label">이 단계의 빨간 신호 <span class="n">' + stepFlags.length + "개</span></p>" +
+      (stepFlags.length ? '<ul class="sc-sig-list">' + stepFlags.map(function (s) { return scenarioSignalItem(s); }).join("") + "</ul>"
+        : '<p class="sc-sig-empty">이 단계에서는 아직 단체별 신호가 드러나지 않았습니다.</p>') + "</div>" +
+      '<div class="sc-choices" role="group" aria-label="대응 선택">' + choices.map(function (ch) {
+        return '<button type="button" class="sc-choice ' + (ch.key === "leave" ? "leave" : "stay") + '" data-sc-choice="' + ch.key + '">' +
+          '<span class="k">' + (ch.key === "leave" ? "선 긋기" : "계속") + '</span>' +
+          '<span class="v"><strong>' + esc(ch.label) + "</strong><small>" + esc(ch.hint) + "</small></span></button>";
+      }).join("") + "</div></article>";
+    $("#scenario-actions").hidden = false;
+    $("#scenario-actions").innerHTML = '<button type="button" class="quiz-ghost" data-sc-act="pick">다른 시나리오</button>' +
+      '<p class="quiz-hint">키보드 1 · 2 로도 고를 수 있습니다</p>';
+    $("#scenario-step").textContent = String(idx + 1);
+    $("#scenario-total").textContent = String(total);
+    $("#scenario-bar").style.width = Math.round(((idx + 1) / total) * 100) + "%";
+    setScenarioFlagCount(flags.length);
+  }
+  function renderScenarioEnding() {
+    var sc = currentScenario();
+    var e = state.scenario.ending;
+    if (!sc || !e) return;
+    var flags = C.scenarioFlags(state.tacticsByGroup, sc, state.scenario.path);
+    $("#scenario-body").innerHTML = '<article class="sc-ending ' + esc(e.tone) + '">' +
+      '<p class="se-kicker">STEP ' + String(e.stoppedAt).padStart(2, "0") + " / " + C.scenarioStepCount(sc) + " · 체험 종료</p>" +
+      '<p class="se-tone">' + esc(e.toneLabel) + "</p>" +
+      '<h3 class="se-title">' + esc(e.title) + "</h3>" +
+      '<p class="se-text">' + esc(e.text) + "</p>" +
+      (e.lesson ? '<p class="se-lesson"><span class="lbl">기억할 것</span>' + esc(e.lesson) + "</p>" : "") +
+      '<h4 class="se-sub">쌓인 빨간 신호 <span class="n">' + flags.length + "개</span></h4>" +
+      (flags.length ? '<ul class="sc-flag-list">' + flags.map(function (s) { return scenarioSignalItem(s, s.step); }).join("") + "</ul>"
+        : '<p class="sc-sig-empty">아직 단체별 신호는 나오지 않았습니다.</p>') +
+      '<p class="se-groups">이 경로를 쓰는 단체 ' + scenarioGroupOrgs(sc).map(function (id) {
+        return '<button type="button" class="linkish" data-org="' + esc(id) + '">' + esc(scenarioOrgName(id)) + "</button>";
+      }).join(" · ") + "</p></article>";
+    var actionsHtml = '<div class="scenario-actions sc-actions-in" role="group" aria-label="다음에 할 일">' +
+      '<button type="button" class="quiz-next" data-sc-act="restart">같은 시나리오 다시</button>' +
+      '<button type="button" class="quiz-ghost" data-sc-act="pick">다른 시나리오</button>' +
+      '<button type="button" class="quiz-ghost" data-sc-act="checklist">예방 체크리스트</button>' +
+      '<button type="button" class="quiz-ghost" data-sc-act="help">도움받을 곳</button>' +
+      '<button type="button" class="quiz-ghost" data-sc-act="share">결과 공유</button></div>';
+    $("#scenario-actions").innerHTML = "";
+    $("#scenario-actions").hidden = true;
+    var body = $("#scenario-body");
+    var lessonEl = body.querySelector(".se-lesson");
+    if (lessonEl) lessonEl.insertAdjacentHTML("afterend", actionsHtml);
+    else body.querySelector(".sc-ending").insertAdjacentHTML("beforeend", actionsHtml);
+    $("#scenario-step").textContent = String(e.stoppedAt);
+    $("#scenario-bar").style.width = "100%";
+    setScenarioFlagCount(flags.length);
+    var primary = $("#scenario-body .sc-actions-in .quiz-next");
+    if (primary) primary.focus();
+  }
+  function renderScenario() {
+    var pick = $("#scenario-pick");
+    var shell = $("#scenario-shell");
+    if (!pick || !shell) return;
+    renderScenarioPick();
+    var running = !!state.scenario.id;
+    pick.hidden = running;
+    shell.hidden = !running;
+    if (!running) return;
+    if (state.scenario.ending) renderScenarioEnding();
+    else renderScenarioNode();
+  }
+  function scrollToScenarioShell() {
+    var shell = $(".scenario-shell");
+    if (!shell) return;
+    var y = shell.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo(0, y);
+  }
+  function startScenario(id) {
+    var sc = C.scenarioById(state.scenarios, id);
+    if (!sc) return;
+    var first = C.scenarioFirstNode(sc);
+    state.scenario.id = id;
+    state.scenario.node = first;
+    state.scenario.path = first ? [first] : [];
+    state.scenario.ending = null;
+    renderScenario();
+    scrollToScenarioShell();
+  }
+  function chooseScenario(key) {
+    var sc = currentScenario();
+    if (!sc || !state.scenario.node || state.scenario.ending) return;
+    var node = C.scenarioNode(sc, state.scenario.node);
+    if (!node) return;
+    if (key === "leave" || !node.stay) {
+      var ending = C.scenarioEnding(sc, node.id, key === "leave" ? "leave" : "stay");
+      if (!ending) return;
+      state.scenario.ending = ending;
+      state.scenario.seen[sc.id] = true;
+      renderScenario();
+      scrollToScenarioShell();
+      return;
+    }
+    state.scenario.node = node.stay;
+    state.scenario.path.push(node.stay);
+    renderScenario();
+    scrollToScenarioShell();
+  }
+  function backToScenarioPick() {
+    state.scenario.id = null;
+    state.scenario.node = null;
+    state.scenario.path = [];
+    state.scenario.ending = null;
+    renderScenario();
+    var head = $("#view-quiz .section-head");
+    if (head) {
+      var y = head.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo(0, y);
+    }
+  }
+  function copyScenarioLink(btn) {
+    var sc = currentScenario();
+    if (!sc) return;
+    var e = state.scenario.ending;
+    var url = location.origin + location.pathname + "#scenario";
+    var text = "kult-archive 포교 시나리오 체험 — '" + sc.title + "' " + (e ? "STEP " + e.stoppedAt + " / " + C.scenarioStepCount(sc) + "에서 멈춤" : "") + " · " + url;
+    var done = function () {
+      btn.textContent = "복사됨";
+      setTimeout(function () { btn.textContent = "결과 공유"; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { window.prompt("아래 링크를 복사하세요", text); });
+    } else {
+      window.prompt("아래 링크를 복사하세요", text);
+    }
+  }
+  function setQuizMode(mode, opts) {
+    mode = mode === "scenario" ? "scenario" : "quiz";
+    state.quizMode = mode;
+    var qp = $("#panel-quiz");
+    var sp = $("#panel-scenario");
+    if (qp) qp.hidden = mode !== "quiz";
+    if (sp) sp.hidden = mode !== "scenario";
+    $$("#view-quiz .mode-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-mode") === mode ? "true" : "false");
+    });
+    if (!opts || !opts.silent) {
+      var hash = mode === "scenario" ? "#scenario" : "#quiz";
+      if (history.replaceState) history.replaceState(null, "", hash);
+      else location.hash = hash.slice(1);
+    }
+  }
+  function bindScenario() {
+    var view = $("#view-quiz");
+    if (!view) return;
+    view.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      var mode = e.target.closest("[data-mode]");
+      if (mode) { setQuizMode(mode.getAttribute("data-mode")); return; }
+      var start = e.target.closest("[data-start]");
+      if (start) { startScenario(start.getAttribute("data-start")); return; }
+      var choice = e.target.closest("[data-sc-choice]");
+      if (choice) { chooseScenario(choice.getAttribute("data-sc-choice")); return; }
+      var act = e.target.closest("[data-sc-act]");
+      if (!act) return;
+      var name = act.getAttribute("data-sc-act");
+      if (name === "restart") startScenario(state.scenario.id);
+      else if (name === "pick") backToScenarioPick();
+      else if (name === "checklist") { setView("tactics"); scrollToTactics(".checklist-wrap"); }
+      else if (name === "help") { setView("tactics"); scrollToTactics("#help-list"); }
+      else if (name === "share") copyScenarioLink(act);
+    });
+    view.addEventListener("keydown", function (e) {
+      if (state.quizMode !== "scenario" || state.scenario.ending || !state.scenario.node) return;
+      if (e.key !== "1" && e.key !== "2") return;
+      var sc = currentScenario();
+      if (!sc) return;
+      var ch = C.scenarioChoices(sc, state.scenario.node)[Number(e.key) - 1];
+      if (ch) { e.preventDefault(); chooseScenario(ch.key); }
+    });
+    var sw = $(".mode-switch");
+    if (sw) {
+      sw.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        var next = state.quizMode === "scenario" ? "quiz" : "scenario";
+        setQuizMode(next);
+        $("#mode-" + next).focus();
+      });
+    }
   }
 
   /* ---------- 상세 ---------- */
@@ -1392,6 +1644,8 @@
   /* ---------- 보기 전환 ---------- */
   var VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics", "quiz"];
   function setView(view, opts) {
+    var alias = view === "scenario";
+    if (alias) view = "quiz";
     if (VIEWS.indexOf(view) === -1) view = "lineage";
     state.view = view;
     VIEWS.forEach(function (v) {
@@ -1402,9 +1656,11 @@
       tab.tabIndex = on ? 0 : -1;
       panel.hidden = !on;
     });
+    if (alias) setQuizMode("scenario", { silent: true });
     if (!opts || !opts.silent) {
-      if (history.replaceState) history.replaceState(null, "", "#" + view);
-      else location.hash = view;
+      var hash = (view === "quiz" && state.quizMode === "scenario") ? "scenario" : view;
+      if (history.replaceState) history.replaceState(null, "", "#" + hash);
+      else location.hash = hash;
     }
   }
 
@@ -1424,6 +1680,8 @@
     });
     window.addEventListener("hashchange", function () {
       var v = location.hash.replace("#", "");
+      if (v === "scenario") { setView("scenario", { silent: true }); return; }
+      if (v === "quiz") { setQuizMode("quiz", { silent: true }); setView("quiz", { silent: true }); return; }
       if (VIEWS.indexOf(v) !== -1 && v !== state.view) setView(v, { silent: true });
     });
 
@@ -1667,7 +1925,8 @@
       load("data/locations.geojson").catch(function () { return null; }),
       load("data/korea-map.json").catch(function () { return null; }),
       load("data/front-groups.json").catch(function () { return null; }),
-      load("data/tactics-by-group.json").catch(function () { return null; })
+      load("data/tactics-by-group.json").catch(function () { return null; }),
+      load("data/scenarios.json").catch(function () { return null; })
     ]).then(function (res) {
       state.data = {
         orgs: res[0].orgs,
@@ -1683,6 +1942,7 @@
       state.kmap = res[6];
       state.fronts = res[7];
       state.tacticsByGroup = res[8];
+      state.scenarios = res[9];
       renderStats();
       renderFilterOptions();
       renderLineage();
@@ -1693,11 +1953,15 @@
       renderRulings();
       renderTactics();
       renderQuiz();
+      scenarioSubText();
+      renderScenario();
       bind();
       bindQuiz();
+      bindScenario();
 
       var v = location.hash.replace("#", "");
-      setView(VIEWS.indexOf(v) !== -1 ? v : "lineage", { silent: true });
+      if (v === "scenario") setView("scenario", { silent: true });
+      else setView(VIEWS.indexOf(v) !== -1 ? v : "lineage", { silent: true });
       document.body.setAttribute("data-ready", "1");
     }).catch(function (err) {
       $("main").innerHTML = '<p class="empty">데이터를 불러오지 못했습니다: ' + esc(err.message) + "</p>";

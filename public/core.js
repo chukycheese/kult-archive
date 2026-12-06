@@ -529,6 +529,150 @@
     return n;
   }
 
+  /* ---------- 포교 시나리오 체험 (단계별 접근 신호 → 대응 선택) ---------- */
+  var SCENARIO_TONES = { safe: "안전하게 멈춤", caution: "주의", danger: "위험" };
+  var SCENARIO_STAY = "계속 대화를 이어 간다";
+  var SCENARIO_STAY_FINAL = "끝까지 따라간다";
+  var SCENARIO_LEAVE = "선을 긋고 자리를 뜬다";
+
+  function scenarioById(data, id) {
+    var list = (data && data.scenarios) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function scenarioNodes(sc) {
+    return (sc && Array.isArray(sc.nodes)) ? sc.nodes : [];
+  }
+  function scenarioNode(sc, nodeId) {
+    var list = scenarioNodes(sc);
+    for (var i = 0; i < list.length; i++) if (list[i].id === nodeId) return list[i];
+    return null;
+  }
+  function scenarioNodeIndex(sc, nodeId) {
+    var list = scenarioNodes(sc);
+    for (var i = 0; i < list.length; i++) if (list[i].id === nodeId) return i;
+    return -1;
+  }
+  function scenarioFirstNode(sc) {
+    var list = scenarioNodes(sc);
+    return list.length ? list[0].id : null;
+  }
+  function scenarioStepCount(sc) {
+    return scenarioNodes(sc).length;
+  }
+  function scenarioTarget(sc, nodeId, key) {
+    if (key !== "stay") return null;
+    var n = scenarioNode(sc, nodeId);
+    return n && n.stay ? n.stay : null;
+  }
+  function scenarioIsFinal(sc, nodeId) {
+    var n = scenarioNode(sc, nodeId);
+    return !!(n && !n.stay);
+  }
+  /* key: "stay"는 다음 단계(마지막 단계면 end), "leave"는 그 단계의 exit. 없으면 null. */
+  function scenarioEnding(sc, nodeId, key) {
+    var n = scenarioNode(sc, nodeId);
+    if (!n) return null;
+    var e = key === "stay" ? n.end : n.exit;
+    if (!e) return null;
+    return {
+      tone: e.tone,
+      toneLabel: SCENARIO_TONES[e.tone] || String(e.tone || ""),
+      title: e.title,
+      text: e.text,
+      lesson: e.lesson || "",
+      stoppedAt: scenarioNodeIndex(sc, nodeId) + 1,
+      choice: key
+    };
+  }
+  function scenarioChoices(sc, nodeId) {
+    var n = scenarioNode(sc, nodeId);
+    if (!n) return [];
+    var final = !n.stay;
+    return [
+      {
+        key: "stay",
+        label: n.stayLabel || (final ? SCENARIO_STAY_FINAL : SCENARIO_STAY),
+        hint: final ? "끝까지 갔을 때 실제로 벌어지는 일을 봅니다." : "다음 단계로 넘어가고, 신호가 더 쌓입니다."
+      },
+      {
+        key: "leave",
+        label: (n.exit && n.exit.label) || SCENARIO_LEAVE,
+        hint: "여기서 멈추고, 쌓인 신호를 정리합니다."
+      }
+    ];
+  }
+  /* 참조 "org/sig-id" 또는 "shared/sig-id" → 감별 신호 원문·등급·출처 */
+  function scenarioSignalOf(tbg, ref) {
+    if (!tbg || !ref) return null;
+    var s = String(ref);
+    var cut = s.indexOf("/");
+    if (cut < 1) return null;
+    var scope = s.slice(0, cut);
+    var id = s.slice(cut + 1);
+    var i, j, k;
+    if (scope === "shared") {
+      var shared = tbg.shared || [];
+      for (i = 0; i < shared.length; i++) if (shared[i].id === id) {
+        var sh = shared[i];
+        return { ref: ref, kind: "shared", org: null, short: "공통 수법", name: "여러 단체에 공통", text: sh.text, why: sh.why || "", grade: sh.grade, sources: sh.sources || [] };
+      }
+      return null;
+    }
+    var groups = tbg.groups || [];
+    for (j = 0; j < groups.length; j++) {
+      if (groups[j].org !== scope) continue;
+      var sigs = groups[j].signatures || [];
+      for (k = 0; k < sigs.length; k++) if (sigs[k].id === id) {
+        return { ref: ref, kind: "org", org: groups[j].org, short: groups[j].short, name: groups[j].name, text: sigs[k].text, why: "", grade: sigs[k].grade, sources: sigs[k].sources || [] };
+      }
+    }
+    return null;
+  }
+  function scenarioFlags(tbg, sc, path) {
+    var out = [];
+    (path || []).forEach(function (nodeId, i) {
+      var n = scenarioNode(sc, nodeId);
+      if (!n) return;
+      (n.signals || []).forEach(function (ref) {
+        var sig = scenarioSignalOf(tbg, ref);
+        if (!sig) return;
+        var copy = {};
+        for (var key in sig) if (Object.prototype.hasOwnProperty.call(sig, key)) copy[key] = sig[key];
+        copy.step = i + 1;
+        out.push(copy);
+      });
+    });
+    return out;
+  }
+  /* keys: ["stay","stay","leave"] 같은 선택 열 → 지나온 단계와 종료 판정 */
+  function scenarioWalk(tbg, sc, keys) {
+    var nodeId = scenarioFirstNode(sc);
+    var path = [];
+    var ending = null;
+    for (var i = 0; i < (keys || []).length && nodeId; i++) {
+      path.push(nodeId);
+      if (keys[i] === "leave") { ending = scenarioEnding(sc, nodeId, "leave"); break; }
+      var next = scenarioTarget(sc, nodeId, "stay");
+      if (!next) { ending = scenarioEnding(sc, nodeId, "stay"); break; }
+      nodeId = next;
+    }
+    return { path: path, nodeId: nodeId, ending: ending, flags: scenarioFlags(tbg, sc, path) };
+  }
+  function scenarioRoutesOf(tbg, route) {
+    if (!tbg || !route) return [];
+    return (tbg.groups || []).filter(function (g) {
+      return (g.routes || []).indexOf(route) !== -1;
+    });
+  }
+  function scenarioSignalRefs(sc) {
+    var out = [];
+    scenarioNodes(sc).forEach(function (n) {
+      (n.signals || []).forEach(function (ref) { if (out.indexOf(ref) === -1) out.push(ref); });
+    });
+    return out;
+  }
+
   return {
     LEVEL_ORDER: LEVEL_ORDER,
     chosung: chosung,
@@ -567,6 +711,22 @@
     quizShuffle: quizShuffle,
     quizPool: quizPool,
     buildQuizItems: buildQuizItems,
-    quizScore: quizScore
+    quizScore: quizScore,
+    SCENARIO_TONES: SCENARIO_TONES,
+    scenarioById: scenarioById,
+    scenarioNodes: scenarioNodes,
+    scenarioNode: scenarioNode,
+    scenarioNodeIndex: scenarioNodeIndex,
+    scenarioFirstNode: scenarioFirstNode,
+    scenarioStepCount: scenarioStepCount,
+    scenarioTarget: scenarioTarget,
+    scenarioIsFinal: scenarioIsFinal,
+    scenarioEnding: scenarioEnding,
+    scenarioChoices: scenarioChoices,
+    scenarioSignalOf: scenarioSignalOf,
+    scenarioFlags: scenarioFlags,
+    scenarioWalk: scenarioWalk,
+    scenarioRoutesOf: scenarioRoutesOf,
+    scenarioSignalRefs: scenarioSignalRefs
   };
 });

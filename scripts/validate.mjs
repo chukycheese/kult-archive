@@ -627,7 +627,97 @@ else {
   else ok("앱이 감별 데이터를 불러옴");
 }
 
-/* ---------- 5.7 배포 설정 ---------- */
+/* ---------- 5.7 포교 시나리오 체험 ---------- */
+const scen = await json("public/data/scenarios.json").catch(() => null);
+if (!scen) fail("scenarios.json", "파일 없음/파싱 실패");
+else {
+  const list = scen.scenarios || [];
+  list.length >= 5 ? ok(`포교 시나리오 ${list.length}개`) : fail("시나리오 수", String(list.length));
+  if (!scen.intro || scen.intro.length < 40) fail("시나리오 소개", "intro");
+  else ok("시나리오 소개 문장");
+  if (!scen.scopeNote || scen.scopeNote.length < 40) fail("시나리오 수록 범위 설명", "scopeNote");
+  else ok("시나리오 수록 범위 설명");
+  if (!Array.isArray(scen.method?.options) || scen.method.options.length !== 2) fail("시나리오 대응 선택 설명", "method.options");
+  else ok("시나리오 대응 선택 2종 설명");
+
+  const routeIds = new Set((tactics?.routes || []).map((r) => r.id));
+  const tones = new Set(["safe", "caution", "danger"]);
+  const sigRefs = new Set();
+  for (const g of tbg?.groups || []) for (const s of g.signatures || []) sigRefs.add(`${g.org}/${s.id}`);
+  for (const s of tbg?.shared || []) sigRefs.add(`shared/${s.id}`);
+  const seenSc = new Set();
+  let nodeTotal = 0;
+  let signalLinks = 0;
+  const stepCounts = [];
+  for (const sc of list) {
+    const tag = sc.id || "(id 없음)";
+    if (!sc.id) fail("시나리오 id 누락", sc.title);
+    if (seenSc.has(sc.id)) fail("시나리오 id 중복", sc.id);
+    seenSc.add(sc.id);
+    if (!sc.title || sc.title.length < 2) fail(`시나리오 제목 ${tag}`, String(sc.title || ""));
+    if (!sc.icon) fail(`시나리오 아이콘 ${tag}`, "icon");
+    if (sc.route !== null && !routeIds.has(sc.route)) fail(`시나리오 경로 참조 ${tag}`, String(sc.route));
+    if (!sc.routeLabel || sc.routeLabel.length < 2) fail(`시나리오 경로 이름 ${tag}`, String(sc.routeLabel || ""));
+    if (!ALL_ORG_IDS.has(sc.org)) fail(`시나리오 단체 ${tag}`, String(sc.org));
+    if (!Array.isArray(sc.groups) || !sc.groups.length) fail(`시나리오 단체 목록 ${tag}`, "groups");
+    else for (const id of sc.groups) if (!ALL_ORG_IDS.has(id)) fail(`시나리오 단체 목록 참조 ${tag}`, String(id));
+    if (!sc.intro || sc.intro.length < 40) fail(`시나리오 소개 부족 ${tag}`, String((sc.intro || "").length));
+
+    const nodes = sc.nodes || [];
+    stepCounts.push(nodes.length);
+    nodeTotal += nodes.length;
+    if (nodes.length < 3 || nodes.length > 4) fail(`시나리오 단계 수 ${tag}`, String(nodes.length));
+    const nodeIds = new Set(nodes.map((n) => n.id));
+    if (nodeIds.size !== nodes.length) fail(`시나리오 단계 id 중복 ${tag}`, "nodes");
+    nodes.forEach((n, i) => {
+      const ntag = `${tag}/${n.id || "(id 없음)"}`;
+      if (!n.id) fail("시나리오 단계 id 누락", tag);
+      if (!n.title || n.title.length < 2) fail(`단계 제목 ${ntag}`, String(n.title || ""));
+      if (!n.situation || n.situation.length < 60) fail(`단계 상황 설명 부족 ${ntag}`, String((n.situation || "").length));
+      const refs = n.signals || [];
+      if (!refs.length) fail(`단계 신호 없음 ${ntag}`, "signals");
+      for (const ref of refs) {
+        if (!sigRefs.has(ref)) fail(`단계 신호 참조 ${ntag}`, String(ref));
+        else signalLinks++;
+      }
+      const last = i === nodes.length - 1;
+      if (last) {
+        if (n.stay !== null) fail(`마지막 단계는 stay=null ${ntag}`, String(n.stay));
+        if (!n.end) fail(`마지막 단계 end 없음 ${ntag}`, "end");
+      } else {
+        if (!n.stay || !nodeIds.has(n.stay)) fail(`다음 단계 참조 ${ntag}`, String(n.stay));
+        if (n.stay === n.id) fail(`단계 자기 참조 ${ntag}`, "stay");
+      }
+      for (const [kind, e] of [["exit", n.exit], ["end", n.end]]) {
+        if (!e) continue;
+        if (!tones.has(e.tone)) fail(`종료 톤 ${ntag}/${kind}`, String(e.tone));
+        if (!e.title || e.title.length < 4) fail(`종료 제목 ${ntag}/${kind}`, String(e.title || ""));
+        if (!e.text || e.text.length < 40) fail(`종료 설명 부족 ${ntag}/${kind}`, String((e.text || "").length));
+        if (!e.lesson || e.lesson.length < 20) fail(`종료 교훈 부족 ${ntag}/${kind}`, String((e.lesson || "").length));
+      }
+      if (!n.exit) fail(`단계 exit 없음 ${ntag}`, "exit");
+      else if (!n.exit.label || n.exit.label.length < 4) fail(`선 긋기 선택지 문구 ${ntag}`, String(n.exit.label || ""));
+    });
+  }
+  const minStep = Math.min(...stepCounts);
+  const maxStep = Math.max(...stepCounts);
+  minStep >= 3 && maxStep <= 4 ? ok(`시나리오 단계 ${minStep}~${maxStep}단계 (총 ${nodeTotal}단계)`) : fail("시나리오 단계 범위", `${minStep}~${maxStep}`);
+  signalLinks >= 20 ? ok(`시나리오→감별 신호 참조 ${signalLinks}건`) : fail("시나리오 신호 참조", String(signalLinks));
+  seenSc.size >= 5 ? ok(`시나리오 경로 ${seenSc.size}종`) : fail("시나리오 경로", String(seenSc.size));
+
+  const scenRaw = await readFile(join(PUBLIC, "data/scenarios.json"), "utf8");
+  const bannedNames = ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파", "민들레"];
+  const bannedHit = bannedNames.filter((n) => scenRaw.includes(n));
+  bannedHit.length === 0 ? ok("시나리오 제외 매체 0") : fail("시나리오 제외 매체", bannedHit.join(", "));
+  if (/https?:\/\//.test(scenRaw)) fail("시나리오 파일에 직접 URL", "출처는 tactics-by-group 참조로만");
+  else ok("시나리오 출처는 감별 신호 참조로만 (직접 URL 0)");
+  if (!/data\/scenarios\.json/.test(appJs)) fail("앱 시나리오 데이터 로드", "scenarios.json");
+  else ok("앱이 시나리오 데이터를 불러옴");
+  const modeBtns = (indexHtml.match(/data-mode="(quiz|scenario)"/g) || []).length;
+  modeBtns === 2 ? ok("감별 훈련 모드 전환 버튼 2개") : fail("모드 전환 버튼", String(modeBtns));
+}
+
+/* ---------- 5.8 배포 설정 ---------- */
 if (/"?name"?\s*:\s*"kult-archive"/.test(wranglerRaw)) ok("wrangler name = kult-archive");
 else fail("wrangler name", "kult-archive 아님");
 if (/"?assets"?\s*:\s*\{[^}]*"?directory"?\s*:\s*"\.\/public"/s.test(wranglerRaw)) ok("wrangler assets = ./public");
@@ -705,7 +795,7 @@ for (const f of files) {
 leaks.length === 0 ? ok(`개인정보 문자열 0 (public/ ${files.length}개 파일)`) : fail("개인정보 노출", leaks.join(" | "));
 
 /* ---------- 8. 접근성·구조 기초 ---------- */
-for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "tab-quiz", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "view-quiz", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "front-count", "front-legend", "front-notes", "quiz-body", "quiz-actions", "quiz-n", "quiz-total", "quiz-score", "quiz-bar", "quiz-sub", "stat-signals"]) {
+for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "tab-quiz", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "view-quiz", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "front-count", "front-legend", "front-notes", "quiz-body", "quiz-actions", "quiz-n", "quiz-total", "quiz-score", "quiz-bar", "quiz-sub", "stat-signals", "panel-quiz", "panel-scenario", "mode-quiz", "mode-scenario", "scenario-pick", "scenario-grid", "scenario-shell", "scenario-body", "scenario-actions", "scenario-step", "scenario-total", "scenario-bar", "scenario-flags", "scenario-sub", "scenario-notes"]) {
   if (!indexHtml.includes(`id="${id}"`)) fail("필수 요소 id", id);
 }
 ok("필수 탭·뷰·다이얼로그 id 존재");

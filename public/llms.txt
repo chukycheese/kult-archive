@@ -12,6 +12,7 @@
 - 위장·유관 도감 41곳 — 모체 단체와의 관계 유형을 공적 근거로 붙인 목록
 - 거점 38곳(단체 36곳) — 공개된 공식 본부·연수원 좌표
 - 감별 신호 153건 — 단체에서만 확인된 포교 접근 신호, 근거 등급 포함
+- 포교 시나리오 7개 경로 · 25단계 — 단계별 접근 신호와 대응(계속/선 긋기) 훈련, 감별용
 - 교단 결의 90건 · 천주교 교령·공문 9건 · 교계 규정 2건 · 사건·판결 77건(그중 확정 24 · 재판 중 12)
 - 공적 출처 213건 — 보도·판결·교단 결의·공식 사이트
 
@@ -23,6 +24,7 @@
 - [data/symbols.json](https://kult-archive.inkstone.workers.dev/data/symbols.json) — 표식 구조 도식 40곳 — 도형·색·의미·현장 표기. 공식 로고·등록상표는 복제하지 않음
 - [data/locations.geojson](https://kult-archive.inkstone.workers.dev/data/locations.geojson) — 공개된 공식 본부·연수원 좌표 38곳 (GeoJSON, Point)
 - [data/rulings.json](https://kult-archive.inkstone.workers.dev/data/rulings.json) — 교단 결의 수위 정의와 판결 타임라인 — 확정·재판 중 구분
+- [data/scenarios.json](https://kult-archive.inkstone.workers.dev/data/scenarios.json) — 포교 접근 시나리오 7개 경로·25단계. 단계별 상황·감별 신호 참조·대응(계속/선 긋기)·종료. 설득 문구 없음
 
 더 — [data/lineage.json](https://kult-archive.inkstone.workers.dev/data/lineage.json) 계보 노드 64·링크 · [data/locations.csv](https://kult-archive.inkstone.workers.dev/data/locations.csv) 거점 표 (CSV) · [data/tactics.json](https://kult-archive.inkstone.workers.dev/data/tactics.json) 여러 단체가 함께 쓰는 공통 수법
 
