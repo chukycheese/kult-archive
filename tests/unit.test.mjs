@@ -879,6 +879,182 @@ test("퀴즈 점수 계산", () => {
   assert.equal(C.quizScore(items, []), 0);
 });
 
+/* ---------- 포교 시나리오 체험 ---------- */
+const scenarios = await read("public/data/scenarios.json");
+const routeIds = new Set(tactics.routes.map((r) => r.id));
+const orgIds = new Set([...orgs.orgs, ...orgs.appendix].map((o) => o.id));
+
+function signalOf(ref) {
+  return C.scenarioSignalOf(tacticsByGroup, ref);
+}
+
+function allWalks(sc) {
+  const out = [];
+  const nodes = C.scenarioNodes(sc);
+  for (let depth = 0; depth <= nodes.length; depth++) {
+    const keys = [];
+    for (let i = 0; i < depth; i++) keys.push("stay");
+    keys.push("leave");
+    out.push(C.scenarioWalk(tacticsByGroup, sc, keys));
+  }
+  out.push(C.scenarioWalk(tacticsByGroup, sc, new Array(nodes.length).fill("stay")));
+  return out;
+}
+
+test("시나리오: 5~7개 경로 · 3~4단계 · 단체·경로 참조 정합", () => {
+  assert.ok(scenarios.scenarios.length >= 5 && scenarios.scenarios.length <= 7, String(scenarios.scenarios.length));
+  assert.ok(scenarios.intro.length >= 40);
+  assert.ok(scenarios.scopeNote.length >= 40);
+  assert.equal(scenarios.method.options.length, 2);
+  const ids = scenarios.scenarios.map((s) => s.id);
+  assert.equal(new Set(ids).size, ids.length, "시나리오 id 중복");
+  for (const sc of scenarios.scenarios) {
+    assert.ok(sc.title.length >= 2, sc.id + " title");
+    assert.ok(sc.icon, sc.id + " icon");
+    assert.ok(sc.route === null || routeIds.has(sc.route), sc.id + " route");
+    assert.ok(orgIds.has(sc.org), sc.id + " org");
+    assert.ok(sc.groups.includes(sc.org), sc.id + " groups");
+    for (const g of sc.groups) assert.ok(orgIds.has(g), sc.id + " groups " + g);
+    assert.ok(sc.intro.length >= 40, sc.id + " intro");
+    const nodes = sc.nodes;
+    assert.ok(nodes.length >= 3 && nodes.length <= 4, sc.id + " 단계 수 " + nodes.length);
+    assert.equal(new Set(nodes.map((n) => n.id)).size, nodes.length, sc.id + " 단계 id 중복");
+  }
+});
+
+test("시나리오: 모든 단계 신호가 감별 신호 id로 해석되고 D 등급을 쓰지 않는다", () => {
+  let refs = 0;
+  for (const sc of scenarios.scenarios) {
+    for (const n of sc.nodes) {
+      assert.ok(n.signals.length >= 1, sc.id + "/" + n.id + " signals");
+      for (const ref of n.signals) {
+        const sig = signalOf(ref);
+        assert.ok(sig, sc.id + "/" + n.id + " ← " + ref);
+        assert.ok(sig.text.length >= 30, ref + " 신호 원문");
+        assert.ok(sig.sources.length >= 1, ref + " 출처");
+        assert.notEqual(sig.grade, "D", ref + " D 등급");
+        refs++;
+      }
+    }
+  }
+  assert.ok(refs >= 20, String(refs));
+});
+
+test("시나리오: 상황 설명과 신호 원문을 구분하고 설득 대사를 재현하지 않는다", () => {
+  const situations = [];
+  for (const sc of scenarios.scenarios) {
+    for (const n of sc.nodes) {
+      assert.ok(n.situation.length >= 60, sc.id + "/" + n.id + " situation");
+      assert.ok(!/["“”]/.test(n.situation), sc.id + "/" + n.id + " 상황에 직접 대사");
+      for (const ref of n.signals) {
+        const sig = signalOf(ref);
+        assert.notEqual(n.situation, sig.text, sc.id + "/" + n.id + " 상황 = 신호 원문 복사");
+      }
+      situations.push(n.situation);
+    }
+  }
+  assert.equal(new Set(situations).size, situations.length, "상황 문장 중복");
+});
+
+test("시나리오: 모든 단계의 두 선택지가 다음 단계나 종료로 이어진다", () => {
+  for (const sc of scenarios.scenarios) {
+    const nodes = C.scenarioNodes(sc);
+    nodes.forEach((n, i) => {
+      const last = i === nodes.length - 1;
+      const choices = C.scenarioChoices(sc, n.id);
+      assert.equal(choices.length, 2, sc.id + "/" + n.id + " 선택지 2개");
+      assert.deepEqual(Array.from(choices.map((c) => c.key)), ["stay", "leave"]);
+      assert.ok(choices[0].label.length >= 4 && choices[1].label.length >= 4, sc.id + "/" + n.id + " 선택지 문구");
+      if (last) {
+        assert.equal(n.stay, null, sc.id + "/" + n.id + " 마지막 단계 stay");
+        assert.ok(C.scenarioIsFinal(sc, n.id));
+        assert.equal(C.scenarioTarget(sc, n.id, "stay"), null);
+        const end = C.scenarioEnding(sc, n.id, "stay");
+        assert.ok(end && end.text.length >= 40, sc.id + "/" + n.id + " end");
+      } else {
+        assert.ok(C.scenarioNode(sc, n.stay), sc.id + "/" + n.id + " stay 대상");
+        assert.equal(C.scenarioTarget(sc, n.id, "stay"), n.stay);
+        assert.equal(C.scenarioEnding(sc, n.id, "stay"), null, sc.id + "/" + n.id + " 중간 단계는 stay 종료 없음");
+      }{
+        const exit = C.scenarioEnding(sc, n.id, "leave");
+        assert.ok(exit, sc.id + "/" + n.id + " exit");
+        assert.ok(["safe", "caution", "danger"].includes(exit.tone), sc.id + "/" + n.id + " tone");
+        assert.equal(exit.stoppedAt, i + 1);
+        assert.ok(exit.title.length >= 4 && exit.text.length >= 40 && exit.lesson.length >= 20, sc.id + "/" + n.id + " exit 문장");
+        assert.equal(C.scenarioEnding(sc, n.id, "leave").choice, "leave");
+      }
+    });
+  }
+});
+
+test("시나리오 엔진: 끝까지 가면 마지막 단계의 end에서 끝나고 신호가 전부 쌓인다", () => {
+  for (const sc of scenarios.scenarios) {
+    const nodes = C.scenarioNodes(sc);
+    const walk = C.scenarioWalk(tacticsByGroup, sc, new Array(nodes.length).fill("stay"));
+    assert.equal(walk.path.length, nodes.length, sc.id + " 모든 단계 통과");
+    assert.deepEqual(Array.from(walk.path), nodes.map((n) => n.id));
+    assert.ok(walk.ending, sc.id + " 종료 없음");
+    assert.equal(walk.ending.choice, "stay");
+    assert.equal(walk.ending.tone, nodes[nodes.length - 1].end.tone);
+    const expected = nodes.reduce((n, x) => n + x.signals.length, 0);
+    assert.equal(walk.flags.length, expected, sc.id + " 누적 신호");
+    assert.deepEqual(Array.from(walk.flags.map((f) => f.step)), nodes.flatMap((n, i) => n.signals.map(() => i + 1)), sc.id + " 단계 표시");
+  }
+});
+
+test("시나리오 엔진: 어느 단계에서든 선을 그으면 그 단계에서 멈추고 그때까지의 신호만 남는다", () => {
+  for (const sc of scenarios.scenarios) {
+    const nodes = C.scenarioNodes(sc);
+    for (let stop = 1; stop <= nodes.length; stop++) {
+      const keys = new Array(stop - 1).fill("stay").concat(["leave"]);
+      const walk = C.scenarioWalk(tacticsByGroup, sc, keys);
+      assert.equal(walk.path.length, stop, sc.id + " " + stop + "단계 정지 경로");
+      assert.ok(walk.ending, sc.id + " " + stop + "단계 종료");
+      assert.equal(walk.ending.choice, "leave");
+      assert.equal(walk.ending.stoppedAt, stop);
+      assert.equal(walk.ending.title, nodes[stop - 1].exit.title);
+      const expected = nodes.slice(0, stop).reduce((n, x) => n + x.signals.length, 0);
+      assert.equal(walk.flags.length, expected, sc.id + " " + stop + "단계까지 신호");
+      assert.ok(walk.flags[walk.flags.length - 1].step <= stop);
+    }
+  }
+});
+
+test("시나리오 엔진: 첫 단계에서 멈추면 신호는 첫 단계 것만 남는다", () => {
+  const sc = C.scenarioById(scenarios, "game");
+  const walk = C.scenarioWalk(tacticsByGroup, sc, ["leave"]);
+  assert.equal(walk.path.length, 1);
+  assert.equal(walk.flags.length, sc.nodes[0].signals.length);
+  assert.equal(C.scenarioById(scenarios, "없는-id"), null);
+  assert.equal(C.scenarioWalk(tacticsByGroup, sc, []).ending, null);
+});
+
+test("시나리오: 경로별 단체 목록이 감별 신호 데이터와 맞는다", () => {
+  for (const sc of scenarios.scenarios) {
+    if (sc.route === null) {
+      assert.equal(C.scenarioRoutesOf(tacticsByGroup, null).length, 0);
+      continue;
+    }
+    const orgsOnRoute = C.scenarioRoutesOf(tacticsByGroup, sc.route).map((g) => g.org);
+    assert.ok(orgsOnRoute.includes(sc.org), sc.id + " 경로에 단체 없음");
+    for (const ref of C.scenarioSignalRefs(sc)) {
+      const sig = signalOf(ref);
+      if (sig.kind === "shared") continue;
+      assert.ok(sc.groups.includes(sig.org), sc.id + " ← 신호 단체 " + sig.org);
+    }
+  }
+});
+
+test("시나리오: 최종 화면의 톤은 단계가 깊어질수록 무겁고, 첫 단계 출구는 안전하다", () => {
+  for (const sc of scenarios.scenarios) {
+    assert.equal(sc.nodes[0].exit.tone, "safe", sc.id + " 첫 단계 = safe");
+    const walks = allWalks(sc);
+    assert.ok(walks.every((w) => w.ending), sc.id + " 모든 경로 종료");
+    assert.ok(walks.some((w) => w.ending.tone === "danger" || w.ending.tone === "caution"), sc.id + " 경고 종료");
+    assert.equal(sc.nodes[sc.nodes.length - 1].end.tone === "danger" || sc.nodes[sc.nodes.length - 1].end.tone === "caution", true, sc.id + " 마지막 end 톤");
+  }
+});
+
 /* ---------- SEO 기본기 — canonical·OG·manifest·404 (#20) ---------- */
 const INDEX_HTML = await readFile(join(ROOT, "public/index.html"), "utf8");
 const NOT_FOUND_HTML = await readFile(join(ROOT, "public/404.html"), "utf8");

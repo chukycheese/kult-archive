@@ -692,29 +692,67 @@
   </section>
 
   <section class="view" id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
-    <div class="section-head">
-      <h2>수법 감별 퀴즈 <span class="section-sub" id="quiz-sub">10문제</span></h2>
-      <p>공적 보도에 나온 <strong>한 장면</strong>을 읽고 어느 단체의 신호인지 맞히는 훈련입니다. 정답을 외우는 것이 아니라 <strong>신호를 알아보는 것</strong>이 목적입니다. 어떤 단체에도만 해당하지 않는 장면은 '공통 수법'으로 답합니다. 정답을 고르면 그 단체에서 확인된 신호 원문과 출처가 함께 열립니다.</p>
+    <div class="mode-switch" role="group" aria-label="감별 훈련 방식">
+      <button type="button" class="mode-btn" id="mode-quiz" data-mode="quiz" aria-pressed="true"><span aria-hidden="true">🎯</span> 감별 퀴즈</button>
+      <button type="button" class="mode-btn" id="mode-scenario" data-mode="scenario" aria-pressed="false"><span aria-hidden="true">🎭</span> 시나리오 체험</button>
     </div>
 
-    <div class="quiz-shell">
-      <div class="quiz-top">
-        <p class="quiz-progress"><strong id="quiz-n">1</strong> / <span id="quiz-total">10</span></p>
-        <div class="progress" aria-hidden="true"><span id="quiz-bar"></span></div>
-        <p class="quiz-score" id="quiz-score">정답 0</p>
+    <div class="mode-panel" id="panel-quiz" role="region" aria-label="수법 감별 퀴즈">
+      <div class="section-head">
+        <h2>수법 감별 퀴즈 <span class="section-sub" id="quiz-sub">10문제</span></h2>
+        <p>공적 보도에 나온 <strong>한 장면</strong>을 읽고 어느 단체의 신호인지 맞히는 훈련입니다. 정답을 외우는 것이 아니라 <strong>신호를 알아보는 것</strong>이 목적입니다. 어떤 단체에도만 해당하지 않는 장면은 '공통 수법'으로 답합니다. 정답을 고르면 그 단체에서 확인된 신호 원문과 출처가 함께 열립니다.</p>
       </div>
-      <div id="quiz-body" class="quiz-body" aria-live="polite"></div>
-      <div id="quiz-actions" class="quiz-actions"></div>
+
+      <div class="quiz-shell">
+        <div class="quiz-top">
+          <p class="quiz-progress"><strong id="quiz-n">1</strong> / <span id="quiz-total">10</span></p>
+          <div class="progress" aria-hidden="true"><span id="quiz-bar"></span></div>
+          <p class="quiz-score" id="quiz-score">정답 0</p>
+        </div>
+        <div id="quiz-body" class="quiz-body" aria-live="polite"></div>
+        <div id="quiz-actions" class="quiz-actions"></div>
+      </div>
+
+      <div class="notes-box quiz-notes" id="quiz-notes">
+        <h3>이 퀴즈를 쓰는 법</h3>
+        <ul>
+          <li>정답은 <strong>단체별 고유 신호</strong>로만 만들었습니다. 여러 단체가 나눠 쓰는 방식은 '공통 수법' 보기로 뺐습니다.</li>
+          <li>근거 등급은 A(복수 매체·교단 보고서)부터 D(추정)까지이며, C·D 항목에는 <strong>근거 낮음</strong> 표시가 붙습니다. 퀴즈에는 D를 쓰지 않습니다.</li>
+          <li>설득 문구·모집 스크립트는 싣지 않습니다. 신호와 대응만 다룹니다.</li>
+          <li>응답은 어디에도 저장·전송되지 않고, 공유 링크에는 점수만 문자로 담깁니다.</li>
+        </ul>
+      </div>
     </div>
 
-    <div class="notes-box quiz-notes" id="quiz-notes">
-      <h3>이 퀴즈를 쓰는 법</h3>
-      <ul>
-        <li>정답은 <strong>단체별 고유 신호</strong>로만 만들었습니다. 여러 단체가 나눠 쓰는 방식은 '공통 수법' 보기로 뺐습니다.</li>
-        <li>근거 등급은 A(복수 매체·교단 보고서)부터 D(추정)까지이며, C·D 항목에는 <strong>근거 낮음</strong> 표시가 붙습니다. 퀴즈에는 D를 쓰지 않습니다.</li>
-        <li>설득 문구·모집 스크립트는 싣지 않습니다. 신호와 대응만 다룹니다.</li>
-        <li>응답은 어디에도 저장·전송되지 않고, 공유 링크에는 점수만 문자로 담깁니다.</li>
-      </ul>
+    <div class="mode-panel" id="panel-scenario" role="region" aria-label="포교 시나리오 체험" hidden>
+      <div class="section-head">
+        <h2>포교 시나리오 체험 <span class="section-sub" id="scenario-sub">7개 경로 · 3~4단계</span></h2>
+        <p>공적 보도에 나온 접근 순서를 <strong>한 단계씩</strong> 겪어 봅니다. 단계마다 <strong>계속 대화를 이어 갈지, 선을 긋고 자리를 뜰지</strong> 고르면, 그때까지 드러난 빨간 신호가 쌓입니다. 설득 문구나 교리 스크립트는 싣지 않고 <strong>상황 · 신호 · 대응</strong>만 다룹니다. 마지막 화면은 예방 체크리스트와 상담·신고 안내로 이어집니다.</p>
+      </div>
+
+      <div id="scenario-pick">
+        <div class="scenario-grid" id="scenario-grid"></div>
+      </div>
+
+      <div class="scenario-shell" id="scenario-shell" hidden>
+        <div class="scenario-top">
+          <p class="scenario-progress"><strong id="scenario-step">1</strong> / <span id="scenario-total">4</span></p>
+          <div class="progress" aria-hidden="true"><span id="scenario-bar"></span></div>
+          <p class="scenario-flags" id="scenario-flags">빨간 신호 <strong>0</strong></p>
+        </div>
+        <div id="scenario-body" class="scenario-body" aria-live="polite"></div>
+        <div id="scenario-actions" class="scenario-actions"></div>
+      </div>
+
+      <div class="notes-box scenario-notes" id="scenario-notes">
+        <h3>이 체험을 쓰는 법</h3>
+        <ul>
+          <li>상황은 보도에 나온 사실을 <strong>관찰 형태</strong>로 적은 것입니다. 권유 대사나 교리 내용은 재현하지 않습니다.</li>
+          <li>'계속 대화'를 골라도 실제 대화는 나오지 않습니다. 다음 단계로 넘어가며 <strong>신호만 쌓입니다</strong>.</li>
+          <li>각 단계의 신호와 출처는 <strong>단체별 감별 신호</strong> 데이터를 그대로 참조하며, 근거 등급 A~C만 씁니다.</li>
+          <li>응답은 어디에도 저장·전송되지 않고, 공유 링크에는 시나리오 이름만 담깁니다.</li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
