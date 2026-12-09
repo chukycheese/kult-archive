@@ -846,11 +846,13 @@ const robotsMeta = (indexHtml.match(/<meta name="robots" content="([^"]+)">/) ||
   : fail("robots 메타", robotsMeta || "없음 (index,follow,max-image-preview:large 필요)");
 const desc = (indexHtml.match(/<meta name="description" content="([^"]+)">/) || [])[1] || "";
 const descLen = [...desc].length;
-descLen >= 60 && descLen <= 100
-  ? ok(`description ${descLen}자 (60~100)`)
-  : fail("description 길이", `${descLen}자 — 60~100자로 다시 써야 함`);
-if (desc.startsWith("국내 사이비·이단 40곳")) ok("description 앞부분에 식별어 배치");
+descLen >= 60 && descLen <= 80
+  ? ok(`description ${descLen}자 (60~80 — 네이버 권장)`)
+  : fail("description 길이", `${descLen}자 — 60~80자로 다시 써야 함 (네이버 서치어드바이저 권장)`);
+if (desc.startsWith("국내 사이비·이단")) ok("description 앞부분에 식별어 배치");
 else fail("description 앞부분", desc.slice(0, 30));
+if (/\d+\s*곳/.test(desc)) fail("description 고정 수치", `${desc} — 수록 수는 바뀌므로 설명에 넣지 않는다`);
+else ok("description 에 고정 수치(곳) 없음");
 
 const manifestHref = (indexHtml.match(/<link rel="manifest" href="([^"]+)">/) || [])[1] || "";
 manifestHref ? ok(`manifest 링크 — ${manifestHref}`) : fail("manifest 링크", "index.html에 없음");

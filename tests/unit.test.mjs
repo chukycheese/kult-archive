@@ -1084,11 +1084,12 @@ test("head: robots·og:site_name·og:locale·twitter 명시", () => {
   assert.match(INDEX_HTML, /<meta name="twitter:description" content="[^"]{10,}">/);
 });
 
-test("head: description 60~100자·식별어 앞배치", () => {
+test("head: description 60~80자·식별어 앞배치·고정 수치 없음", () => {
   const desc = INDEX_HTML.match(/<meta name="description" content="([^"]+)">/)[1];
   const len = [...desc].length;
-  assert.ok(len >= 60 && len <= 100, `길이 ${len}`);
-  assert.ok(desc.startsWith("국내 사이비·이단 40곳"), desc.slice(0, 30));
+  assert.ok(len >= 60 && len <= 80, `길이 ${len}`);
+  assert.ok(desc.startsWith("국내 사이비·이단"), desc.slice(0, 30));
+  assert.ok(!/\d+\s*곳/.test(desc), "수록 수는 바뀌므로 설명에 넣지 않는다");
 });
 
 test("manifest: 필수 필드·start_url·표시 모드", () => {

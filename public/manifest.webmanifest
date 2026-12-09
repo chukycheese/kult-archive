@@ -1,7 +1,7 @@
 {
   "name": "kult-archive — 국내 사이비·이단 계보 아카이브",
   "short_name": "kult-archive",
-  "description": "국내 사이비·이단 40곳과 비기독교 신흥종교의 계보·교단 결의·판결·포교 수법을 공적 기록으로 정리한 아카이브.",
+  "description": "국내 사이비·이단과 신흥종교의 계보·교단 결의·판결·포교 수법을 공적 기록으로 정리한 아카이브.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/",

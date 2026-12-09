@@ -167,8 +167,14 @@ export function orgJsonLd(org, data, ctx) {
 
 /* ---------- 첫 화면 ---------- */
 
-export function siteDescriptionOf(orgCount) {
-  return `국내 사이비·이단 ${orgCount}곳과 비기독교 신흥종교의 계보·교단 결의·판결·포교 수법을 공적 기록으로 정리한 아카이브. 교단 판단과 법정 판단은 구분했습니다.`;
+/** 첫 화면 설명 — meta description·manifest·WebSite JSON-LD가 같은 문장을 쓴다.
+ *  네이버 서치어드바이저 권장(80자 이내)에 맞춰 75자로 유지하고, 수록 단체 수가
+ *  늘어나도 틀리지 않도록 고정 숫자를 넣지 않는다. */
+export const SITE_DESCRIPTION =
+  "국내 사이비·이단과 신흥종교의 계보·교단 결의·판결·포교 수법을 공적 기록으로 정리한 아카이브. 교단 판단과 법정 판단을 구분했습니다.";
+
+export function siteDescriptionOf() {
+  return SITE_DESCRIPTION;
 }
 
 export function publisherNode() {
@@ -191,7 +197,7 @@ export function websiteNode(data) {
     alternateName: "국내 사이비·이단 · 신흥종교 계보 아카이브",
     url: `${SITE}/`,
     inLanguage: "ko",
-    description: siteDescriptionOf(data.orgs.length),
+    description: siteDescriptionOf(),
     publisher: { "@id": PUBLISHER_ID },
   };
 }
