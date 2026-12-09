@@ -260,7 +260,6 @@
   /* ---------- 단체 카드 ---------- */
   function cardHtml(item) {
     var st = C.courtState(item);
-    var level = C.topLevel(item);
     var s = streamOf(item.stream);
     var rulings = (item.denomRulings || []).length;
     var courtFlag = isNonChristian(item) ? "" : st.hasPending
@@ -802,7 +801,7 @@
     renderMapList();
     var info = $("#kmap-info");
     if (info && window.innerWidth < 981) {
-      try { info.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      try { info.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch { /* 스크롤을 지원하지 않는 환경은 그냥 둔다 */ }
     }
   }
 
@@ -1042,9 +1041,6 @@
   }
 
   /* ---------- 수법 감별 퀴즈 ---------- */
-  var COMMON_KEY = C.QUIZ_COMMON;
-  var COMMON_LABEL = C.QUIZ_COMMON_LABEL;
-
   function buildQuiz() {
     var items = C.buildQuizItems(state.tacticsByGroup, { routes: state.data.tactics.routes });
     if (!items.length) return null;
@@ -1890,7 +1886,7 @@
     try {
       var abs = new URL("data/locations.geojson", location.href).href;
       if (/^https?:/.test(abs)) url = abs;
-    } catch (e) { /* file:// 등에서는 상대 경로 유지 */ }
+    } catch { /* file:// 등에서는 상대 경로 유지 */ }
     if (code) code.textContent = url;
     var btn = $("#copy-url");
     if (!btn) return;
