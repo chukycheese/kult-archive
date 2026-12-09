@@ -182,10 +182,7 @@ E2E는 파이썬 Playwright를 사용합니다(환경에 chromium이 필요). �
 - **데이터를 고치면 `npm run build`.** 정적 페이지 40개와 `sitemap.xml`, 첫 화면 목록은 `orgs.json` 등에서 생성한 결과물을 커밋한다. `validate`·`npm test`가 페이지와 데이터가 어긋나면 실패한다.
 
 ## 배포
-
-```bash
-npx wrangler deploy
-```
+배포는 `main` 브랜치에 푸시될 때 자동으로 수행되며, 수동 배포는 GitHub Actions의 `workflow_dispatch` 기능을 통해 실행할 수 있습니다. 배포를 위해 저장소에 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID` 두 개의 GitHub Secrets이 필요합니다.
 
 `wrangler.jsonc`:
 
