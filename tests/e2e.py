@@ -1003,7 +1003,7 @@ def run_meta(browser, errors):
     check("twitter:title", bool(m["twTitle"]) and len(m["twTitle"]) >= 10, str(m["twTitle"]))
     check("twitter:description", bool(m["twDesc"]) and len(m["twDesc"]) >= 10, str(m["twDesc"]))
     dl = len(m["desc"] or "")
-    check("description 60~100자", 60 <= dl <= 100, f"{dl}자")
+    check("description 60~80자", 60 <= dl <= 80, f"{dl}자")
     check("manifest 링크", len(m["manifest"]) == 1 and m["manifest"][0].endswith("/manifest.webmanifest"), str(m["manifest"]))
 
     # ---------- 첫 화면 JSON-LD (이슈 #21) ----------
