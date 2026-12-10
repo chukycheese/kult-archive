@@ -1619,8 +1619,13 @@ test("단체 페이지: 상단 정의 1문장 + 고지 1문장이 데이터 그�
     const body = html.slice(html.indexOf("</head>"));
     const lead = body.slice(body.indexOf("<h1>"), body.indexOf('<dl class="org-facts">'));
     assert.equal(lead.split(BP.esc(BP.definitionOf(org))).length - 1, 1, `정의 ${org.id}`);
-    assert.equal(lead.split(BP.esc(BP.DISCLAIMER_SENTENCE)).length - 1, 1, `고지 ${org.id}`);
-    assert.match(lead, /<p class="org-def">[\s\S]*<\/p>\n<p class="org-def-note">교단의 신학적 판단이며 법적 유죄 판단이 아니다\.<\/p>/);
+    if (org.defNote === false) {
+      assert.equal(lead.split(BP.esc(BP.DISCLAIMER_SENTENCE)).length - 1, 0, `고지 없음 ${org.id}`);
+      assert.ok(!lead.includes('class="org-def-note"'), `고지 요소 없음 ${org.id}`);
+    } else {
+      assert.equal(lead.split(BP.esc(BP.DISCLAIMER_SENTENCE)).length - 1, 1, `고지 ${org.id}`);
+      assert.match(lead, /<p class="org-def">[\s\S]*<\/p>\n<p class="org-def-note">교단의 신학적 판단이며 법적 유죄 판단이 아니다\.<\/p>/);
+    }
   }
 });
 
@@ -1630,9 +1635,11 @@ test("단체 페이지: 4문항 — 무엇인가·언제·기록·구별, 답은
     assert.deepEqual(items.map((i) => i.q), ["무엇인가", "언제 시작됐나", "어떤 공적 기록이 있나", "어떻게 구별하나"], org.id);
     assert.ok(items.every((i) => i.a.trim().length > 0), `빈 답 ${org.id}`);
     assert.equal(items[0].a, BP.restSentences(org.summary), `무엇인가 ${org.id}`);
-    assert.equal(items[1].a, String(org.founded || "").trim() || "확인된 설립 연도가 데이터에 없습니다.", `언제 ${org.id}`);
+    assert.equal(items[1].a, String(org.founded || "").trim() || "설립 연도는 확인되지 않았습니다.", `언제 ${org.id}`);
   }
-  assert.equal(BP.qaItems(pageById.intercop, pageData)[1].a, "확인된 설립 연도가 데이터에 없습니다.");
+  assert.equal(BP.qaItems(pageById.intercop, pageData)[1].a, "설립 연도는 확인되지 않았습니다.");
+  assert.equal(C.courtState(byId.ansany).label, "확정 1 · 재판 중 1");
+  assert.ok(BP.recordAnswer(byId.ansany).includes("사건·판결 3건(1심 1 · 확정 1 · 재판 중 1)"), BP.recordAnswer(byId.ansany));
   const scj = BP.qaItems(pageById.scj, pageData);
   assert.ok(scj[2].a.includes("교단 결의 5건") && scj[2].a.includes("형사 사건·수사 8건"), scj[2].a);
   assert.ok(scj[3].a.includes("성경공부"), scj[3].a);

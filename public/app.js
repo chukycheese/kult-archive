@@ -274,7 +274,9 @@
     var st = C.courtState(item);
     var s = streamOf(item.stream);
     var rulings = (item.denomRulings || []).length;
-    var courtFlag = isNonChristian(item) ? "" : st.hasPending
+    var courtFlag = isNonChristian(item) ? "" : item.courtLabel
+      ? '<span class="flag pending">' + esc(st.label) + '</span>'
+      : st.hasPending
       ? '<span class="flag pending">재판 중</span>'
       : st.hasFirstInstance ? '<span class="flag pending">1심 선고</span>'
       : st.hasFinal ? '<span class="flag final">확정 판결</span>' : "";

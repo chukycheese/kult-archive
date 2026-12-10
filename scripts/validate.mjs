@@ -1521,9 +1521,10 @@ for (const item of dataOrgs) {
   const lead = leadStart === -1 || leadEnd === -1 ? "" : body.slice(leadStart, leadEnd);
   const defCount = lead.split(escHtml(firstSentenceOf(item.summary))).length - 1;
   if (defCount !== 1) QUIZ.def.push(`${item.id}:${defCount}`);
+  const wantNotice = item.defNote === false ? 0 : 1;
   const noticeCount = lead.split(LD_DISCLAIMER).length - 1;
-  if (noticeCount !== 1) QUIZ.notice.push(`${item.id}:${noticeCount}`);
-  if (!lead.includes('class="org-def"') || !lead.includes('class="org-def-note"')) QUIZ.def.push(`${item.id}:요소 없음`);
+  if (noticeCount !== wantNotice) QUIZ.notice.push(`${item.id}:${noticeCount}`);
+  if (!lead.includes('class="org-def"') || (wantNotice && !lead.includes('class="org-def-note"'))) QUIZ.def.push(`${item.id}:요소 없음`);
   const qaSect = (body.match(/<section class="org-section org-qa"[\s\S]*?<\/section>/) || [""])[0];
   const gotQuestions = [...qaSect.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
   const answers = [...qaSect.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => m[1].trim());
@@ -1533,7 +1534,7 @@ for (const item of dataOrgs) {
   if (!body.includes(`<time datetime="${orgs?.updated}">${UPDATED_LABEL}</time>`)) QUIZ.date.push(item.id);
 }
 QUIZ.def.length === 0 ? ok(`단체 페이지: 상단 정의 문장 정확히 1회 (${dataOrgs.length}/${dataOrgs.length}, 머리·메타 제외)`) : fail("정의 문장 개수", QUIZ.def.slice(0, 6).join(", "));
-QUIZ.notice.length === 0 ? ok("단체 페이지: 상단 고지 문장 정확히 1회 — 정의 바로 아래") : fail("고지 문장 개수", QUIZ.notice.slice(0, 6).join(", "));
+QUIZ.notice.length === 0 ? ok("단체 페이지: 상단 고지 문장 정확히 1회 — 정의 바로 아래 (defNote:false 항목은 0회)") : fail("고지 문장 개수", QUIZ.notice.slice(0, 6).join(", "));
 QUIZ.qa.length === 0 ? ok("단체 페이지: 질문과 답 4문항 — 무엇인가·언제·기록·구별") : fail("질문과 답", QUIZ.qa.slice(0, 6).join(", "));
 QUIZ.date.length === 0 ? ok(`단체 페이지: 기록 기준일 = 데이터 updated (${UPDATED_LABEL})`) : fail("기록 기준일", QUIZ.date.slice(0, 6).join(", "));
 

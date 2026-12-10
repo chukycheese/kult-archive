@@ -111,6 +111,8 @@
       : hasFirstInstance ? "1심 선고"
       : hasFinal ? "확정 판결"
       : hasCleared ? "불기소·공소기각" : "형사 기록 없음";
+    /* 단체별 표시 문구를 데이터에 적힌 경우 그 문구를 우선한다 (예: 확정과 재판 중이 함께 있는 사건 항목). */
+    if (item && typeof item.courtLabel === "string" && item.courtLabel) label = item.courtLabel;
     return { hasFinal: hasFinal, hasPending: hasPending, hasFirstInstance: hasFirstInstance, hasCleared: hasCleared, label: label };
   }
 
