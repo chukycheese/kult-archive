@@ -7,7 +7,7 @@
 
   var state = {
     data: null,
-    view: "lineage",
+    view: "archive",
     q: "",
     stream: "all",
     tradition: "all",
@@ -300,6 +300,23 @@
     $("#result-count").textContent = String(items.length);
     $("#org-grid").innerHTML = items.map(cardHtml).join("");
     $("#org-empty").hidden = items.length !== 0;
+  }
+
+  /* 첫 화면 히어로 검색 — 단체 아카이브 검색(#q)과 같은 state.q를 공유한다(검색 로직은 C.filterItems 하나로 재사용). */
+  function syncArchiveQuery(value) {
+    var raw = String(value == null ? "" : value);
+    state.q = raw.trim();
+    var q = $("#q");
+    if (q && q.value !== raw) q.value = raw;
+    var hero = $("#hero-q");
+    if (hero && hero.value !== raw) hero.value = raw;
+    var clear = $("#q-clear");
+    if (clear) clear.hidden = !state.q;
+    renderArchive();
+  }
+  function applyArchiveQuery(value) {
+    if (state.view !== "archive") setView("archive");
+    syncArchiveQuery(value);
   }
 
   /* ---------- 표식 도식 ---------- */
@@ -1642,11 +1659,11 @@
   }
 
   /* ---------- 보기 전환 ---------- */
-  var VIEWS = ["lineage", "archive", "fronts", "map", "rulings", "tactics", "quiz"];
+  var VIEWS = ["archive", "lineage", "fronts", "map", "rulings", "tactics", "quiz"];
   function setView(view, opts) {
     var alias = view === "scenario";
     if (alias) view = "quiz";
-    if (VIEWS.indexOf(view) === -1) view = "lineage";
+    if (VIEWS.indexOf(view) === -1) view = "archive";
     state.view = view;
     VIEWS.forEach(function (v) {
       var tab = $("#tab-" + v);
@@ -1718,14 +1735,39 @@
     var timer = null;
     q.addEventListener("input", function () {
       clearTimeout(timer);
-      timer = setTimeout(function () {
-        state.q = q.value.trim();
-        $("#q-clear").hidden = !state.q;
-        renderArchive();
-      }, 110);
+      timer = setTimeout(function () { syncArchiveQuery(q.value); }, 110);
     });
     $("#q-clear").addEventListener("click", function () {
-      q.value = ""; state.q = ""; $("#q-clear").hidden = true; renderArchive(); q.focus();
+      syncArchiveQuery(""); q.focus();
+    });
+    /* 히어로 검색 — 입력 즉시 아카이브 결과에 반영하고, 제출하면 결과 위치로 이동한다.
+       JS가 없으면 폼이 ?q= 로 제출되고, 부팅 때 그 값을 아카이브 검색어로 읽는다. */
+    var heroQ = $("#hero-q");
+    var heroForm = $("#hero-search");
+    if (heroQ) {
+      var heroTimer = null;
+      heroQ.addEventListener("input", function () {
+        clearTimeout(heroTimer);
+        heroTimer = setTimeout(function () { applyArchiveQuery(heroQ.value); }, 110);
+      });
+    }
+    if (heroForm && heroQ) {
+      heroForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        applyArchiveQuery(heroQ.value);
+        var panel = $("#view-archive");
+        if (panel) {
+          var y = panel.getBoundingClientRect().top + window.scrollY - 64;
+          window.scrollTo(0, y);
+        }
+      });
+    }
+    document.addEventListener("click", function (e) {
+      var cta = e.target.closest ? e.target.closest("[data-hero-checklist]") : null;
+      if (!cta) return;
+      e.preventDefault();
+      setView("tactics");
+      scrollToTactics(".checklist-wrap");
     });
     $("#f-stream").addEventListener("change", function (e) { state.stream = e.target.value; renderArchive(); syncMapFilters(); });
     $("#f-tradition").addEventListener("change", function (e) { state.tradition = e.target.value; renderArchive(); syncMapFilters(); });
@@ -1734,6 +1776,7 @@
     $("#reset-filters").addEventListener("click", function () {
       state.q = ""; state.stream = "all"; state.tradition = "all"; state.level = "all"; state.court = "all";
       q.value = ""; $("#q-clear").hidden = true;
+      var hero0 = $("#hero-q"); if (hero0) hero0.value = "";
       $("#f-stream").value = "all"; $("#f-tradition").value = "all"; $("#f-level").value = "all"; $("#f-court").value = "all";
       renderArchive();
     });
@@ -1946,6 +1989,15 @@
       renderStats();
       renderFilterOptions();
       renderLineage();
+      try {
+        var qp = new URLSearchParams(location.search).get("q");
+        if (qp) {
+          state.q = qp.trim();
+          var q0 = $("#q"); if (q0) q0.value = qp;
+          var h0 = $("#hero-q"); if (h0) h0.value = qp;
+          var qc = $("#q-clear"); if (qc) qc.hidden = !state.q;
+        }
+      } catch (e) { /* 쿼리 없이 열려도 첫 화면은 그대로 동작한다 */ }
       renderArchive();
       renderSymbols();
       renderFronts();
@@ -1961,7 +2013,7 @@
 
       var v = location.hash.replace("#", "");
       if (v === "scenario") setView("scenario", { silent: true });
-      else setView(VIEWS.indexOf(v) !== -1 ? v : "lineage", { silent: true });
+      else setView(VIEWS.indexOf(v) !== -1 ? v : "archive", { silent: true });
       document.body.setAttribute("data-ready", "1");
     }).catch(function (err) {
       $("main").innerHTML = '<p class="empty">데이터를 불러오지 못했습니다: ' + esc(err.message) + "</p>";

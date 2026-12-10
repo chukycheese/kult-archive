@@ -366,8 +366,29 @@
 <header class="site-head">
   <div class="masthead">
     <p class="eyebrow">ARCHIVE · 공적 기록 기반 정리 · <!-- updated:start -->2026. 12. 5.<!-- updated:end --> 갱신</p>
-    <h1>국내 사이비·이단<br class="desk-break"> 계보 아카이브</h1>
-    <p class="lede">1910년대 신비주의에서 2026년 법정 기록까지. 기독교계 이단 논쟁 단체와 한국SGI·천리교·대순진리회·증산도·단월드, 지리산 영체마을 같은 비기독교 신흥종교를 나란히 두고, 교단 결의가 있는 단체와 없는 단체를 배지로 구분해 적었습니다. 표식은 공식 로고를 복제하지 않은 구조 도식으로, 거점은 공개된 공식 본부·연수원만 지도에 올렸습니다.</p>
+    <h1>단체부터 증상까지,<br class="desk-break"> 기록으로 확인</h1>
+    <p class="lede hero-sub">1910년대 신비주의에서 2026년 법정 기록까지 — 국내 사이비·이단·신흥종교 계보 아카이브. 교단 결의와 법정 판단을 구분해 공적 기록으로 정리했습니다.</p>
+    <form class="hero-search" id="hero-search" role="search" action="./" method="get">
+      <label class="sr-only" for="hero-q">단체·증상 검색</label>
+      <input id="hero-q" name="q" type="search" placeholder="단체명·초성·증상 검색 (예: 신천지, ㅅㅊㅈ)" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button type="submit" class="hero-search-btn">검색</button>
+    </form>
+    <div class="hero-chips">
+      <span class="hero-chips-label" id="hero-chips-label">자주 찾는 단체</span>
+      <ul class="hero-chip-list" aria-labelledby="hero-chips-label">
+        <li><a class="hero-chip" href="/org/scj/">신천지</a></li>
+        <li><a class="hero-chip" href="/org/wmscog/">하나님의교회</a></li>
+        <li><a class="hero-chip" href="/org/ffwpu/">통일교</a></li>
+        <li><a class="hero-chip" href="/org/jms/">JMS</a></li>
+        <li><a class="hero-chip" href="/org/gnl/">기쁜소식선교회</a></li>
+        <li><a class="hero-chip" href="/org/danworld/">단월드</a></li>
+        <li><a class="hero-chip" href="/org/intercop/">인터콥</a></li>
+      </ul>
+    </div>
+    <div class="hero-ctas">
+      <a class="hero-cta hero-cta--sage" href="#tactics" data-hero-checklist>이런 신호가 보이면 → 체크리스트</a>
+      <a class="hero-cta hero-cta--outline" href="#quiz" data-goto-view="quiz">포교 수법 감별 퀴즈</a>
+    </div>
     <dl class="stat-row" id="stat-row" aria-label="수록 규모">
       <div><dt>단체</dt><dd id="stat-orgs">—</dd></div>
       <div><dt>개신교 결의</dt><dd id="stat-rulings">—</dd></div>
@@ -391,8 +412,8 @@
 
 <nav class="tabs-bar" aria-label="보기 전환">
   <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tab-lineage" data-view="lineage" aria-controls="view-lineage" aria-selected="true"><span aria-hidden="true">🌳</span> 계보도</button>
-    <button type="button" role="tab" id="tab-archive" data-view="archive" aria-controls="view-archive" aria-selected="false"><span aria-hidden="true">🗂️</span> 단체 아카이브</button>
+    <button type="button" role="tab" id="tab-archive" data-view="archive" aria-controls="view-archive" aria-selected="true"><span aria-hidden="true">🗂️</span> 단체 아카이브</button>
+    <button type="button" role="tab" id="tab-lineage" data-view="lineage" aria-controls="view-lineage" aria-selected="false"><span aria-hidden="true">🌳</span> 계보도</button>
     <button type="button" role="tab" id="tab-fronts" data-view="fronts" aria-controls="view-fronts" aria-selected="false"><span aria-hidden="true">🎭</span> 위장·유관 도감</button>
     <button type="button" role="tab" id="tab-map" data-view="map" aria-controls="view-map" aria-selected="false"><span aria-hidden="true">📍</span> 거점 지도</button>
     <button type="button" role="tab" id="tab-rulings" data-view="rulings" aria-controls="view-rulings" aria-selected="false"><span aria-hidden="true">⚖️</span> 교단 규정 · 판결</button>
@@ -403,7 +424,7 @@
 </nav>
 
 <main id="main">
-  <section class="view" id="view-lineage" role="tabpanel" aria-labelledby="tab-lineage">
+  <section class="view" id="view-lineage" role="tabpanel" aria-labelledby="tab-lineage" hidden>
     <div class="section-head">
       <h2>계보도 <span class="section-sub" id="lineage-sub">흐름 · 노드</span></h2>
       <p>노드를 누르면 그 인물·단체의 설명과 연결된 단체 카드가 열립니다. 실선은 사료에 기록된 직접 계승·사사, 점선은 '영향을 주었다' 수준, 점선+점(·)은 한쪽 사료에만 있는 '주장'입니다. 해외 기원 단체와 비기독교 신흥종교는 연결선 없이 연대 위치로만 표시했습니다.</p>
@@ -423,7 +444,7 @@
     <div class="notes-box" id="lineage-notes"></div>
   </section>
 
-  <section class="view" id="view-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
+  <section class="view" id="view-archive" role="tabpanel" aria-labelledby="tab-archive">
     <div class="section-head">
       <h2>단체 아카이브 <span class="section-sub" id="archive-sub">단체 40</span></h2>
       <p>설립·거점·교리·판결·교단 결의·전문가 진단·출처를 카드로 정리했습니다. 카드를 누르면 전체 기록이 열립니다.</p>
