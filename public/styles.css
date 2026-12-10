@@ -70,6 +70,49 @@ h1 {
   text-wrap: balance; letter-spacing: -.025em;
 }
 .lede { margin: 0; color: var(--ink-dim); max-width: 54ch; font-size: 15.5px; }
+.hero-sub { max-width: 46ch; }
+
+/* ---------- 첫 화면 검색 진입점 ---------- */
+.hero-search {
+  display: flex; align-items: stretch; gap: 0; max-width: 600px; width: 100%;
+  margin: 18px 0 0; border: 1px solid var(--line); background: var(--surface);
+}
+.hero-search:focus-within { border-color: var(--brass-soft); box-shadow: inset 0 0 0 1px var(--brass-soft); }
+.hero-search input {
+  flex: 1 1 auto; min-width: 0; width: 100%; padding: 13px 14px;
+  background: transparent; color: var(--ink); border: 0; border-radius: 0;
+  font: inherit; font-size: 16px; line-height: 1.4;
+}
+.hero-search input::placeholder { color: #6f7987; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-search input::-webkit-search-cancel-button,
+.hero-search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.hero-search input:focus { outline: none; box-shadow: none; }
+.hero-search-btn {
+  flex: none; cursor: pointer; background: var(--ink); color: #0d1015;
+  border: 0; border-left: 1px solid var(--line); padding: 13px 22px;
+  font-size: 14px; font-weight: 700; line-height: 1.4;
+}
+.hero-search-btn:hover, .hero-search-btn:focus-visible { background: var(--brass); color: #0d1015; }
+.hero-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; margin: 13px 0 0; max-width: 600px; }
+.hero-chips-label { font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+.hero-chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.hero-chip-list li { min-width: 0; }
+.hero-chip {
+  display: inline-block; padding: 5px 11px; font-size: 12.5px; font-weight: 600;
+  color: var(--ink-dim); background: var(--surface); border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line); border-radius: 999px; text-decoration: none; white-space: nowrap;
+}
+.hero-chip:hover, .hero-chip:focus-visible { border: 1px solid var(--brass-soft); color: var(--ink); text-decoration: none; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 9px; margin: 15px 0 0; max-width: 600px; }
+.hero-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 18px; font-size: 13.5px; font-weight: 700; line-height: 1.35;
+  text-decoration: none; min-height: 44px; box-sizing: border-box; max-width: 100%;
+}
+.hero-cta--sage { background: var(--sage); border: 1px solid var(--sage); border-bottom: 1px solid var(--sage); color: #0d1210; }
+.hero-cta--sage:hover, .hero-cta--sage:focus-visible { border-color: var(--ink); color: #0d1210; text-decoration: none; }
+.hero-cta--outline { background: transparent; border: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink-dim); }
+.hero-cta--outline:hover, .hero-cta--outline:focus-visible { border: 1px solid var(--brass-soft); color: var(--ink); text-decoration: none; }
 
 .stat-row {
   display: flex; flex-wrap: wrap; gap: 0; margin: 26px 0 0; padding: 14px 0 0;
@@ -498,6 +541,10 @@ dialog#detail::backdrop { background: rgba(4, 6, 9, .78); backdrop-filter: blur(
   body { font-size: 14.5px; padding-inline: max(13px, env(safe-area-inset-left, 0px)) max(13px, env(safe-area-inset-right, 0px)); padding-block: 18px 44px; }
   h1 { font-size: clamp(30px, 9vw, 40px); }
   .lede { font-size: 14px; }
+  .hero-sub { font-size: 13.8px; }
+  .hero-search { max-width: none; }
+  .hero-search-btn { padding: 13px 16px; }
+  .hero-chips, .hero-ctas { max-width: none; }
   .stat-row { gap: 10px 0; }
   .stat-row > div { padding-right: 14px; margin-right: 14px; }
   .stat-row dd { font-size: 18px; }
@@ -534,6 +581,8 @@ dialog#detail::backdrop { background: rgba(4, 6, 9, .78); backdrop-filter: blur(
 @media (max-width: 420px) {
   .stat-row > div:nth-child(4) { border-right: 0; margin-right: 0; }
   .selects { grid-template-columns: minmax(0, 1fr); }
+  .hero-ctas { flex-direction: column; align-items: stretch; }
+  .hero-cta { width: 100%; }
 }
 @media (min-width: 1150px) { #lineage-map { width: 100%; } }
 @media (min-width: 960px) { .desk-break { display: inline; } }
