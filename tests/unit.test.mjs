@@ -1575,10 +1575,27 @@ test("FAQ: 비기독교 단체에는 이단 질문을 만들지 않고 결의 �
     const items = JL.faqItemsOf(org, pageData);
     assert.ok(!items[0].q.includes("이단으로 결의된"), `${org.id} ${items[0].q}`);
     assert.ok(items[0].a.includes("비기독교 신흥종교"), `${org.id} ${items[0].a}`);
-    assert.ok(items[0].a.includes("'이단' 표기는 쓰지 않았습니다") || items[0].a.includes("'이단' 표기를 쓰지 않았습니다"), `${org.id} ${items[0].a}`);
+    assert.ok(items[0].a.includes("'이단' 표기는 쓰지 않습니다") || items[0].a.includes("'이단' 표기를 쓰지 않습니다"), `${org.id} ${items[0].a}`);
   }
   const tenrikyo = JL.faqItemsOf(pageById.tenrikyo, pageData);
   assert.ok(tenrikyo[2].a.includes("사건·판결 기록이 없습니다"), tenrikyo[2].a);
+});
+
+test("FAQ 문구: 내부 데이터 언어·등급 메타 문장이 질문·답변에 없다", () => {
+  const banned = ["데이터에 있고", "데이터에 적힌", "데이터에 있습니다", "본문 기록 요약",
+    "본문에 이미 실린", "본문 표에서 구분했습니다", "근거 등급은"];
+  for (const org of pageData.orgs) {
+    const items = JL.faqItemsOf(org, pageData);
+    const sect = BP.faqSection(org, pageData);
+    for (const it of items) {
+      for (const b of banned) {
+        assert.ok(!it.q.includes(b) && !it.a.includes(b), `${org.id} 금지 표현 '${b}': ${it.a}`);
+      }
+    }
+    for (const b of banned) assert.ok(!sect.includes(b), `${org.id} FAQ 블록 금지 표현 '${b}'`);
+    /* 유리 문항 답변은 공적 출처 문장으로 한 번만 닫는다 */
+    assert.equal(items[1].a.split("공적 출처").length - 1, 1, `${org.id} 출처 문장 횟수`);
+  }
 });
 
 test("FAQ: llms.txt에 FAQ 절과 문항 수가 실리고 디스크와 동기다", async () => {

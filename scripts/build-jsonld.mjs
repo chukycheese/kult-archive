@@ -211,8 +211,9 @@ function bodiesText(rulings, take = 3) {
 
 /**
  * 단체 페이지 질문형 FAQ — 화면 블록과 FAQPage JSON-LD가 함께 쓰는 단일 소스.
- * 답변은 데이터에 이미 있는 것(summary 첫 문장·doctrine·교단 결의·천주교 교령·
- * 교계 규정·사건·판결·출처 수·표식/신호 근거 등급)만 재구성한다. 새 주장·평가 없음.
+ * 답변은 이미 수록된 내용(summary 첫 문장·doctrine·교단 결의·천주교 교령·
+ * 교계 규정·사건·판결·출처 수)만 재구성한다. 새 주장·평가 없음.
+ * 문구는 일반 독자용 설명문으로 쓰고 내부 데이터 표현은 쓰지 않는다.
  * 질문 3개: ① 결의(수위) 기록이 있나 ② 판단 근거(교리·주장)가 뭔가 ③ 판결·사건 기록이 뭔가.
  */
 export function faqItemsOf(org, data) {
@@ -223,43 +224,41 @@ export function faqItemsOf(org, data) {
   const church = org.churchRulings || [];
   const cases = org.cases || [];
   const sources = (org.sources || []).length;
-  const sym = ((data && data.symbols) || []).find((s) => s.orgId === org.id);
-  const group = ((data && data.tactics) || []).find((g) => g.org === org.id);
 
   let statusQ, statusA;
   if (catholic.length) {
     statusQ = `${short}에 천주교 교령·공문 기록이 있나요?`;
     const entries = catholic.slice(0, 3)
       .map((r) => `${r.body}${r.year ? ` ${r.year}년` : ""}`).join(" · ");
-    statusA = `${entries}${catholic.length > 3 ? " 등" : ""} 천주교 교령·공문 ${catholic.length}건이 데이터에 있습니다. ` +
-      "개신교 교단 결의와 구분해 적었습니다.";
+    statusA = `${entries}${catholic.length > 3 ? " 등" : ""} 천주교 교령·공문 ${catholic.length}건이 수록되어 있습니다. ` +
+      "개신교 교단 결의가 아니라 천주교 교령·공문으로 다루었습니다.";
   } else if (denom.length) {
     statusQ = `${short}${topicParticle(short)} 이단으로 결의된 기록이 있나요?`;
     const hasHeresy = denom.some((r) => r.level === "이단");
     const lead = hasHeresy
       ? "이단 결의 기록이 있습니다."
       : "이단으로 결의된 기록은 없습니다.";
-    statusA = `${lead} ${bodiesText(denom)} 교단 결의 ${denom.length}건이 데이터에 있고, 결의 수위는 ${rulingCountsText(denom)}입니다. ` +
+    const levels = [...new Set(denom.map((r) => r.level))];
+    const levelSentence = levels.length === 1
+      ? `결의 수위는 모두 '${levels[0]}'입니다.`
+      : `결의 수위는 ${rulingCountsText(denom)}입니다.`;
+    statusA = `${lead} ${bodiesText(denom)} ${denom.length}건의 교단 결의가 수록되어 있고, ${levelSentence} ` +
       `'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다.`;
   } else if (church.length) {
     statusQ = `${short}에 교계 규정이 있나요?`;
-    statusA = `${bodiesText(church)} 교계 규정 ${church.length}건(${rulingCountsText(church)})이 데이터에 있습니다. ` +
-      `${short}${topicParticle(short)} 비기독교 신흥종교로 분류했고 '이단' 표기는 쓰지 않았습니다.`;
+    statusA = `${bodiesText(church)} 교계 규정 ${church.length}건(${rulingCountsText(church)})이 수록되어 있습니다. ` +
+      `${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, '이단' 표기는 쓰지 않습니다.`;
   } else if (nonChristian) {
     statusQ = `${short}에 기독교 교단 결의가 있나요?`;
-    statusA = `데이터에 기독교 교단 결의가 없습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류했고, 이 아카이브는 '이단' 표기를 쓰지 않았습니다.`;
+    statusA = `기독교 교단 결의는 수록되어 있지 않습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 이 아카이브에서는 '이단' 표기를 쓰지 않습니다.`;
   } else {
     statusQ = `${short}에 확인된 교단 결의가 있나요?`;
-    statusA = `데이터에 확인된 교단 결의가 없습니다. 사건·판결 기록과 공적 출처 ${sources}건을 바탕으로 정리했습니다.`;
+    statusA = `확인된 교단 결의는 없습니다. ${short}에 대한 기록은 관련 사건·판결 기록과 공적 출처 ${sources}건으로 정리되어 있습니다.`;
   }
 
   const doctrine = (org.doctrine || []).filter(Boolean);
-  const gradeParts = [];
-  if (sym && sym.grade) gradeParts.push(`표식 도식의 근거 등급은 ${sym.grade}입니다`);
-  if (group && group.evidence) gradeParts.push(`포교 신호의 근거 등급은 ${group.evidence}입니다`);
   const basisA = `${firstSentence(org.summary)} ` +
-    (doctrine.length ? `데이터에 적힌 교리·주장으로는 ${doctrine.join("; ")} 등이 있습니다. ` : "") +
-    (gradeParts.length ? `${gradeParts.map((p) => `${p}.`).join(" ")} ` : "") +
+    (doctrine.length ? `수록된 교리·주장으로는 ${doctrine.join("; ")} 등이 있습니다. ` : "") +
     `공적 출처 ${sources}건을 바탕으로 정리했습니다.`;
 
   let recordA;
@@ -267,19 +266,29 @@ export function faqItemsOf(org, data) {
     const fin = cases.filter((c) => c.state === "확정" || c.state === "해산확정").length;
     const open = cases.filter((c) => c.open === true).length;
     const first = cases.filter((c) => c.state === "1심" && c.open !== true).length;
-    const bits = [`사건·판결 기록 ${cases.length}건`];
+    const bits = [];
     if (fin) bits.push(`확정 ${fin}건`);
     if (open) bits.push(`재판 중 ${open}건`);
     if (first) bits.push(`1심 선고 ${first}건`);
+    const otherStates = new Map();
+    for (const c of cases) {
+      if (c.state === "확정" || c.state === "해산확정" || c.open === true || c.state === "1심") continue;
+      otherStates.set(c.state, (otherStates.get(c.state) || 0) + 1);
+    }
+    for (const [state, n] of otherStates) bits.push(`${state} ${n}건`);
+    const lead = bits.length
+      ? `${bits.join(", ")}을 포함해 모두 ${cases.length}건의 사건·판결 기록이 있습니다.`
+      : `${cases.length}건의 사건·판결 기록이 있습니다.`;
     const finals = cases.filter((c) => c.state === "확정" || c.state === "해산확정").slice(0, 2);
-    const finText = finals.length ? ` 확정 기록 예 — ${finals.map((c) => c.title).join("; ")}.` : "";
-    recordA = `${bits.join(" · ")}이 데이터에 있습니다.${finText} ` +
-      (open ? "재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다. " : "") +
-      "확정 판결과 재판 중인 사건은 본문 표에서 구분했습니다.";
+    const finText = finals.length
+      ? `확정 기록으로는 ${finals.map((c) => c.title).join("; ")}${finals.length < fin ? " 등이" : "가"} 있습니다.`
+      : "";
+    recordA = [lead, finText, open ? "재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다." : ""]
+      .filter(Boolean).join(" ");
   } else if (nonChristian) {
-    recordA = `데이터에 수록된 사건·판결 기록이 없습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류한 기록이며, 공적 출처 ${sources}건으로 정리했습니다.`;
+    recordA = `사건·판결 기록이 없습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 기록은 공적 출처 ${sources}건으로 정리되어 있습니다.`;
   } else {
-    recordA = `데이터에 수록된 사건·판결 기록이 없습니다. 공적 출처 ${sources}건으로 정리했습니다.`;
+    recordA = `사건·판결 기록이 없습니다. 공적 출처 ${sources}건으로 기록을 정리했습니다.`;
   }
 
   return [

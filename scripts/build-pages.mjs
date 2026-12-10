@@ -279,8 +279,8 @@ export function faqSection(org, data) {
   const items = faqItemsOf(org, data);
   if (items.length < 2) return "";
   return '<section class="org-section org-faq" id="faq" aria-labelledby="faq-title">' +
-    `<h2 id="faq-title">자주 묻는 질문 <span class="org-h2-sub">${items.length}문항 · 본문 기록 요약</span></h2>` +
-    '<p class="org-note">검색에서 자주 묻는 질문에 본문에 이미 실린 요약·교리·교단 결의·판결·출처만으로 답했습니다. 새 판단은 더하지 않았습니다.</p>' +
+    `<h2 id="faq-title">자주 묻는 질문 <span class="org-h2-sub">${items.length}문항</span></h2>` +
+    '<p class="org-note">자주 묻는 질문에 이 페이지에 정리한 요약·교리·교단 결의·판결·출처 기록으로 답했습니다. 새로운 판단은 더하지 않았습니다.</p>' +
     '<dl class="org-faq-list">' +
     items.map(({ q, a }) => `<div class="org-faq-item"><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("") +
     "</dl></section>";
@@ -737,7 +737,7 @@ export function llmsTxt(data) {
     "",
     `단체 페이지 ${SITE}/org/<id>/마다 '자주 묻는 질문' 블록(${s.faqOrgs}곳 · ${s.faqQuestions}문항)이 정적 HTML에 있습니다. ` +
       "질문은 '이단으로 결의된 기록이 있나요?'처럼 공적 기록의 존재와 수위를 묻고(비기독교 신흥종교·천주교 교령 사례는 질문 자체가 다릅니다), " +
-      "답변은 본문에 실린 교단 결의·교령·교계 규정·사건·판결·출처 수·근거 등급(A~D)만 다시 적었습니다. 새 판단은 없습니다. " +
+      "답변은 각 페이지에 정리한 교단 결의·교령·교계 규정·사건·판결·출처 기록으로만 적었습니다. 새로운 판단은 없습니다. " +
       "같은 문항·답변이 FAQPage JSON-LD(#faq)에도 그대로 들어 있습니다. 인용할 때는 답변과 함께 고지(" +
       "'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다)를 밝혀 주세요.",
     "",
