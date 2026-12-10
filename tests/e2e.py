@@ -1028,7 +1028,7 @@ def run_meta(browser, errors):
           ds_ld.get("license") == "https://creativecommons.org/licenses/by/4.0/" and ds_ld.get("spatialCoverage") == "대한민국"
           and [d.get("name") for d in dist] == ["locations.geojson", "locations.csv", "orgs.json"],
           json.dumps(ds_ld.get("license"), ensure_ascii=False))
-    check("첫 화면 금지 타입·SearchAction 0",
+    check("첫 화면 금지 타입·SearchAction 0 (FAQPage는 단체 페이지만)",
           not any(t in page.content() for t in ('"@type": "FAQPage"', '"@type": "LocalBusiness"', '"@type": "Article"', '"@type": "NewsArticle"', '"@type": "HowTo"'))
           and "SearchAction" not in page.content())
     raw_home = ctx.request.get(BASE).text()
@@ -1152,7 +1152,7 @@ def run_static_pages(browser, errors):
 
     # ---------- JSON-LD 구조화 데이터 (이슈 #21) ----------
     ld = page.evaluate(LD_JS)
-    check("정적 페이지 JSON-LD 3블록 파싱", len(ld) == 3 and all("@context" in n and "@type" in n for n in ld),
+    check("정적 페이지 JSON-LD 4블록 파싱", len(ld) == 4 and all("@context" in n and "@type" in n for n in ld),
           str([n.get("@type", n.get("error")) for n in ld]))
     by_type = {n.get("@type"): n for n in ld}
     o_ld = by_type.get("Organization", {})
@@ -1186,9 +1186,25 @@ def run_static_pages(browser, errors):
           and crumbs[2].get("item") == "https://kult-archive.inkstone.workers.dev/org/scj/"
           and crumbs[2].get("name") == "신천지",
           json.dumps(crumbs, ensure_ascii=False)[:200])
-    check("정적 페이지 금지 타입 0",
-          not any(t in page.content() for t in ('"@type": "FAQPage"', '"@type": "LocalBusiness"', '"@type": "NewsArticle"', '"@type": "HowTo"', '"@type": "Article"')),
-          "FAQPage/LocalBusiness/Article/NewsArticle/HowTo")
+    # ---------- FAQPage (CKCZ-145) ----------
+    faq_ld = by_type.get("FAQPage", {})
+    faq_entities = faq_ld.get("mainEntity") or []
+    faq_vis = page.evaluate("""() => [...document.querySelectorAll('.org-faq-item')].map((el) => [
+      el.querySelector('dt').textContent.trim(), el.querySelector('dd').textContent.trim()])""")
+    faq_ld_pairs = [[e.get("name"), (e.get("acceptedAnswer") or {}).get("text")] for e in faq_entities]
+    check("JSON-LD FAQPage — #faq·ko·질문 3개",
+          str(faq_ld.get("@id", "")).endswith("/org/scj/#faq") and faq_ld.get("inLanguage") == "ko" and len(faq_entities) == 3,
+          str(faq_ld.get("@id")))
+    check("FAQPage 질문이 화면 FAQ와 일치",
+          faq_ld_pairs == faq_vis and all(e.get("@type") == "Question" and (e.get("acceptedAnswer") or {}).get("@type") == "Answer" for e in faq_entities),
+          json.dumps(faq_ld_pairs, ensure_ascii=False)[:160])
+    check("FAQ 질문 — 이단 결의·판단 근거·판결 기록",
+          bool(faq_entities) and "이단으로 결의된 기록이 있나요" in faq_entities[0].get("name", "")
+          and "판단 근거" in faq_entities[1].get("name", "") and "판결·사건 기록" in faq_entities[2].get("name", ""),
+          json.dumps([e.get("name") for e in faq_entities], ensure_ascii=False))
+    check("정적 페이지 금지 타입 0 (FAQPage만 허용)",
+          not any(t in page.content() for t in ('"@type": "LocalBusiness"', '"@type": "NewsArticle"', '"@type": "HowTo"', '"@type": "Article"')),
+          "LocalBusiness/Article/NewsArticle/HowTo")
     n_exec = page.eval_on_selector_all('script:not([type="application/ld+json"])', "els => els.length")
     check("정적 페이지 실행 스크립트 0 (JSON-LD 제외)", n_exec == 0, str(n_exec))
 
@@ -1197,7 +1213,7 @@ def run_static_pages(browser, errors):
     raw_blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
     try:
         raw_nodes = [json.loads(b) for b in raw_blocks]
-        check("원문 HTML JSON-LD 파싱 3블록", len(raw_nodes) == 3 and all("@type" in n for n in raw_nodes), str(len(raw_nodes)))
+        check("원문 HTML JSON-LD 파싱 4블록", len(raw_nodes) == 4 and all("@type" in n for n in raw_nodes), str(len(raw_nodes)))
         check("원문 HTML Organization.name", raw_nodes[0].get("name") == "신천지예수교증거장막성전", str(raw_nodes[0].get("name")))
     except Exception as e:  # noqa: BLE001
         check("원문 HTML JSON-LD 파싱", False, str(e))
@@ -1219,13 +1235,18 @@ def run_static_pages(browser, errors):
     check("[1280] 정적 페이지 뷰포트 밖 요소 0", len(wide) == 0, ", ".join(wide))
     page.screenshot(path=str(SHOTS / "desktop-1280x800-org-scj.png"))
     check("스크린샷 desktop-org-scj", (SHOTS / "desktop-1280x800-org-scj.png").exists())
+    scroll_to(page, "#faq", 62)
+    page.wait_for_timeout(250)
+    check("[1280] FAQ 블록 보임", page.is_visible(".org-faq-item dt") and page.eval_on_selector_all(".org-faq-item", "els => els.length") == 3)
+    page.screenshot(path=str(SHOTS / "desktop-1280x800-org-faq.png"))
+    check("스크린샷 desktop-org-faq (CKCZ-145)", (SHOTS / "desktop-1280x800-org-faq.png").exists())
 
     # 내부 링크 — 같은 흐름 단체로 이동
     page.click('.org-related a[href="/org/yeongsaeng/"]')
     page.wait_for_load_state("networkidle")
     check("같은 흐름 링크 → /org/yeongsaeng/", page.url.rstrip("/").endswith("/org/yeongsaeng"), page.url)
     check("이동한 페이지 h1", "영생교" in page.inner_text("h1"), page.inner_text("h1"))
-    check("이동한 페이지도 JSON-LD 3블록", len(page.evaluate(LD_JS)) == 3)
+    check("이동한 페이지도 JSON-LD 4블록", len(page.evaluate(LD_JS)) == 4)
 
     # 홈으로 돌아가기
     page.click('.org-breadcrumb a[href="/"]')
@@ -1282,6 +1303,13 @@ def run_static_pages(browser, errors):
     check("[390] 표 칸에 항목 이름 표시", "날짜" in label, label)
     p2.screenshot(path=str(SHOTS / "mobile-390x844-org-scj.png"))
     check("스크린샷 mobile-org-scj", (SHOTS / "mobile-390x844-org-scj.png").exists())
+    scroll_to(p2, "#faq", 58)
+    p2.wait_for_timeout(250)
+    check("[390] FAQ 블록 보임", p2.is_visible(".org-faq-item dt") and p2.eval_on_selector_all(".org-faq-item", "els => els.length") == 3)
+    o3 = p2.evaluate(OVERFLOW_JS)
+    check("[390] FAQ 위치 가로 오버플로 0", o3["scrollWidth"] <= o3["clientWidth"] + 1, json.dumps(o3))
+    p2.screenshot(path=str(SHOTS / "mobile-390x844-org-faq.png"))
+    check("스크린샷 mobile-org-faq (CKCZ-145)", (SHOTS / "mobile-390x844-org-faq.png").exists())
     ctx2.close()
 
     # ---------- 스크립트 없이: noscript 목록 → 단체 페이지 ----------
@@ -1314,7 +1342,8 @@ def run_aeo(browser, errors):
     txt = r.text()
     check("llms.txt 200", r.status == 200, str(r.status))
     check("llms.txt 첫 줄 # kult-archive", txt.split("\n")[0] == "# kult-archive", txt.split("\n")[0][:40])
-    check("llms.txt 절 3개", all(h in txt for h in ("## 무엇이 있나", "## 데이터", "## 읽을 때")))
+    check("llms.txt 절 4개 (FAQ 포함)", all(h in txt for h in ("## 무엇이 있나", "## 데이터", "## FAQ", "## 읽을 때")))
+    check("llms.txt FAQ 절 — 질문형 FAQ 안내", "질문형 FAQ" in txt and "FAQPage" in txt)
     check("llms.txt 읽을 때 고지", "'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다." in txt)
     data_links = re.findall(r"\]\((https?://[^)\s]+/data/[^)\s]+)\)", txt)
     check("llms.txt data/ 링크 6개 이상", len(data_links) >= 6, str(len(data_links)))
@@ -1354,8 +1383,12 @@ def run_aeo(browser, errors):
           tops["org-def"] < tops["org-def-note"] < tops["org-facts"] < tops["qa"],
           json.dumps(tops))
     ld_js = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.content(), re.S)
-    check("/org/scj/ 4문항은 스키마 아님 (FAQPage·Question 0)",
-          not any(("FAQPage" in t or '"@type": "Question"' in t) for t in ld_js))
+    faq_blocks = [json.loads(t) for t in ld_js if '"@type": "FAQPage"' in t]
+    faq_names = [e.get("name") for e in (faq_blocks[0].get("mainEntity") if faq_blocks else [])]
+    check("/org/scj/ 질문형 FAQ만 FAQPage (4문항은 스키마 아님)",
+          len(faq_blocks) == 1 and len(faq_names) == 3
+          and not any(q in faq_names for q in ("무엇인가", "언제 시작됐나", "어떤 공적 기록이 있나", "어떻게 구별하나")),
+          json.dumps(faq_names, ensure_ascii=False))
     page.screenshot(path=str(SHOTS / "aeo-org-desktop-1280x800.png"))
     check("스크린샷 aeo-org-desktop", (SHOTS / "aeo-org-desktop-1280x800.png").exists())
 
@@ -1374,6 +1407,7 @@ def run_aeo(browser, errors):
     p2.goto(BASE + "org/scj/", wait_until="networkidle")
     check("[390] 정의·고지 보임", p2.is_visible(".org-def") and p2.is_visible(".org-def-note"))
     check("[390] 질문과 답 4문항 보임", p2.eval_on_selector_all(".org-qa-item", "els => els.filter(e => e.offsetHeight > 0).length") == 4)
+    check("[390] 질문형 FAQ 3문항 보임", p2.eval_on_selector_all(".org-faq-item", "els => els.filter(e => e.offsetHeight > 0).length") == 3)
     o = p2.evaluate("() => ({s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth})")
     check("[390] AEO 블록 가로 오버플로 0", o["s"] <= o["c"] + 1, json.dumps(o))
     p2.screenshot(path=str(SHOTS / "aeo-org-mobile-390x844.png"))

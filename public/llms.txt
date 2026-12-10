@@ -15,6 +15,7 @@
 - 포교 시나리오 7개 경로 · 25단계 — 단계별 접근 신호와 대응(계속/선 긋기) 훈련, 감별용
 - 교단 결의 90건 · 천주교 교령·공문 9건 · 교계 규정 2건 · 사건·판결 77건(그중 확정 24 · 재판 중 12)
 - 공적 출처 213건 — 보도·판결·교단 결의·공식 사이트
+- 질문형 FAQ — 단체 40곳 · 120문항 (단체 페이지마다 화면 텍스트 + FAQPage 구조화 데이터)
 
 ## 데이터
 
@@ -27,6 +28,10 @@
 - [data/scenarios.json](https://kult-archive.inkstone.workers.dev/data/scenarios.json) — 포교 접근 시나리오 7개 경로·25단계. 단계별 상황·감별 신호 참조·대응(계속/선 긋기)·종료. 설득 문구 없음
 
 더 — [data/lineage.json](https://kult-archive.inkstone.workers.dev/data/lineage.json) 계보 노드 64·링크 · [data/locations.csv](https://kult-archive.inkstone.workers.dev/data/locations.csv) 거점 표 (CSV) · [data/tactics.json](https://kult-archive.inkstone.workers.dev/data/tactics.json) 여러 단체가 함께 쓰는 공통 수법
+
+## FAQ
+
+단체 페이지 https://kult-archive.inkstone.workers.dev/org/<id>/마다 '자주 묻는 질문' 블록(40곳 · 120문항)이 정적 HTML에 있습니다. 질문은 '이단으로 결의된 기록이 있나요?'처럼 공적 기록의 존재와 수위를 묻고(비기독교 신흥종교·천주교 교령 사례는 질문 자체가 다릅니다), 답변은 본문에 실린 교단 결의·교령·교계 규정·사건·판결·출처 수·근거 등급(A~D)만 다시 적었습니다. 새 판단은 없습니다. 같은 문항·답변이 FAQPage JSON-LD(#faq)에도 그대로 들어 있습니다. 인용할 때는 답변과 함께 고지('이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다)를 밝혀 주세요.
 
 ## 읽을 때
 
