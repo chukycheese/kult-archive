@@ -3,30 +3,30 @@
 > 국내 사이비·이단과 비기독교 신흥종교의 계보·교단 결의·판결·포교 수법을 공적 기록으로 정리한 정적 웹 아카이브.
 > 교단의 신학적 판단과 법정 판단을 구분했고, 확인되지 않은 사안은 확인되지 않았다고 적었습니다.
 
-기록 기준일 2026-12-05 · https://kult-archive.inkstone.workers.dev/
+기록 기준일 2026-12-10 · https://kult-archive.inkstone.workers.dev/
 
 ## 무엇이 있나
 
-- 단체 40곳 — 단체마다 요약·교리·교단 결의·사건·출처를 담은 정적 페이지 https://kult-archive.inkstone.workers.dev/org/<id>/
-- 계보 64노드 · 흐름 11개 — 신비주의 계열부터 2020년대까지 이어지는 계보도
+- 단체 41곳 — 단체마다 요약·교리·교단 결의·사건·출처를 담은 정적 페이지 https://kult-archive.inkstone.workers.dev/org/<id>/
+- 계보 65노드 · 흐름 11개 — 신비주의 계열부터 2020년대까지 이어지는 계보도
 - 위장·유관 도감 41곳 — 모체 단체와의 관계 유형을 공적 근거로 붙인 목록
 - 거점 38곳(단체 36곳) — 공개된 공식 본부·연수원 좌표
 - 감별 신호 153건 — 단체에서만 확인된 포교 접근 신호, 근거 등급 포함
 - 포교 시나리오 7개 경로 · 25단계 — 단계별 접근 신호와 대응(계속/선 긋기) 훈련, 감별용
-- 교단 결의 90건 · 천주교 교령·공문 9건 · 교계 규정 2건 · 사건·판결 77건(그중 확정 24 · 재판 중 12)
-- 공적 출처 213건 — 보도·판결·교단 결의·공식 사이트
+- 교단 결의 91건 · 천주교 교령·공문 9건 · 교계 규정 2건 · 사건·판결 80건(그중 확정 25 · 재판 중 13)
+- 공적 출처 225건 — 보도·판결·교단 결의·공식 사이트
 
 ## 데이터
 
-- [data/orgs.json](https://kult-archive.inkstone.workers.dev/data/orgs.json) — 단체 40곳의 정식명·별칭·요약·교리·교단 결의·사건·출처 — 화면 카드와 같은 원본(updated 포함)
+- [data/orgs.json](https://kult-archive.inkstone.workers.dev/data/orgs.json) — 단체 41곳의 정식명·별칭·요약·교리·교단 결의·사건·출처 — 화면 카드와 같은 원본(updated 포함)
 - [data/front-groups.json](https://kult-archive.inkstone.workers.dev/data/front-groups.json) — 위장·유관 기관 41곳과 모체 단체·관계 유형 — 포교 거점으로 쓰인 이름의 대조표
 - [data/tactics-by-group.json](https://kult-archive.inkstone.workers.dev/data/tactics-by-group.json) — 단체별 포교 접근과 그 단체에서만 확인된 감별 신호 153건 — 근거 등급(A~D)과 출처 포함
-- [data/symbols.json](https://kult-archive.inkstone.workers.dev/data/symbols.json) — 표식 구조 도식 40곳 — 도형·색·의미·현장 표기. 공식 로고·등록상표는 복제하지 않음
+- [data/symbols.json](https://kult-archive.inkstone.workers.dev/data/symbols.json) — 표식 구조 도식 41곳 — 도형·색·의미·현장 표기. 공식 로고·등록상표는 복제하지 않음
 - [data/locations.geojson](https://kult-archive.inkstone.workers.dev/data/locations.geojson) — 공개된 공식 본부·연수원 좌표 38곳 (GeoJSON, Point)
 - [data/rulings.json](https://kult-archive.inkstone.workers.dev/data/rulings.json) — 교단 결의 수위 정의와 판결 타임라인 — 확정·재판 중 구분
 - [data/scenarios.json](https://kult-archive.inkstone.workers.dev/data/scenarios.json) — 포교 접근 시나리오 7개 경로·25단계. 단계별 상황·감별 신호 참조·대응(계속/선 긋기)·종료. 설득 문구 없음
 
-더 — [data/lineage.json](https://kult-archive.inkstone.workers.dev/data/lineage.json) 계보 노드 64·링크 · [data/locations.csv](https://kult-archive.inkstone.workers.dev/data/locations.csv) 거점 표 (CSV) · [data/tactics.json](https://kult-archive.inkstone.workers.dev/data/tactics.json) 여러 단체가 함께 쓰는 공통 수법
+더 — [data/lineage.json](https://kult-archive.inkstone.workers.dev/data/lineage.json) 계보 노드 65·링크 · [data/locations.csv](https://kult-archive.inkstone.workers.dev/data/locations.csv) 거점 표 (CSV) · [data/tactics.json](https://kult-archive.inkstone.workers.dev/data/tactics.json) 여러 단체가 함께 쓰는 공통 수법
 
 ## 읽을 때
 

@@ -170,7 +170,7 @@ def run_desktop(browser, errors):
     # ---- 단체 아카이브 ----
     open_view(page, "archive")
     total = page.inner_text("#result-count")
-    check("전체 단체 카드 40", total.strip() == "40", total)
+    check("전체 단체 카드 41", total.strip() == "41", total)
 
     page.fill("#q", "신천지")
     page.wait_for_timeout(300)
@@ -186,7 +186,7 @@ def run_desktop(browser, errors):
 
     page.eval_on_selector("#q-clear", "e => e.click()")
     page.wait_for_timeout(250)
-    check("검색 지우기 → 40건", page.inner_text("#result-count").strip() == "40")
+    check("검색 지우기 → 41건", page.inner_text("#result-count").strip() == "41")
 
     # 신앙촌 — 천부교의 별칭·초성 검색
     page.fill("#q", "신앙촌")
@@ -529,14 +529,14 @@ def run_desktop(browser, errors):
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
     page.wait_for_timeout(250)
     syms = page.eval_on_selector_all(".sym-card", "els => els.length")
-    check("표식 카드 40개", syms == 40, str(syms))
+    check("표식 카드 41개", syms == 41, str(syms))
     arts = page.eval_on_selector_all(".sym-card svg.sym-art", "els => els.length")
     check("표식 도식 SVG 렌더", arts >= 20, str(arts))
     check("표식 도식 viewBox", page.eval_on_selector(".sym-card svg.sym-art", "e => e.getAttribute('viewBox')") == "0 0 100 100")
     check("도식 alt(aria-label)", page.eval_on_selector(".sym-card svg.sym-art", "e => (e.getAttribute('aria-label') || '').length") > 10)
     check("표식 상표 고지", "상표권" in page.inner_text("#sym-notice") and "복제" in page.inner_text("#sym-notice"))
     offs = page.eval_on_selector_all(".sym-card .sym-foot a", "els => els.map(e => e.getAttribute('href'))")
-    check("공식 링크 40개", len(offs) == 40, str(len(offs))[:40])
+    check("공식 링크 41개", len(offs) == 41, str(len(offs))[:40])
     page.eval_on_selector('.sym-card [data-org="naju"]', "e => e.click()")
     page.wait_for_timeout(300)
     body = page.inner_text("#detail-body")
@@ -869,7 +869,7 @@ def run_mobile(browser, errors):
     open_view(page, "archive")
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
     page.wait_for_timeout(280)
-    check("모바일 표식 카드 40", page.eval_on_selector_all(".sym-card", "els => els.length") == 40)
+    check("모바일 표식 카드 41", page.eval_on_selector_all(".sym-card", "els => els.length") == 41)
     check_overflow(page, "archive")
     page.screenshot(path=str(SHOTS / "mobile-390x844-symbols.png"))
 
@@ -1018,8 +1018,8 @@ def run_meta(browser, errors):
           f"{site_ld.get('name')} · {site_ld.get('inLanguage')}")
     list_ld = home_by_type.get("ItemList", {})
     list_urls = [i.get("url") for i in (list_ld.get("itemListElement") or [])]
-    check("JSON-LD ItemList — 단체 40곳 URL",
-          list_ld.get("numberOfItems") == 40 and len(list_urls) == 40 and len(set(list_urls)) == 40
+    check("JSON-LD ItemList — 단체 41곳 URL",
+          list_ld.get("numberOfItems") == 41 and len(list_urls) == 41 and len(set(list_urls)) == 41
           and "https://kult-archive.inkstone.workers.dev/org/scj/" in list_urls,
           str(len(list_urls)))
     ds_ld = home_by_type.get("Dataset", {})
@@ -1035,7 +1035,7 @@ def run_meta(browser, errors):
     try:
         raw_home_nodes = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw_home, re.S)]
         check("원문 HTML 첫 화면 JSON-LD 4블록", len(raw_home_nodes) == 4 and all("@type" in n for n in raw_home_nodes), str(len(raw_home_nodes)))
-        check("원문 HTML ItemList 40개", len(raw_home_nodes[2].get("itemListElement") or []) == 40, str(len(raw_home_nodes[2].get("itemListElement") or [])))
+        check("원문 HTML ItemList 41개", len(raw_home_nodes[2].get("itemListElement") or []) == 41, str(len(raw_home_nodes[2].get("itemListElement") or [])))
     except Exception as e:  # noqa: BLE001
         check("원문 HTML 첫 화면 JSON-LD 파싱", False, str(e))
 
@@ -1110,7 +1110,7 @@ def run_meta(browser, errors):
 
 
 def run_static_pages(browser, errors):
-    """이슈 #19 — 단체 40곳 정적 페이지(/org/<id>/), 첫 화면 목록, sitemap"""
+    """이슈 #19 — 단체 전체 정적 페이지(/org/<id>/), 첫 화면 목록, sitemap"""
     site = "https://kult-archive.inkstone.workers.dev"
 
     # ---------- 데스크톱: /org/scj/ ----------
@@ -1171,7 +1171,7 @@ def run_static_pages(browser, errors):
           desc_ld)
     wp_ld = by_type.get("WebPage", {})
     check("JSON-LD WebPage — dateModified·citation 15건",
-          wp_ld.get("dateModified") == "2026-12-05" and len(wp_ld.get("citation") or []) == 15,
+          wp_ld.get("dateModified") == "2026-12-10" and len(wp_ld.get("citation") or []) == 15,
           f"{wp_ld.get('dateModified')} · {len(wp_ld.get('citation') or [])}건")
     check("JSON-LD WebPage — isPartOf #website·mainEntity #organization",
           str(wp_ld.get("isPartOf", {}).get("@id", "")).endswith("/#website")
@@ -1230,7 +1230,7 @@ def run_static_pages(browser, errors):
     # 홈으로 돌아가기
     page.click('.org-breadcrumb a[href="/"]')
     page.wait_for_selector('body[data-ready="1"]', timeout=8000)
-    check("정적 페이지 → 홈 복귀(SPA 부팅)", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 40)
+    check("정적 페이지 → 홈 복귀(SPA 부팅)", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 41)
 
     # 후행 슬래시 없는 주소
     page.goto(BASE + "org/scj", wait_until="networkidle")
@@ -1242,7 +1242,7 @@ def run_static_pages(browser, errors):
     page.eval_on_selector("#tab-archive", "e => e.click()")
     page.wait_for_timeout(250)
     n_links = page.eval_on_selector_all('#org-index a[href^="/org/"]', "els => els.length")
-    check("첫 화면 단체 전체 목록 40개 링크", n_links == 40, str(n_links))
+    check("첫 화면 단체 전체 목록 41개 링크", n_links == 41, str(n_links))
     card = page.eval_on_selector("#org-grid .card", "e => e.tagName + ' ' + e.getAttribute('href')")
     check("카드는 /org/<id>/ 앵커", card.startswith("A /org/"), card)
     page.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
@@ -1258,7 +1258,7 @@ def run_static_pages(browser, errors):
         root = ET.fromstring(r.text())
         ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
         locs = [e.text for e in root.iter(ns + "loc")]
-        check("sitemap URL 41개 (홈 + 단체 40)", len(locs) == 41, str(len(locs)))
+        check("sitemap URL 42개 (홈 + 단체 41)", len(locs) == 42, str(len(locs)))
         check("sitemap에 /org/scj/ 포함", site + "/org/scj/" in locs)
         check("sitemap에 해시 뷰 없음", not any("#" in (u or "") for u in locs))
     except Exception as e:  # noqa: BLE001
@@ -1288,7 +1288,7 @@ def run_static_pages(browser, errors):
     ctx3 = browser.new_context(viewport={"width": 1280, "height": 800}, java_script_enabled=False)
     p3 = ctx3.new_page()
     p3.goto(BASE, wait_until="load")
-    check("noscript 목록 40개 링크", p3.eval_on_selector_all('.noscript-list a[href^="/org/"]', "els => els.length") == 40)
+    check("noscript 목록 41개 링크", p3.eval_on_selector_all('.noscript-list a[href^="/org/"]', "els => els.length") == 41)
     p3.click('.noscript-list a[href="/org/maum/"]')
     p3.wait_for_load_state("load")
     check("스크립트 없이 단체 페이지 이동", p3.url.rstrip("/").endswith("/org/maum"), p3.url)

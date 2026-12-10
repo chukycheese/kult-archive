@@ -303,7 +303,8 @@ test("비기독교 단체는 교단 규정 필터에서 제외", () => {
 
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 40);
+  assert.equal(orgs.orgs.length, 41);
+  assert.ok(byId.ansany, "안산 Y교회 수록");
   assert.equal(orgs.appendix.length, 0, "부록은 본편으로 승격");
   for (const id of ["damission", "choetaemin", "pyeonggang", "berea", "bigfaith"]) {
     assert.ok(byId[id], id + " 승격");
@@ -459,10 +460,10 @@ test("거점 필터: 흐름·계통·종류", () => {
   assert.deepEqual(gi.map((f) => f.properties.id), ["danworld-hq"], "단월드 본사");
 });
 
-test("거점: 좌표를 넣지 않은 단체는 사유를 밝힌 4곳뿐", () => {
+test("거점: 좌표를 넣지 않은 단체는 사유를 밝힌 5곳뿐", () => {
   const pinned = new Set(locations.features.map((f) => f.properties.orgId));
   const missing = [...orgs.orgs, ...orgs.appendix].filter((o) => !pinned.has(o.id)).map((o) => o.id).sort();
-  assert.deepEqual(missing, ["bayside", "choetaemin", "jeonneung", "odaeyang"]);
+  assert.deepEqual(missing, ["ansany", "bayside", "choetaemin", "jeonneung", "odaeyang"]);
   assert.ok(pinned.size >= 28, "거점이 있는 단체 " + pinned.size);
 });
 
@@ -488,8 +489,8 @@ test("CSV 내보내기 = 저장된 locations.csv", async () => {
 });
 
 /* ---------- 표식 도식 ---------- */
-test("표식: 40개 단체 · art 함수 존재", () => {
-  assert.equal(symbols.symbols.length, 40);
+test("표식: 전체 단체 · art 함수 존재", () => {
+  assert.equal(symbols.symbols.length, orgs.orgs.length);
   const orgIds = new Set(orgs.orgs.map((o) => o.id));
   for (const id of orgIds) assert.ok(symbols.symbols.some((s) => s.orgId === id), id + " 표식 항목 없음");
   for (const s of symbols.symbols) {
@@ -575,7 +576,7 @@ test("표식: 다락방(세계복음화전도협회) 원형 씰 도식", () => {
   assert.match(darakbang.marks[0].label, /세계복음화전도협회/);
   assert.match(darakbang.official.url, /weea\.kr/);
   assert.ok(darakbang.meanings.some((m) => /익투스/.test(m)), "익투스 서술");
-  assert.match(symbols.scope, /40개 단체/);
+  assert.match(symbols.scope, new RegExp(`${orgs.orgs.length}개 단체`));
   assert.ok(!/다락방/.test(symbols.scope), "다락방은 제외 목록에서 빠져야 함");
   const svg = SymArt.render(darakbang.marks[0], 96);
   assert.ok(svg.length > 500, "도식이 그려져야 함");
@@ -771,11 +772,11 @@ test("감별 신호: 단체 39곳 · orgs.json 연결", () => {
   }
 });
 
-test("감별 신호: 40개 단체 중 제외 1곳만 사유를 남기고 전부 수록", () => {
+test("감별 신호: 전체 단체 중 제외 단체만 사유를 남기고 전부 수록", () => {
   const cov = tacticsByGroup.coverage;
   assert.ok(cov, "coverage 없음");
   assert.equal(cov.orgs, orgs.orgs.length);
-  assert.deepEqual(cov.excluded.map((e) => e.org), ["odaeyang"]);
+  assert.deepEqual(cov.excluded.map((e) => e.org), ["odaeyang", "ansany"]);
   for (const e of cov.excluded) assert.ok(e.reason.length >= 30, e.org + " 사유");
   const covered = new Set(quizGroups.map((g) => g.org));
   const excluded = new Set(cov.excluded.map((e) => e.org));
@@ -1142,7 +1143,7 @@ const pageData = await BP.loadData();
 const pageById = Object.fromEntries(pageData.orgs.map((o) => [o.id, o]));
 const pageHtmlOf = (id) => BP.pageHtml(pageById[id], pageData);
 
-test("정적 페이지: 제목·설명이 40곳 모두 유일하고 설명은 60~160자", () => {
+test("정적 페이지: 제목·설명이 전체 단체 모두 유일하고 설명은 60~160자", () => {
   const titles = new Set();
   const descs = new Set();
   for (const org of pageData.orgs) {
@@ -1221,7 +1222,7 @@ test("정적 페이지: 디스크 파일이 생성기 출력과 같다 (npm run 
   assert.deepEqual(diffs, [], `데이터와 페이지가 어긋남 — npm run build: ${diffs.join(", ")}`);
 });
 
-test("정적 페이지: public/org 디렉터리 40개 = 단체 40곳 (얇은 페이지 0)", async () => {
+test("정적 페이지: public/org 디렉터리 = 데이터 단체 (얇은 페이지 0)", async () => {
   const { readdir } = await import("node:fs/promises");
   const entries = await readdir(join(ROOT, "public/org"), { withFileTypes: true });
   const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
@@ -1229,10 +1230,10 @@ test("정적 페이지: public/org 디렉터리 40개 = 단체 40곳 (얇은 페
   assert.ok(entries.every((e) => e.isDirectory()));
 });
 
-test("sitemap.xml: 홈 + 단체 40, lastmod는 데이터 기준일 — 디스크와 일치", async () => {
+test("sitemap.xml: 홈 + 단체 전체, lastmod는 데이터 기준일 — 디스크와 일치", async () => {
   const xml = BP.sitemapXml(pageData);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(locs.length, 41);
+  assert.equal(locs.length, pageData.orgs.length + 1);
   assert.equal(locs[0], "https://kult-archive.inkstone.workers.dev/");
   assert.ok(locs.includes("https://kult-archive.inkstone.workers.dev/org/maum/"));
   assert.ok(!locs.some((u) => u.includes("#")), "해시 뷰는 넣지 않는다");
@@ -1244,8 +1245,8 @@ test("sitemap.xml: 홈 + 단체 40, lastmod는 데이터 기준일 — 디스크
 test("index.html: org-index 블록이 데이터와 같고 디스크와 동기", async () => {
   const block = BP.indexBlock(pageData);
   const ids = [...block.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
-  assert.equal(ids.length, 40);
-  assert.equal(new Set(ids).size, 40);
+  assert.equal(ids.length, pageData.orgs.length);
+  assert.equal(new Set(ids).size, pageData.orgs.length);
   assert.deepEqual(ids.slice().sort(), pageData.orgs.map((o) => o.id).sort());
   const html = await readFile(join(ROOT, "public/index.html"), "utf8");
   assert.ok(html.includes(block), "index.html의 목록 블록이 생성기 출력과 다름 — npm run build");
@@ -1259,10 +1260,10 @@ test("카드: app.js cardHtml이 /org/<id>/ 앵커를 만들고 role=button을 �
   assert.ok(app.includes("e.metaKey || e.ctrlKey"), "수정키 클릭은 링크 이동을 막지 않는다");
 });
 
-test("noscript: 스크립트 없이도 단체 40곳 페이지로 가는 링크가 있고 디스크와 동기", async () => {
+test("noscript: 스크립트 없이도 전체 단체 페이지로 가는 링크가 있고 디스크와 동기", async () => {
   const block = BP.noscriptBlock(pageData);
   const ids = [...block.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
-  assert.equal(ids.length, 40);
+  assert.equal(ids.length, pageData.orgs.length);
   assert.deepEqual(ids, pageData.orgs.map((o) => o.id));
   const html = await readFile(join(ROOT, "public/index.html"), "utf8");
   assert.ok(html.includes(block), "noscript 목록이 생성기 출력과 다름 — npm run build");
@@ -1298,9 +1299,10 @@ test("foundingDateOf: 선두 4자리 연도만 · YYYY. M. D.는 ISO · 불명�
   for (const [founded, want] of cases) {
     assert.equal(JL.foundingDateOf({ founded }), want, String(founded));
   }
-  /* 데이터 40곳 — 값이 있으면 선두 연도로 시작하는 ISO, 없으면 필드를 넣지 않는다 */
+  /* 데이터 전체 — 값이 있으면 선두 연도로 시작하는 ISO, 없으면 필드를 넣지 않는다 */
   const withDate = pageData.orgs.filter((o) => JL.foundingDateOf(o));
   assert.equal(withDate.length, 38);
+  assert.equal(JL.foundingDateOf(pageById.ansany), null);
   assert.equal(JL.foundingDateOf(pageById.intercop), null);
   assert.equal(JL.foundingDateOf(pageById.jw), null);
   for (const org of withDate) {
@@ -1328,8 +1330,8 @@ test("Organization.description: 무엇인가 한 문장 + 고지 — 사건·판
   assert.ok(JL.organizationDescriptionOf(pageById.scj, "전도관·장막성전 계열").startsWith("이만희를 요한계시록의"));
 });
 
-test("sameAs: 표식 자료의 공식·참조 URL 40/40", () => {
-  assert.equal(pageData.symbols.length, 40);
+test("sameAs: 표식 자료의 공식·참조 URL 전체 단체", () => {
+  assert.equal(pageData.symbols.length, pageData.orgs.length);
   for (const org of pageData.orgs) {
     const sameAs = JL.sameAsOf(org, pageData.symbols);
     assert.equal(sameAs.length, 1, org.id);
@@ -1403,7 +1405,7 @@ test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction
   }
 });
 
-test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 40·Dataset 3종", () => {
+test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 전체·Dataset 3종", () => {
   const nodes = JL.siteJsonLd(pageData);
   assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "WebSite", "ItemList", "Dataset"]);
   for (const n of nodes) assert.equal(n["@context"], "https://schema.org");
@@ -1412,12 +1414,12 @@ test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 40·Dataset
   assert.equal(site.name, "kult-archive");
   assert.equal(site.url, "https://kult-archive.inkstone.workers.dev/");
   assert.equal(site.inLanguage, "ko");
-  assert.equal(site.description, JL.siteDescriptionOf(40));
+  assert.equal(site.description, JL.siteDescriptionOf(pageData.orgs.length));
   assert.deepEqual(site.publisher, { "@id": "https://kult-archive.inkstone.workers.dev/#publisher" });
 
   const list = nodes[2];
-  assert.equal(list.numberOfItems, 40);
-  assert.equal(list.itemListElement.length, 40);
+  assert.equal(list.numberOfItems, pageData.orgs.length);
+  assert.equal(list.itemListElement.length, pageData.orgs.length);
   assert.deepEqual(list.itemListElement.map((i) => i.url).sort(),
     pageData.orgs.map((o) => `https://kult-archive.inkstone.workers.dev/org/${o.id}/`).sort());
   assert.ok(list.itemListElement.every((i, k) => i.position === k + 1 && i.name));

@@ -3,8 +3,8 @@
  * kult-archive — 단체 정적 페이지 빌드
  *
  * 데이터(orgs·lineage·symbols·front-groups·locations·rulings)를 읽어
- *   1) public/org/<id>/index.html — 단체 40곳 정적 페이지
- *   2) public/sitemap.xml        — / + /org/<id>/ 41개
+ *   1) public/org/<id>/index.html — 단체 정적 페이지 (데이터 단체 수만큼)
+ *   2) public/sitemap.xml        — / + /org/<id>/ (단체 수 + 1개)
  *   3) public/index.html 의 <!-- org-index:start --> … <!-- org-index:end --> 블록
  * 을 만든다. 결과물은 커밋한다(요청마다 서버에서 그리지 않는다).
  *
@@ -337,7 +337,7 @@ function symbolsSection(org, data) {
   if (!sym) {
     return '<section class="org-section" id="symbol"><h2>표식 · 식별 도식</h2>' +
       '<p class="org-note">이 단체의 표식 도식은 아직 준비되지 않았습니다. ' +
-      '<a href="/#archive">단체 아카이브</a>의 표식 갤러리에서 수록된 40개 단체를 볼 수 있습니다.</p></section>';
+      `<a href="/#archive">단체 아카이브</a>의 표식 갤러리에서 수록된 ${data.orgs.length}개 단체를 볼 수 있습니다.</p></section>`;
   }
   const marks = (sym.marks || []).map((m) => {
     const colors = (m.colors || []).map((c) =>
@@ -418,7 +418,7 @@ function relatedSection(org, data) {
 
   blocks.push('<div class="org-related-block"><h3>아카이브 안에서 더 보기</h3><ul class="org-chips">' +
     '<li><a href="/">첫 화면</a></li>' +
-    '<li><a href="/#archive">단체 40곳 전체</a></li>' +
+    `<li><a href="/#archive">단체 ${data.orgs.length}곳 전체</a></li>` +
     '<li><a href="/#rulings">교단 규정 · 판결</a></li>' +
     '<li><a href="/#tactics">포교 수법 · 예방</a></li>' +
     '<li><a href="/#quiz">감별 퀴즈</a></li>' +
