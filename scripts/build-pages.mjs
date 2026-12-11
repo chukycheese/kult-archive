@@ -16,7 +16,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import vm from "node:vm";
 import {
-  orgJsonLd, jsonLdHtml, siteJsonLdHtml, JSONLD_START, JSONLD_END,
+  orgJsonLd, jsonLdHtml, siteJsonLdHtml, faqItemsOf, JSONLD_START, JSONLD_END,
 } from "./build-jsonld.mjs";
 
 export const SITE = "https://kult-archive.inkstone.workers.dev";
@@ -268,6 +268,22 @@ export function qaItems(org, data) {
     { q: "어떤 공적 기록이 있나", a: recordAnswer(org) },
     { q: "어떻게 구별하나", a: distinguishAnswer(org, data) },
   ];
+}
+
+/**
+ * 질문형 FAQ 블록 (CKCZ-145) — 검색·AI가 묻는 질문에 본문 기록으로만 답한다.
+ * 문항·답변은 faqItemsOf() 하나를 FAQPage JSON-LD와 공유해 글자 그대로 일치한다.
+ * 문항이 2개 미만인 단체는 블록과 스키마를 함께 생략한다(억지로 만들지 않는다).
+ */
+export function faqSection(org) {
+  const items = faqItemsOf(org);
+  if (items.length < 2) return "";
+  return '<section class="org-section org-faq" id="faq" aria-labelledby="faq-title">' +
+    `<h2 id="faq-title">자주 묻는 질문 <span class="org-h2-sub">${items.length}문항</span></h2>` +
+    '<p class="org-note">자주 묻는 질문에 이 페이지에 정리한 요약·교리·교단 결의·판결·출처 기록으로 답했습니다. 새로운 판단은 더하지 않았습니다.</p>' +
+    '<dl class="org-faq-list">' +
+    items.map(({ q, a }) => `<div class="org-faq-item"><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("") +
+    "</dl></section>";
 }
 
 function qaSection(org, data) {
@@ -552,6 +568,9 @@ export function pageHtml(org, data) {
       `${org.sources.length}건의 공적 출처를 바탕으로 정리했습니다.</p></section>`);
   }
 
+  const faq = faqSection(org);
+  if (faq) out.push(faq);
+
   out.push(relatedSection(org, data));
   out.push("</article>");
   out.push("</main>");
@@ -662,6 +681,8 @@ export function llmsStats(data) {
     sources: count("sources"),
     scenarios: (data.scenarios || []).length,
     scenarioSteps: (data.scenarios || []).reduce((n, sc) => n + (sc.nodes || []).length, 0),
+    faqOrgs: data.orgs.filter((o) => faqItemsOf(o).length >= 2).length,
+    faqQuestions: data.orgs.reduce((n, o) => n + faqItemsOf(o).length, 0),
   };
 }
 
@@ -704,12 +725,21 @@ export function llmsTxt(data) {
     `- 교단 결의 ${s.denom}건 · 천주교 교령·공문 ${s.catholic}건 · 교계 규정 ${s.church}건 · ` +
       `사건·판결 ${s.cases}건(그중 확정 ${s.casesFinal} · 재판 중 ${s.casesOpen})`,
     `- 공적 출처 ${s.sources}건 — 보도·판결·교단 결의·공식 사이트`,
+    `- 질문형 FAQ — 단체 ${s.faqOrgs}곳 · ${s.faqQuestions}문항 (단체 페이지마다 화면 텍스트 + FAQPage 구조화 데이터)`,
     "",
     "## 데이터",
     "",
     ...LLMS_DATA_FILES.map(fileLine),
     "",
     `더 — ${LLMS_EXTRA_FILES.map(([f, d]) => `[${f}](${SITE}/${f}) ${d(s)}`).join(" · ")}`,
+    "",
+    "## FAQ",
+    "",
+    `단체 페이지 ${SITE}/org/<id>/마다 '자주 묻는 질문' 블록(${s.faqOrgs}곳 · ${s.faqQuestions}문항)이 정적 HTML에 있습니다. ` +
+      "질문은 '이단으로 결의된 기록이 있나요?'처럼 공적 기록의 존재와 수위를 묻고(비기독교 신흥종교·천주교 교령 사례는 질문 자체가 다릅니다), " +
+      "답변은 각 페이지에 정리한 교단 결의·교령·교계 규정·사건·판결·출처 기록으로만 적었습니다. 새로운 판단은 없습니다. " +
+      "같은 문항·답변이 FAQPage JSON-LD(#faq)에도 그대로 들어 있습니다. 인용할 때는 답변과 함께 고지(" +
+      "'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다)를 밝혀 주세요.",
     "",
     "## 읽을 때",
     "",
@@ -770,11 +800,13 @@ export async function buildAll() {
 
   await writeFile(join(PUBLIC, "llms.txt"), llmsTxt(data), "utf8");
 
+  const faqOrgs = data.orgs.filter((o) => faqItemsOf(o).length >= 2).length;
   return {
     pages: data.orgs.length,
     sitemapUrls: data.orgs.length + 1,
     indexLinks: data.orgs.length,
-    jsonLdBlocks: data.orgs.length * 3,
+    jsonLdBlocks: data.orgs.length * 3 + faqOrgs,
+    faqOrgs,
     llmsDataLinks: LLMS_DATA_FILES.length,
     updatedMarkers: upd.count,
     updated: data.updated,
@@ -785,7 +817,7 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) {
   buildAll().then((r) => {
     console.log(`  단체 정적 페이지 ${r.pages}개 · sitemap ${r.sitemapUrls} URL · 첫 화면 목록 링크 ${r.indexLinks}개`);
-    console.log(`  JSON-LD — 단체 페이지 ${r.pages}장 × 3블록(Organization·WebPage·BreadcrumbList) + 첫 화면 4블록`);
+    console.log(`  JSON-LD — 단체 페이지 ${r.pages}장 × 3블록(Organization·WebPage·BreadcrumbList) + FAQPage ${r.faqOrgs}장 + 첫 화면 4블록`);
     console.log(`  llms.txt — 데이터 링크 ${r.llmsDataLinks}개 · 첫 화면 날짜 마커 ${r.updatedMarkers}곳 치환`);
     console.log(`  기록 기준일 ${r.updated}`);
   }).catch((err) => {

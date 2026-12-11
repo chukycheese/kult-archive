@@ -7,6 +7,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { faqItemsOf } from "./build-jsonld.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
@@ -1085,7 +1086,8 @@ const LD_RE = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 const ldBlocksOf = (html) => [...String(html || "").matchAll(LD_RE)].map((m) => {
   try { return JSON.parse(m[1]); } catch (e) { return { __error: e.message }; }
 });
-const LD_BANNED = ["FAQPage", "LocalBusiness", "Article", "NewsArticle", "HowTo"];
+/* FAQPage는 CKCZ-145로 단체 페이지에만 허용한다(첫 화면·다른 타입 금지 유지). */
+const LD_BANNED = ["LocalBusiness", "Article", "NewsArticle", "HowTo"];
 const LD_CASE_TERMS = /(판결|기소|구속|유죄|무죄|사건|소송|폭행|감금|수사|재판|피소|고소|처벌|징역|벌금|배상|영장|압수수색)/;
 const LD_DISCLAIMER = "교단의 신학적 판단이며 법적 유죄 판단이 아니다.";
 const ldCanonical = (id) => `${SITE_ORIGIN}/org/${id}/`;
@@ -1140,8 +1142,14 @@ ldMissingFiles.length === 0 ? ok("Dataset 파일 3종 실재 — data/locations.
 
 const orgLdErrors = {
   blocks: [], name: [], aliases: [], founded: [], address: [], sameAs: [],
-  orgDesc: [], webPage: [], breadcrumb: [], extraScript: [], anchors: [], banned: [],
+  orgDesc: [], webPage: [], breadcrumb: [], extraScript: [], anchors: [], banned: [], faq: [],
 };
+/* FAQPage 기대 문항 — 생성기와 같은 faqItemsOf로 센다(화면·스키마 단일 소스). */
+const faqData = { symbols: symbols?.symbols || [], tactics: tbg?.groups || [] };
+const faqWantById = new Map(dataOrgs.map((o) => [o.id, faqItemsOf(o, faqData)]));
+const faqOrgCount = [...faqWantById.values()].filter((items) => items.length >= 2).length;
+const unescHtml = (s) => String(s || "")
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 let ldBlockCount = 0;
 let ldAllText = "";
 for (const item of dataOrgs) {
@@ -1150,7 +1158,9 @@ for (const item of dataOrgs) {
   ldBlockCount += nodes.length;
   ldAllText += JSON.stringify(nodes);
   const tag = item.id;
-  if (nodes.length !== 3) { orgLdErrors.blocks.push(`${tag}:${nodes.length}`); continue; }
+  const wantItems = faqWantById.get(tag) || [];
+  const wantBlocks = wantItems.length >= 2 ? 4 : 3;
+  if (nodes.length !== wantBlocks) { orgLdErrors.blocks.push(`${tag}:${nodes.length}`); continue; }
   if (nodes.some((n) => n.__error || !n["@context"] || !n["@type"])) { orgLdErrors.blocks.push(`${tag}:파싱`); continue; }
   const byType = Object.fromEntries(nodes.map((n) => [n["@type"], n]));
   const org2 = byType.Organization;
@@ -1197,12 +1207,34 @@ for (const item of dataOrgs) {
     || items[2]?.item !== url || items[2]?.name !== (item.short || item.name)
     || !items.every((i, k) => i.position === k + 1 && i["@type"] === "ListItem")) orgLdErrors.breadcrumb.push(tag);
 
+  /* FAQPage (CKCZ-145) — 문항 2개 이상인 단체만, 화면 FAQ 블록과 글자 그대로 일치해야 한다. */
+  const faqNode = byType.FAQPage;
+  if (wantItems.length >= 2) {
+    const got = (faqNode?.mainEntity || []).map((e) => ({
+      q: e.name || "", a: e.acceptedAnswer?.text || "",
+    }));
+    const faqSect = (html.match(/<section class="org-section org-faq"[\s\S]*?<\/section>/) || [""])[0];
+    const visQ = [...faqSect.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => unescHtml(m[1]));
+    const visA = [...faqSect.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map((m) => unescHtml(m[1].trim()));
+    const wantPairs = wantItems.map((i) => [i.q, i.a]);
+    if (!faqNode || faqNode["@id"] !== `${url}#faq` || faqNode.inLanguage !== "ko"
+      || JSON.stringify(got.map((g) => [g.q, g.a])) !== JSON.stringify(wantPairs)
+      || JSON.stringify(visQ) !== JSON.stringify(wantItems.map((i) => i.q))
+      || JSON.stringify(visA) !== JSON.stringify(wantItems.map((i) => i.a))
+      || got.some((g, k) => g.q !== wantItems[k]?.q || g.a !== wantItems[k]?.a)) {
+      orgLdErrors.faq.push(tag);
+    }
+  } else if (faqNode) {
+    orgLdErrors.faq.push(`${tag}:과잉`);
+  }
+
   if (nodes.some((n) => LD_BANNED.includes(n["@type"]))) orgLdErrors.banned.push(tag);
   if (/<script/i.test(html.replace(LD_RE, ""))) orgLdErrors.extraScript.push(tag);
 }
 
 const ldSummary = [
-  ["blocks", `단체 페이지 JSON-LD = 3블록 × 40장 (${ldBlockCount}/${dataOrgs.length * 3})`],
+  ["blocks", `단체 페이지 JSON-LD = 3블록 × 40장 + FAQPage ${faqOrgCount}장 (${ldBlockCount}/${dataOrgs.length * 3 + faqOrgCount})`],
+  ["faq", `FAQPage — 문항 2개 이상 단체 ${faqOrgCount}곳, 화면 FAQ와 본문 일치`],
   ["name", "Organization.name = 데이터 정식명 40/40"],
   ["aliases", "Organization.alternateName = aliases (없으면 생략)"],
   ["founded", "foundingDate — 선두 연도와 일치·ISO(YYYY 또는 YYYY-MM-DD)·불명 생략"],
@@ -1212,7 +1244,7 @@ const ldSummary = [
   ["webPage", "WebPage — dateModified=기준일·citation=출처 URL·inLanguage=ko"],
   ["breadcrumb", "BreadcrumbList — 홈 › 단체 아카이브 › 단체명 3단계"],
   ["anchors", "@id 앵커 — #organization·#webpage·#breadcrumb = 정본 URL"],
-  ["banned", "금지 타입 0 (FAQPage·LocalBusiness·Article·NewsArticle·HowTo)"],
+  ["banned", "금지 타입 0 (LocalBusiness·Article·NewsArticle·HowTo) — FAQPage는 단체 페이지만 허용"],
   ["extraScript", "정적 페이지 실행 스크립트 0 (JSON-LD 제외)"],
 ];
 for (const [key, label] of ldSummary) {
@@ -1221,16 +1253,20 @@ for (const [key, label] of ldSummary) {
   else ok(label);
 }
 
-/* 금지 타입 문자열이 public/ 어디에도 없다 — FAQPage·LocalBusiness·HowTo·NewsArticle */
+/* 금지 타입 문자열이 public/ 어디에도 없다 — LocalBusiness·HowTo·NewsArticle (FAQPage는 단체 페이지에만 허용) */
 const bannedHits = [];
 for (const f of await walk(PUBLIC)) {
   if (![".html", ".js", ".json", ".txt", ".xml"].includes(extname(f))) continue;
   const text = await readFile(f, "utf8");
-  for (const t of ["FAQPage", "LocalBusiness", "HowTo", "NewsArticle"]) {
+  for (const t of ["LocalBusiness", "HowTo", "NewsArticle"]) {
     if (text.includes(t)) bannedHits.push(`${f.replace(ROOT + "/", "")} ← ${t}`);
   }
+  /* FAQPage는 단체 정적 페이지(/org/<id>/index.html) 밖에서는 금지 — 첫 화면 포함 다른 파일에 있으면 실패 */
+  if (text.includes('"@type": "FAQPage"') && !/(^|\/)org\/[^/]+\/index\.html$/.test(f.replace(ROOT + "/", ""))) {
+    bannedHits.push(`${f.replace(ROOT + "/", "")} ← FAQPage(단체 페이지 밖)`);
+  }
 }
-bannedHits.length === 0 ? ok("FAQPage·LocalBusiness·HowTo·NewsArticle 문자열 0 (public/ 전체)") : fail("금지 스키마 문자열", bannedHits.slice(0, 4).join(" | "));
+bannedHits.length === 0 ? ok("LocalBusiness·HowTo·NewsArticle 문자열 0 · FAQPage는 단체 페이지만 (public/ 전체)") : fail("금지 스키마 문자열", bannedHits.slice(0, 4).join(" | "));
 if (/potentialAction|SearchAction/.test(indexHtml) || /potentialAction|SearchAction/.test(ldAllText)) {
   fail("SearchAction", "검색이 URL로 동작하지 않으므로 쓰지 않는다");
 } else ok("potentialAction·SearchAction 0");
@@ -1241,9 +1277,12 @@ const LLMS_READ_NOTE = "'이단'은 해당 교단의 신학적 판단이며 법�
 const llmsTxt = await readFile(join(PUBLIC, "llms.txt"), "utf8").catch(() => "");
 llmsTxt ? ok("llms.txt 존재") : fail("llms.txt", "없음");
 llmsTxt.split("\n")[0] === "# kult-archive" ? ok("llms.txt 첫 줄 = '# kult-archive'") : fail("llms.txt 제목", llmsTxt.split("\n")[0] || "빈 파일");
-["## 무엇이 있나", "## 데이터", "## 읽을 때"].every((h) => llmsTxt.includes(h))
-  ? ok("llms.txt 절 3개 — 무엇이 있나·데이터·읽을 때")
-  : fail("llms.txt 절", "무엇이 있나/데이터/읽을 때 중 누락");
+["## 무엇이 있나", "## 데이터", "## 읽을 때", "## FAQ"].every((h) => llmsTxt.includes(h))
+  ? ok("llms.txt 절 4개 — 무엇이 있나·데이터·FAQ·읽을 때")
+  : fail("llms.txt 절", "무엇이 있나/데이터/FAQ/읽을 때 중 누락");
+llmsTxt.includes("질문형 FAQ") && llmsTxt.includes("FAQPage")
+  ? ok(`llms.txt FAQ 절 — 질문형 FAQ ${faqOrgCount}곳 안내`)
+  : fail("llms.txt FAQ", "질문형 FAQ·FAQPage 안내 없음");
 llmsTxt.includes(LLMS_READ_NOTE) ? ok("llms.txt 읽을 때 — 고지·인용 문구") : fail("llms.txt 고지", "이슈 #22 문구 없음");
 
 const llmsLinks = [...llmsTxt.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => m[1]);
@@ -1271,6 +1310,7 @@ botMiss.length === 0
   ? ok(`robots.txt AI 크롤러 ${AI_BOTS.length}종 명시 허용 — ${AI_BOTS.join("·")}`)
   : fail("robots.txt AI 크롤러", `${botMiss.join(", ")} 허용 없음`);
 /# AI 크롤러 허용/.test(robotsTxt) ? ok("robots.txt 허용 이유 주석") : fail("robots.txt 주석", "허용 이유 없음");
+/FAQPage/.test(robotsTxt) && /llms\.txt/.test(robotsTxt) ? ok("robots.txt FAQ·llms.txt 안내 주석") : fail("robots.txt FAQ 주석", "FAQPage·llms.txt 언급 없음");
 
 const firstSentenceOf = (text) => {
   const s = String(text || "").trim();

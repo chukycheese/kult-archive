@@ -5,12 +5,18 @@
  * 데이터에서 기계가 읽을 수 있는 스키마를 만든다. 결과물은 build-pages.mjs가
  * 단체 정적 페이지(`/org/<id>/`)와 첫 화면(`/`)의 HTML에 넣는다. 결과를 커밋한다.
  *
- *   /org/<id>/  — Organization · WebPage(+dateModified·citation) · BreadcrumbList
+ *   /org/<id>/  — Organization · WebPage(+dateModified·citation) · BreadcrumbList · FAQPage
  *   /           — Organization(발행자) · WebSite · ItemList(단체 40) · Dataset(내보내기 3종)
  *
+ * FAQPage는 CKCZ-145에서 단체 페이지에만 쓴다(첫 화면에는 넣지 않는다).
+ * 이전 결정(이슈 #21)은 "Q. 이 단체는 이단인가? A. 그렇다"처럼 기계가 읽는
+ * 단정만 남는 것을 경계했다. 그래서 질문은 낙인이 아니라 공적 기록의 존재와
+ * 수위를 묻고("이단으로 결의된 기록이 있나요?"), 답변은 본문에 이미 실린
+ * 교단 결의·교령·교계 규정·사건·판결·출처 등급만 다시 적는다. 비기독교
+ * 신흥종교에는 '이단' 질문 자체를 만들지 않는다. 화면에 보이는 FAQ 블록과
+ * FAQPage 본문은 faqItemsOf() 하나를 공유해 글자 그대로 일치한다.
+ *
  * 쓰지 않는 타입과 이유(이슈 #21 제약):
- *   - FAQPage      Google이 2023년 8월부터 FAQ 리치 결과를 정부·의료기관으로 제한 —
- *                  얻는 것 없이 "Q. 이 단체는 이단인가? A. 그렇다"는 기계 판독 주장만 남는다.
  *   - LocalBusiness 종교 단체 거점을 영업장으로 선언하는 셈이고 주소·영업시간 요건도 없다.
  *   - Article/NewsArticle/HowTo  뉴스 사이트가 아니고(저자·headline·이미지 요건 미충족),
  *                  HowTo는 리치 결과가 종료됐다.
@@ -27,8 +33,8 @@ export const JSONLD_END = "<!-- jsonld:end -->";
 export const PUBLISHER_ID = `${SITE}/#publisher`;
 export const WEBSITE_ID = `${SITE}/#website`;
 
-/** 쓰지 않는 스키마 타입 — 생성물·public/ 어디에도 문자열이 없어야 한다. */
-export const BANNED_TYPES = ["FAQPage", "LocalBusiness", "Article", "NewsArticle", "HowTo"];
+/** 쓰지 않는 스키마 타입 — 생성물·public/ 어디에도 문자열이 없어야 한다(FAQPage는 단체 페이지에만 허용). */
+export const BANNED_TYPES = ["LocalBusiness", "Article", "NewsArticle", "HowTo"];
 
 /**
  * 사건·판결·수사 어휘. 요약 첫 문장에 이런 말이 있으면 Organization.description에
@@ -155,14 +161,161 @@ export function breadcrumbNode(org) {
   };
 }
 
-/** 단체 페이지 한 장의 JSON-LD 3블록. */
+/* ---------- 질문형 FAQ (CKCZ-145) ---------- */
+
+const LEVEL_ORDER = ["이단", "이단성", "예의주시", "참여자제", "미규정"];
+
+/** 문자 수 기준으로 자르고, 낱말 경계에서 줄인 뒤 말줄임표를 붙인다(build-pages의 clip과 같은 규칙). */
+function clip(text, max) {
+  const chars = Array.from(String(text || ""));
+  if (chars.length <= max) return chars.join("");
+  const cut = chars.slice(0, max).join("");
+  const space = cut.lastIndexOf(" ");
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[,\s]+$/, "") + "…";
+}
+
+function rulingCountsText(rulings) {
+  const counts = new Map();
+  for (const r of rulings) counts.set(r.level, (counts.get(r.level) || 0) + 1);
+  return LEVEL_ORDER.filter((lv) => counts.has(lv))
+    .concat([...counts.keys()].filter((lv) => !LEVEL_ORDER.includes(lv)))
+    .map((lv) => `${lv} ${counts.get(lv)}건`).join(" · ");
+}
+
+/** 이름 끝 글자에 받침이 있으면 '은', 없으면 '는'. */
+function topicParticle(name) {
+  const ch = String(name || "").trimEnd().slice(-1);
+  const code = ch.codePointAt(0) || 0;
+  const hasBatchim = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
+  return hasBatchim ? "은" : "는";
+}
+
+function bodiesText(rulings, take = 3) {
+  const seen = [];
+  for (const r of rulings) if (r.body && !seen.includes(r.body)) seen.push(r.body);
+  const head = seen.slice(0, take).join("·");
+  return seen.length > take ? `${head} 등` : head;
+}
+
+/**
+ * 단체 페이지 질문형 FAQ — 화면 블록과 FAQPage JSON-LD가 함께 쓰는 단일 소스.
+ * 답변은 이미 수록된 내용(summary 첫 문장·doctrine·교단 결의·천주교 교령·
+ * 교계 규정·사건·판결·출처 수)만 재구성한다. 새 주장·평가 없음.
+ * 문구는 일반 독자용 설명문으로 쓰고 내부 데이터 표현은 쓰지 않는다.
+ * 질문 3개: ① 결의(수위) 기록이 있나 ② 판단 근거(교리·주장)가 뭔가 ③ 판결·사건 기록이 뭔가.
+ */
+export function faqItemsOf(org) {
+  const short = org.short || org.name;
+  const nonChristian = org.tradition !== "기독교";
+  const denom = org.denomRulings || [];
+  const catholic = org.catholicRulings || [];
+  const church = org.churchRulings || [];
+  const cases = org.cases || [];
+  const sources = (org.sources || []).length;
+
+  let statusQ, statusA;
+  if (catholic.length) {
+    statusQ = `${short}에 천주교 교령·공문 기록이 있나요?`;
+    const entries = catholic.slice(0, 3)
+      .map((r) => `${r.body}${r.year ? ` ${r.year}년` : ""}`).join(" · ");
+    statusA = `${entries}${catholic.length > 3 ? " 등" : ""} 천주교 교령·공문 ${catholic.length}건이 수록되어 있습니다. ` +
+      "개신교 교단 결의가 아니라 천주교 교령·공문으로 다루었습니다.";
+  } else if (denom.length) {
+    statusQ = `${short}${topicParticle(short)} 이단으로 결의된 기록이 있나요?`;
+    const hasHeresy = denom.some((r) => r.level === "이단");
+    const lead = hasHeresy
+      ? "이단 결의 기록이 있습니다."
+      : "이단으로 결의된 기록은 없습니다.";
+    const levels = [...new Set(denom.map((r) => r.level))];
+    const levelSentence = levels.length === 1
+      ? `결의 수위는 모두 '${levels[0]}'입니다.`
+      : `결의 수위는 ${rulingCountsText(denom)}입니다.`;
+    statusA = `${lead} ${bodiesText(denom)} ${denom.length}건의 교단 결의가 수록되어 있고, ${levelSentence} ` +
+      `'이단'은 해당 교단의 신학적 판단이며 법적 유죄 판단이 아니다.`;
+  } else if (church.length) {
+    statusQ = `${short}에 교계 규정이 있나요?`;
+    statusA = `${bodiesText(church)} 교계 규정 ${church.length}건(${rulingCountsText(church)})이 수록되어 있습니다. ` +
+      `${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, '이단' 표기는 쓰지 않습니다.`;
+  } else if (nonChristian) {
+    statusQ = `${short}에 기독교 교단 결의가 있나요?`;
+    statusA = `기독교 교단 결의는 수록되어 있지 않습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 이 아카이브에서는 '이단' 표기를 쓰지 않습니다.`;
+  } else {
+    statusQ = `${short}에 확인된 교단 결의가 있나요?`;
+    statusA = `확인된 교단 결의는 없습니다. ${short}에 대한 기록은 관련 사건·판결 기록과 공적 출처 ${sources}건으로 정리되어 있습니다.`;
+  }
+
+  const doctrine = (org.doctrine || []).filter(Boolean);
+  const basisA = `${firstSentence(org.summary)} ` +
+    (doctrine.length ? `수록된 교리·주장으로는 ${doctrine.join("; ")} 등이 있습니다. ` : "") +
+    `공적 출처 ${sources}건을 바탕으로 정리했습니다.`;
+
+  let recordA;
+  if (cases.length) {
+    const fin = cases.filter((c) => c.state === "확정" || c.state === "해산확정").length;
+    const open = cases.filter((c) => c.open === true).length;
+    const first = cases.filter((c) => c.state === "1심" && c.open !== true).length;
+    const bits = [];
+    if (fin) bits.push(`확정 ${fin}건`);
+    if (open) bits.push(`재판 중 ${open}건`);
+    if (first) bits.push(`1심 선고 ${first}건`);
+    const otherStates = new Map();
+    for (const c of cases) {
+      if (c.state === "확정" || c.state === "해산확정" || c.open === true || c.state === "1심") continue;
+      otherStates.set(c.state, (otherStates.get(c.state) || 0) + 1);
+    }
+    for (const [state, n] of otherStates) bits.push(`${state} ${n}건`);
+    const lead = bits.length
+      ? `${bits.join(", ")}을 포함해 모두 ${cases.length}건의 사건·판결 기록이 있습니다.`
+      : `${cases.length}건의 사건·판결 기록이 있습니다.`;
+    const finals = cases.filter((c) => c.state === "확정" || c.state === "해산확정").slice(0, 2);
+    const finText = finals.length
+      ? `확정 기록으로는 ${finals.map((c) => c.title).join("; ")}${finals.length < fin ? " 등이" : "가"} 있습니다.`
+      : "";
+    recordA = [lead, finText, open ? "재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다." : ""]
+      .filter(Boolean).join(" ");
+  } else if (nonChristian) {
+    recordA = `사건·판결 기록이 없습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 기록은 공적 출처 ${sources}건으로 정리되어 있습니다.`;
+  } else {
+    recordA = `사건·판결 기록이 없습니다. 공적 출처 ${sources}건으로 기록을 정리했습니다.`;
+  }
+
+  return [
+    { q: statusQ, a: statusA },
+    { q: `${short} 판단 근거는 무엇인가요?`, a: clip(basisA, 640) },
+    { q: "어떤 판결·사건 기록이 있나요?", a: recordA },
+  ].filter((it) => it.q.trim() && it.a.trim());
+}
+
+export function faqPageNode(org) {
+  const items = faqItemsOf(org);
+  if (items.length < 2) return null;
+  const url = canonicalOf(org.id);
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    inLanguage: "ko",
+    isPartOf: { "@id": `${url}#webpage` },
+    about: { "@id": `${url}#organization` },
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+}
+
+/** 단체 페이지 한 장의 JSON-LD — Organization · WebPage · BreadcrumbList · FAQPage(문항 2개 이상일 때). */
 export function orgJsonLd(org, data, ctx) {
   const streamName = ctx.streamName;
-  return [
+  const nodes = [
     organizationNode(org, data, streamName),
     webPageNode(org, data, ctx),
     breadcrumbNode(org),
   ];
+  const faq = faqPageNode(org);
+  if (faq) nodes.push(faq);
+  return nodes;
 }
 
 /* ---------- 첫 화면 ---------- */

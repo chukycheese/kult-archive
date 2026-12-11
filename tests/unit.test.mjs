@@ -1345,11 +1345,11 @@ test("sameAs: 표식 자료의 공식·참조 URL 40/40", () => {
   }
 });
 
-test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList 3블록이 데이터와 같다", () => {
+test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList·FAQPage 4블록이 데이터와 같다", () => {
   for (const org of pageData.orgs) {
     const nodes = ldOfOrg(org.id);
-    assert.equal(nodes.length, 3, org.id);
-    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "WebPage", "BreadcrumbList"], org.id);
+    assert.equal(nodes.length, 4, org.id);
+    assert.deepEqual(nodes.map((n) => n["@type"]), ["Organization", "WebPage", "BreadcrumbList", "FAQPage"], org.id);
     for (const n of nodes) {
       assert.equal(n["@context"], "https://schema.org", org.id);
     }
@@ -1387,10 +1387,10 @@ test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList 3블록이
   }
 });
 
-test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction 0", () => {
+test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction 0 (FAQPage는 허용)", () => {
   for (const org of pageData.orgs) {
     const html = pageHtmlOf(org.id);
-    for (const banned of ["FAQPage", "LocalBusiness", "NewsArticle", "HowTo"]) {
+    for (const banned of ["LocalBusiness", "NewsArticle", "HowTo"]) {
       assert.ok(!html.includes(`"@type": "${banned}"`), `${org.id} ${banned}`);
     }
     assert.ok(!html.includes('"@type": "Article"'), `${org.id} Article`);
@@ -1398,8 +1398,10 @@ test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction
     const rest = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
     assert.ok(!/<script/i.test(rest), `${org.id} 실행 스크립트`);
     const scripts = (html.match(/<script/g) || []).length;
-    assert.equal(scripts, 3, `${org.id} script 태그 ${scripts}`);
+    assert.equal(scripts, 4, `${org.id} script 태그 ${scripts}`);
   }
+  /* FAQPage는 단체 페이지만 — 첫 화면 스키마에는 없다 */
+  assert.ok(!JL.siteJsonLd(pageData).some((n) => n["@type"] === "FAQPage"), "첫 화면 FAQPage 없음");
 });
 
 test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 40·Dataset 3종", () => {
@@ -1522,12 +1524,88 @@ test("단체 페이지: 4문항 — 무엇인가·언제·기록·구별, 답은
   assert.ok(scj[3].a.includes("성경공부"), scj[3].a);
 });
 
-test("단체 페이지: 4문항은 스키마가 아니다 — FAQPage·Question 없음", async () => {
+test("단체 페이지: 4문항은 스키마가 아니고, 질문형 FAQ만 FAQPage로 실린다", async () => {
   const html = BP.pageHtml(pageById.scj, pageData);
-  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.equal(ld.filter((t) => /FAQPage|"@type": "Question"/.test(t)).length, 0);
+  const nodes = ldOf(html);
+  const faq = nodes.find((n) => n["@type"] === "FAQPage");
+  assert.ok(faq, "FAQPage 없음");
+  const faqQs = faq.mainEntity.map((e) => e.name);
+  for (const qaQ of ["무엇인가", "언제 시작됐나", "어떤 공적 기록이 있나", "어떻게 구별하나"]) {
+    assert.ok(!faqQs.includes(qaQ), `4문항 '${qaQ}'이 FAQPage에 섞임`);
+  }
   const disk = await readFile(join(ROOT, "public/org/scj/index.html"), "utf8");
   assert.ok(disk.includes('class="org-section org-qa"'), "디스크에 질문과 답 블록 없음 — npm run build");
+  assert.ok(disk.includes('class="org-section org-faq"'), "디스크에 FAQ 블록 없음 — npm run build");
+});
+
+/* ---------- 질문형 FAQ (CKCZ-145) ---------- */
+test("FAQ: 단체 40곳 전부 문항 3개 — 데이터만으로 답하고 화면·스키마가 일치한다", () => {
+  for (const org of pageData.orgs) {
+    const items = JL.faqItemsOf(org, pageData);
+    assert.equal(items.length, 3, org.id);
+    assert.ok(items.every((i) => i.q.trim() && i.a.trim().length >= 20), `${org.id} 빈 문항·답변`);
+    const html = pageHtmlOf(org.id);
+    const faq = ldOfOrg(org.id).find((n) => n["@type"] === "FAQPage");
+    assert.deepEqual(faq.mainEntity.map((e) => [e.name, e.acceptedAnswer.text]),
+      items.map((i) => [i.q, i.a]), `${org.id} JSON-LD ≠ faqItemsOf`);
+    for (const { q, a } of items) {
+      assert.ok(html.includes(BP.esc(q)), `${org.id} 화면에 질문 없음: ${q}`);
+      assert.ok(html.includes(BP.esc(a)), `${org.id} 화면에 답변 없음`);
+    }
+    /* 답변은 데이터 밖 주장을 만들지 않는다 — 핵심 조각이 데이터에 그대로 있어야 한다 */
+    assert.ok(items[1].a.includes(org.doctrine[0]) || items[1].a.includes(BP.firstSentence(org.summary)), `${org.id} 근거 답변 ≠ 데이터`);
+  }
+});
+
+test("FAQ: 이단 결의 질문은 수위를 사실대로 답한다 (낙인 문장 금지)", () => {
+  const scj = JL.faqItemsOf(pageById.scj, pageData);
+  assert.match(scj[0].q, /이단으로 결의된 기록이 있나요/);
+  assert.ok(scj[0].a.includes("이단 결의 기록이 있습니다") && scj[0].a.includes("예장합동"), scj[0].a);
+  assert.ok(scj[0].a.includes("교단의 신학적 판단이며 법적 유죄 판단이 아니다"), scj[0].a);
+  const sj = JL.faqItemsOf(pageById.sarangjeil, pageData);
+  assert.ok(sj[0].a.includes("이단으로 결의된 기록은 없습니다") && sj[0].a.includes("이단성"), sj[0].a);
+  const naju = JL.faqItemsOf(pageById.naju, pageData);
+  assert.ok(naju[0].q.includes("천주교 교령") && naju[0].a.includes("광주대교구"), naju[0].a);
+  assert.ok(!naju[0].q.includes("이단으로 결의"), naju[0].q);
+});
+
+test("FAQ: 비기독교 단체에는 이단 질문을 만들지 않고 결의 없음을 답한다", () => {
+  for (const org of pageData.orgs.filter((o) => o.tradition === "비기독교")) {
+    const items = JL.faqItemsOf(org, pageData);
+    assert.ok(!items[0].q.includes("이단으로 결의된"), `${org.id} ${items[0].q}`);
+    assert.ok(items[0].a.includes("비기독교 신흥종교"), `${org.id} ${items[0].a}`);
+    assert.ok(items[0].a.includes("'이단' 표기는 쓰지 않습니다") || items[0].a.includes("'이단' 표기를 쓰지 않습니다"), `${org.id} ${items[0].a}`);
+  }
+  const tenrikyo = JL.faqItemsOf(pageById.tenrikyo, pageData);
+  assert.ok(tenrikyo[2].a.includes("사건·판결 기록이 없습니다"), tenrikyo[2].a);
+});
+
+test("FAQ 문구: 내부 데이터 언어·등급 메타 문장이 질문·답변에 없다", () => {
+  const banned = ["데이터에 있고", "데이터에 적힌", "데이터에 있습니다", "본문 기록 요약",
+    "본문에 이미 실린", "본문 표에서 구분했습니다", "근거 등급은"];
+  for (const org of pageData.orgs) {
+    const items = JL.faqItemsOf(org, pageData);
+    const sect = BP.faqSection(org, pageData);
+    for (const it of items) {
+      for (const b of banned) {
+        assert.ok(!it.q.includes(b) && !it.a.includes(b), `${org.id} 금지 표현 '${b}': ${it.a}`);
+      }
+    }
+    for (const b of banned) assert.ok(!sect.includes(b), `${org.id} FAQ 블록 금지 표현 '${b}'`);
+    /* 유리 문항 답변은 공적 출처 문장으로 한 번만 닫는다 */
+    assert.equal(items[1].a.split("공적 출처").length - 1, 1, `${org.id} 출처 문장 횟수`);
+  }
+});
+
+test("FAQ: llms.txt에 FAQ 절과 문항 수가 실리고 디스크와 동기다", async () => {
+  const txt = BP.llmsTxt(pageData);
+  assert.ok(txt.includes("## FAQ"), "FAQ 절 없음");
+  const s = BP.llmsStats(pageData);
+  assert.equal(s.faqOrgs, 40);
+  assert.equal(s.faqQuestions, 120);
+  assert.ok(txt.includes(`질문형 FAQ — 단체 ${s.faqOrgs}곳 · ${s.faqQuestions}문항`), "llms FAQ 수치");
+  const disk = await readFile(join(ROOT, "public/llms.txt"), "utf8");
+  assert.equal(disk, txt, "llms.txt 디스크 동기 — npm run build");
 });
 
 test("첫 화면: 기록 기준일 두 곳이 데이터 updated로 치환된다", async () => {
