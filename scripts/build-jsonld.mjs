@@ -188,7 +188,7 @@ export function publisherNode() {
   };
 }
 
-export function websiteNode(data) {
+export function websiteNode() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -260,7 +260,7 @@ export function datasetNode(data) {
 }
 
 export function siteJsonLd(data) {
-  return [publisherNode(), websiteNode(data), itemListNode(data), datasetNode(data)];
+  return [publisherNode(), websiteNode(), itemListNode(data), datasetNode(data)];
 }
 
 /* ---------- HTML ---------- */

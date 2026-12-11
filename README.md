@@ -117,6 +117,7 @@ kult-archive/
 ├─ tests/                  # Node 단위 테스트, Playwright E2E
 ├─ screenshots/            # 검증 스크린샷
 ├─ wrangler.jsonc          # name: kult-archive, assets: ./public, not_found_handling: 404-page
+├─ eslint.config.mjs       # ESLint 9 flat config — recommended만, 브라우저(public)·Node(scripts/tests) 전역 분리
 └─ package.json
 ```
 
@@ -126,7 +127,8 @@ kult-archive/
 npm run build         # 데이터 → 단체 정적 페이지 40 + sitemap + 첫 화면 목록 + JSON-LD (데이터 수정 후 필수)
 npm run validate      # 데이터·GeoJSON·표식·개인정보·의존성·정적 페이지·JSON-LD 검증
 npm test              # 단위 테스트 (node --test)
-npm run check         # validate + test
+npm run lint          # ESLint 9 (@eslint/js recommended) 정적 검사
+npm run check         # validate + test + lint
 npm run e2e           # Playwright (데스크톱 1280×800 / 모바일 390×844) — 스크린샷 포함
 npm run locations:csv # locations.geojson → locations.csv
 npm run dev           # wrangler dev

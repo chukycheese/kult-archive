@@ -151,8 +151,6 @@
     return list;
   }
 
-  function pad2(n) { return n < 10 ? "0" + n : String(n); }
-
   function formatDate(value) {
     if (!value) return "";
     var m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -406,7 +404,6 @@
   /* ---------- 수법 감별 퀴즈 (단체별 감별 신호 → 4지선다) ---------- */
   var QUIZ_TOTAL = 10;
   var QUIZ_SIGNATURES = 8;
-  var QUIZ_SHARED = 2;
   var QUIZ_COMMON = "common";
   var QUIZ_COMMON_LABEL = "공통 수법";
 
@@ -415,15 +412,6 @@
     for (var i = 0; i < String(str).length; i++) {
       h = Math.imul(h ^ String(str).charCodeAt(i), 16777619);
     }
-    return h >>> 0;
-  }
-  function quizMix(h) {
-    h = h >>> 0;
-    h ^= h >>> 16;
-    h = Math.imul(h, 2246822507);
-    h ^= h >>> 13;
-    h = Math.imul(h, 3266489909);
-    h ^= h >>> 16;
     return h >>> 0;
   }
   function quizRandom(seed) {
