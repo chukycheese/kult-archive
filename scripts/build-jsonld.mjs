@@ -6,7 +6,7 @@
  * 단체 정적 페이지(`/org/<id>/`)와 첫 화면(`/`)의 HTML에 넣는다. 결과를 커밋한다.
  *
  *   /org/<id>/  — Organization · WebPage(+dateModified·citation) · BreadcrumbList · FAQPage
- *   /           — Organization(발행자) · WebSite · ItemList(단체 40) · Dataset(내보내기 3종)
+ *   /           — Organization(발행자) · WebSite · ItemList(단체 전체) · Dataset(내보내기 3종)
  *
  * FAQPage는 CKCZ-145에서 단체 페이지에만 쓴다(첫 화면에는 넣지 않는다).
  * 이전 결정(이슈 #21)은 "Q. 이 단체는 이단인가? A. 그렇다"처럼 기계가 읽는
@@ -92,7 +92,7 @@ export function organizationDescriptionOf(org, streamName) {
 }
 
 /**
- * sameAs — 표식 자료의 공식·참조 URL(40/40). front-groups.official은 쓰지 않는다
+ * sameAs — 표식 자료의 공식·참조 URL(전 단체). front-groups.official은 쓰지 않는다
  * (단체와 그 위장·유관 기관은 다른 대상).
  */
 export function sameAsOf(org, symbols) {

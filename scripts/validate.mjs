@@ -64,7 +64,7 @@ if (orgs) {
   const ids = new Set();
   const streams = new Set((lineage?.streams || []).map((s) => s.id));
   const levels = new Set((rulings?.levels || []).map((l) => l.id));
-  const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총"]);
+  const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총", "기독교하나님의성회"]);
   const states = new Set(["확정", "1심", "진행중", "기소", "무죄", "불기소", "민사", "해산확정", "미규명", "수사", "종결", "공소기각"]);
   const traditions = new Set(["기독교", "비기독교"]);
   const BADGES = new Set(["신흥종교", "사회적 논란", "분열·내부 갈등"]);
@@ -370,7 +370,7 @@ if (locations) {
 const symbols = await json("public/data/symbols.json").catch(() => null);
 if (symbols) {
   const list = symbols.symbols || [];
-  list.length === 40 ? ok("표식 도식 40개 단체") : fail("표식 도식 수", String(list.length));
+  list.length === (orgs?.orgs || []).length ? ok(`표식 도식 ${list.length}개 단체`) : fail("표식 도식 수", `${list.length} vs 단체 ${(orgs?.orgs || []).length}`);
   if (!/상표/.test(symbols.notice || "") || !/복제/.test(symbols.notice || "")) fail("표식 상표권 고지", "notice");
   else ok("표식 상표권 고지(복제 금지) 포함");
   if (!symbols.grades || !["A", "B", "C", "D"].every((k) => symbols.grades[k])) fail("표식 등급 설명", "grades");
@@ -407,9 +407,9 @@ if (symbols) {
       if (!sym.caveat) fail(`등급 D 표식 사유 없음 ${tag}`, "caveat");
     }
   }
-  seen.size === 40 ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
+  seen.size === (orgs?.orgs || []).length ? ok(`표식-단체 연결 ${seen.size}`) : fail("표식-단체 연결", String(seen.size));
   const uncovered = (orgs?.orgs || []).filter((o) => !seen.has(o.id)).map((o) => o.id);
-  uncovered.length === 0 ? ok("모든 단체에 표식 항목 있음 (40/40)") : fail("표식 미수록 단체", uncovered.join(", "));
+  uncovered.length === 0 ? ok(`모든 단체에 표식 항목 있음 (${seen.size}/${(orgs?.orgs || []).length})`) : fail("표식 미수록 단체", uncovered.join(", "));
   const artsUsed = new Set(list.flatMap((s) => (s.marks || []).map((m) => m.art)).filter((a) => a !== "none"));
   [...artsUsed].every((a) => typeof art[a] === "function") ? ok(`도식 art ${artsUsed.size}종 모두 존재`) : fail("도식 art", "누락");
 }
@@ -942,7 +942,7 @@ missingDirs.length === 0 ? ok("모든 단체에 정적 페이지 있음 (누락 
 const extraDirs = orgDirs.filter((id) => !dataIds.includes(id));
 extraDirs.length === 0
   ? ok("데이터에 없는 정적 페이지 0 (억지 페이지·얇은 페이지 없음)")
-  : fail("정적 페이지 과잉", `${extraDirs.join(", ")} — 단체 40곳 밖 페이지는 만들지 않는다`);
+  : fail("정적 페이지 과잉", `${extraDirs.join(", ")} — 데이터에 없는 단체 페이지는 만들지 않는다`);
 strayFiles.length === 0 ? ok("public/org 에 디렉터리 외 파일 0") : fail("public/org 파일", strayFiles.join(", "));
 
 const pageTitles = new Map();
@@ -1033,7 +1033,7 @@ else {
   const dupBlock = blockIds.filter((x, i) => blockIds.indexOf(x) !== i);
   dupBlock.length === 0 ? ok("첫 화면 목록 중복 링크 0") : fail("첫 화면 목록 중복", dupBlock.join(", "));
   const notLinked = dataIds.filter((id) => !blockIds.includes(id));
-  notLinked.length === 0 ? ok("40곳 모두 첫 화면에서 링크됨") : fail("첫 화면 목록 누락", notLinked.join(", "));
+  notLinked.length === 0 ? ok(`${dataIds.length}곳 모두 첫 화면에서 링크됨`) : fail("첫 화면 목록 누락", notLinked.join(", "));
   const labelMiss = dataOrgs.filter((o) => !block.includes(`<span class="nm">${escHtml(o.short || o.name)}</span>`)).map((o) => o.id);
   labelMiss.length === 0 ? ok("목록 링크에 단체 짧은 이름 표시") : fail("목록 링크 이름", labelMiss.slice(0, 4).join(", "));
 }
@@ -1046,7 +1046,7 @@ else {
   const nsBlock = indexHtml.slice(nsStart, nsEnd);
   const nsIds = [...nsBlock.matchAll(/href="\/org\/([a-z0-9-]+)\//g)].map((m) => m[1]);
   nsIds.length === dataIds.length ? ok(`noscript 단체 목록 ${nsIds.length}개 링크`) : fail("noscript 목록 수", `${nsIds.length}개`);
-  dataIds.every((id) => nsIds.includes(id)) ? ok("noscript 목록에 40곳 모두") : fail("noscript 목록 누락", dataIds.filter((id) => !nsIds.includes(id)).join(","));
+  dataIds.every((id) => nsIds.includes(id)) ? ok(`noscript 목록에 ${dataIds.length}곳 모두`) : fail("noscript 목록 누락", dataIds.filter((id) => !nsIds.includes(id)).join(","));
 }
 
 /* 카드가 정적 URL 링크인지 — app.js cardHtml */
@@ -1068,7 +1068,7 @@ else {
   const missingLocs = wantLocs.filter((u) => !locs.includes(u));
   const extraLocs = locs.filter((u) => !wantLocs.includes(u));
   missingLocs.length === 0 && extraLocs.length === 0
-    ? ok("sitemap URL = 홈 + 단체 40곳 (해시 뷰 없음)")
+    ? ok(`sitemap URL = 홈 + 단체 ${dataIds.length}곳 (해시 뷰 없음)`)
     : fail("sitemap URL", `누락 ${missingLocs.slice(0, 2).join(",")} / 과잉 ${extraLocs.slice(0, 2).join(",")}`);
   const lastmods = [...new Set([...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]))];
   lastmods.length === 1 && lastmods[0] === orgs?.updated
@@ -1233,13 +1233,13 @@ for (const item of dataOrgs) {
 }
 
 const ldSummary = [
-  ["blocks", `단체 페이지 JSON-LD = 3블록 × 40장 + FAQPage ${faqOrgCount}장 (${ldBlockCount}/${dataOrgs.length * 3 + faqOrgCount})`],
+  ["blocks", `단체 페이지 JSON-LD = 3블록 × ${dataOrgs.length}장 + FAQPage ${faqOrgCount}장 (${ldBlockCount}/${dataOrgs.length * 3 + faqOrgCount})`],
   ["faq", `FAQPage — 문항 2개 이상 단체 ${faqOrgCount}곳, 화면 FAQ와 본문 일치`],
-  ["name", "Organization.name = 데이터 정식명 40/40"],
+  ["name", `Organization.name = 데이터 정식명 ${dataOrgs.length}/${dataOrgs.length}`],
   ["aliases", "Organization.alternateName = aliases (없으면 생략)"],
   ["founded", "foundingDate — 선두 연도와 일치·ISO(YYYY 또는 YYYY-MM-DD)·불명 생략"],
   ["address", "Organization.address — PostalAddress.addressLocality = hq"],
-  ["sameAs", "Organization.sameAs — 표식 자료 공식 URL 40/40"],
+  ["sameAs", `Organization.sameAs — 표식 자료 공식 URL ${dataOrgs.length}/${dataOrgs.length}`],
   ["orgDesc", "Organization.description — 고지 문장 포함, 사건·판결 서술 없음"],
   ["webPage", "WebPage — dateModified=기준일·citation=출처 URL·inLanguage=ko"],
   ["breadcrumb", "BreadcrumbList — 홈 › 단체 아카이브 › 단체명 3단계"],
@@ -1341,7 +1341,7 @@ for (const item of dataOrgs) {
   }
   if (!body.includes(`<time datetime="${orgs?.updated}">${UPDATED_LABEL}</time>`)) QUIZ.date.push(item.id);
 }
-QUIZ.def.length === 0 ? ok("단체 페이지: 상단 정의 문장 정확히 1회 (40/40, 머리·메타 제외)") : fail("정의 문장 개수", QUIZ.def.slice(0, 6).join(", "));
+QUIZ.def.length === 0 ? ok(`단체 페이지: 상단 정의 문장 정확히 1회 (${dataOrgs.length}/${dataOrgs.length}, 머리·메타 제외)`) : fail("정의 문장 개수", QUIZ.def.slice(0, 6).join(", "));
 QUIZ.notice.length === 0 ? ok("단체 페이지: 상단 고지 문장 정확히 1회 — 정의 바로 아래") : fail("고지 문장 개수", QUIZ.notice.slice(0, 6).join(", "));
 QUIZ.qa.length === 0 ? ok("단체 페이지: 질문과 답 4문항 — 무엇인가·언제·기록·구별") : fail("질문과 답", QUIZ.qa.slice(0, 6).join(", "));
 QUIZ.date.length === 0 ? ok(`단체 페이지: 기록 기준일 = 데이터 updated (${UPDATED_LABEL})`) : fail("기록 기준일", QUIZ.date.slice(0, 6).join(", "));
