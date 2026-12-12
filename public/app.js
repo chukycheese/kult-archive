@@ -1905,8 +1905,6 @@
       var fc = e.target.closest ? e.target.closest("[data-front]") : null;
       if (fc) { e.preventDefault(); openFrontDetail(fc.getAttribute("data-front")); }
     });
-    renderRulings();
-
     // 최근 동향 타임라인 필터
     var tlChips = $("#timeline-chips");
     if (tlChips) tlChips.addEventListener("click", function (e) {
