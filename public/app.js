@@ -29,6 +29,7 @@
     frontField: "all",
     frontOrg: "all",
     frontLink: "all",
+    frontChannel: "all",
     kmap: null,
     mapKind: "all",
     mapSelected: null,
@@ -48,6 +49,16 @@
     var list = (state.fronts && state.fronts.fields) || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return { id: id, label: id, icon: "•" };
+  }
+  function frontChannelOf(id) {
+    var list = (state.fronts && state.fronts.tacticsMeta && state.fronts.tacticsMeta.channels) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return { id: id, label: id, icon: "•", desc: "" };
+  }
+  function frontRouteTitle(id) {
+    var list = (state.data.tactics && state.data.tactics.routes) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
   }
   function frontOrgName(g) {
     var o = orgById(g.orgId);
@@ -395,10 +406,19 @@
       '<span class="badge none" title="근거 수준">근거 ' + esc(g.certainty) + "</span>";
   }
 
+  function frontChannelChip(g) {
+    var chans = (g.tactics && g.tactics.channels) || [];
+    if (!chans.length) return "";
+    var first = frontChannelOf(chans[0]);
+    var all = chans.map(function (id) { return frontChannelOf(id).label; }).join(" · ");
+    return '<span class="chip chip-chan" title="접근 창구 · ' + esc(all) + '">' +
+      esc((first.icon ? first.icon + " " : "") + first.label) + (chans.length > 1 ? " +" + (chans.length - 1) : "") + "</span>";
+  }
+
   function frontCardHtml(g) {
     var f = frontFieldOf(g.field);
     return '<article class="front-card lt-' + esc(g.relation) + '" data-front="' + esc(g.id) + '">' +
-      '<div class="front-top"><span class="chip">' + esc((f.icon ? f.icon + " " : "") + f.label) + "</span>" + frontBadges(g) + "</div>" +
+      '<div class="front-top"><span class="chip">' + esc((f.icon ? f.icon + " " : "") + f.label) + "</span>" + frontChannelChip(g) + frontBadges(g) + "</div>" +
       '<h3><button type="button" class="front-open" data-front="' + esc(g.id) + '" aria-label="' + esc(g.name) + " 관계·출처 보기" + '">' + esc(g.name) + "</button>" +
       (g.nameEn ? '<span class="front-en">' + esc(g.nameEn) + "</span>" : "") + "</h3>" +
       '<p class="front-surface">' + esc(g.surface) + "</p>" +
@@ -473,6 +493,16 @@
     }
     if (orgSel) orgSel.value = state.frontOrg;
 
+    var chanSel = $("#ff-channel");
+    if (chanSel && !chanSel.getAttribute("data-ready")) {
+      var chans = C.frontChannelSummary(data, 0).filter(function (c) { return c.count > 0; });
+      chanSel.innerHTML = '<option value="all">전체 창구 (' + groups.length + ")</option>" + chans.map(function (c) {
+        return '<option value="' + esc(c.id) + '">' + esc((c.icon ? c.icon + " " : "") + c.label) + " (" + c.count + ")";
+      }).join("");
+      chanSel.setAttribute("data-ready", "1");
+    }
+    if (chanSel) chanSel.value = state.frontChannel;
+
     var fieldCount = {};
     groups.forEach(function (g) { fieldCount[g.field] = (fieldCount[g.field] || 0) + 1; });
     var fieldBox = $("#ff-field");
@@ -496,11 +526,37 @@
     }
 
     var list = C.filterFrontGroups(groups, {
-      q: state.frontQ, field: state.frontField, org: state.frontOrg, link: state.frontLink, orgLookup: orgMap()
+      q: state.frontQ, field: state.frontField, org: state.frontOrg, link: state.frontLink,
+      channel: state.frontChannel, orgLookup: orgMap()
     });
     $("#front-count").textContent = String(list.length);
     $("#front-grid").innerHTML = list.map(frontCardHtml).join("");
     $("#front-empty").hidden = list.length !== 0;
+  }
+
+  function frontTacticsHtml(g, org) {
+    var t = g.tactics;
+    if (!t || !t.intro) return "";
+    var grades = (state.tacticsByGroup && state.tacticsByGroup.gradeScale) || {};
+    var chan = (t.channels || []).map(function (id) {
+      var c = frontChannelOf(id);
+      return '<span class="chip chip-chan">' + esc((c.icon ? c.icon + " " : "") + c.label) + "</span>";
+    }).join("");
+    var routes = (t.routes || []).map(function (id) {
+      var r = frontRouteTitle(id);
+      return r ? '<span class="chip chip-route" title="' + esc(r.surface) + '">경로 · ' + esc(r.title) + "</span>" : "";
+    }).join("");
+    var ev = t.evidence ? '<span class="badge low ft-ev">근거 ' + esc(t.evidence) + (grades[t.evidence] ? " · " + esc(grades[t.evidence]) : "") + "</span>" : "";
+    var out = "<h3>포교·접근 수법 <span class=\"n\">창구 " + (t.channels || []).length + "가지 · 이 기관의 접근 방식</span></h3>" +
+      '<div class="ft-chips">' + chan + routes + ev + "</div>" +
+      '<p class="ft-intro">' + esc(t.intro) + "</p>";
+    if (t.note) out += '<p class="ft-note">' + esc(t.note) + "</p>";
+    var parent = org ? (org.short || org.name) : null;
+    if (parent) {
+      out += '<p class="ft-link">이 기관의 접근은 <strong>' + esc(parent) + '</strong>의 포교 단계와 이어집니다. ' +
+        '<button type="button" class="linkish" data-goto-view="tactics">포교 수법 · 예방에서 보기 →</button></p>';
+    }
+    return out;
   }
 
   function openFrontDetail(id) {
@@ -525,6 +581,7 @@
       html += "<h3>식별 신호 <span class=\"n\">" + g.signals.length + "가지</span></h3><ul>" +
         g.signals.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
     }
+    html += frontTacticsHtml(g, org);
     if (g.caution) html += '<div class="caution-box"><strong>주의</strong> ' + esc(g.caution) + "</div>";
     if (g.sources && g.sources.length) {
       html += "<h3>출처 <span class=\"n\">" + g.sources.length + "건</span></h3><ul class=\"src-list\">" +
@@ -716,10 +773,7 @@
 
   /* 거점 데이터가 없는 단체 — 목록은 데이터에서 계산하고, 사유만 여기에 적는다. */
   var MAP_MISSING_REASON = {
-    jeonneung: "한국본부가 서울 구로동 소재 건물로만 보도되고 도로명주소는 공개되지 않았습니다",
-    odaeyang: "1987년 사건 뒤 공장 시설이 사라져 공개된 좌표가 없습니다",
-    bayside: "발현 운동의 본거지가 미국 뉴욕이고 국내 공식 거점이 없습니다",
-    choetaemin: "개인 중심의 소규모 활동으로 공식 거점 주소가 없습니다"
+    ansany: "사건·판결 기록이 중심이고 교회 건물·간판 같은 현장 표식이 확인되지 않아 좌표를 넣지 않았습니다"
   };
   function mapMissingNote() {
     var pinned = {};
@@ -1097,6 +1151,19 @@
         "<h5>이런 신호</h5><ul>" + r.signals.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" +
         '<p class="src">출처 · ' + esc(r.source) + "</p></div></details>";
     }).join("");
+
+    var fch = $("#front-channels");
+    if (fch) {
+      var fsum = C.frontChannelSummary(state.fronts, 2);
+      fch.innerHTML = fsum.map(function (c) {
+        return '<button type="button" class="fchan" data-front-channel="' + esc(c.id) + '">' +
+          '<span class="fchan-ic" aria-hidden="true">' + esc(c.icon || "•") + "</span>" +
+          '<span class="fchan-body"><strong>' + esc(c.label) + ' <span class="n">' + c.count + "곳</span></strong>" +
+          '<span class="fchan-desc">' + esc(c.desc) + "</span>" +
+          (c.examples.length ? '<span class="fchan-ex">' + esc(c.examples.join(" · ")) + (c.count > c.examples.length ? " 외" : "") + "</span>" : "") +
+          "</span></button>";
+      }).join("");
+    }
 
     state.checks = t.checklist.map(function (label, i) { return { i: i, label: label, done: false }; });
     $("#check-total").textContent = String(state.checks.length);
@@ -1880,6 +1947,8 @@
         fq.value = ""; state.frontQ = ""; $("#fq-clear").hidden = true; renderFronts(); fq.focus();
       });
       $("#ff-org").addEventListener("change", function (e) { state.frontOrg = e.target.value; renderFronts(); });
+      var chanSel = $("#ff-channel");
+      if (chanSel) chanSel.addEventListener("change", function (e) { state.frontChannel = e.target.value; renderFronts(); });
       $("#ff-field").addEventListener("click", function (e) {
         var b = e.target.closest("[data-ff-field]");
         if (!b) return;
@@ -1893,14 +1962,28 @@
         renderFronts();
       });
       $("#front-reset").addEventListener("click", function () {
-        state.frontQ = ""; state.frontField = "all"; state.frontOrg = "all"; state.frontLink = "all";
+        state.frontQ = ""; state.frontField = "all"; state.frontOrg = "all"; state.frontLink = "all"; state.frontChannel = "all";
         fq.value = ""; $("#fq-clear").hidden = true; $("#ff-org").value = "all";
+        if ($("#ff-channel")) $("#ff-channel").value = "all";
         renderFronts();
       });
     }
     document.addEventListener("click", function (e) {
+      var fcn = e.target.closest ? e.target.closest("[data-front-channel]") : null;
+      if (fcn) {
+        e.preventDefault();
+        state.frontChannel = fcn.getAttribute("data-front-channel");
+        state.frontField = "all"; state.frontLink = "all"; state.frontOrg = "all"; state.frontQ = "";
+        var fqEl = $("#fq"); if (fqEl) fqEl.value = "";
+        var fcEl = $("#fq-clear"); if (fcEl) fcEl.hidden = true;
+        var foEl = $("#ff-org"); if (foEl) foEl.value = "all";
+        renderFronts();
+        setView("fronts");
+        window.scrollTo(0, 0);
+        return;
+      }
       var go = e.target.closest ? e.target.closest("[data-goto-view]") : null;
-      if (go) { e.preventDefault(); setView(go.getAttribute("data-goto-view")); return; }
+      if (go) { e.preventDefault(); if ($("#detail") && $("#detail").open) closeDialog(); setView(go.getAttribute("data-goto-view")); return; }
       if (e.target.closest && (e.target.closest("a") || e.target.closest("[data-org]"))) return;
       var fc = e.target.closest ? e.target.closest("[data-front]") : null;
       if (fc) { e.preventDefault(); openFrontDetail(fc.getAttribute("data-front")); }

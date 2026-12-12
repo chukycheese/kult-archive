@@ -610,6 +610,46 @@ if (fronts) {
   certMix.size >= 2 ? ok(`도감 근거 수준 분포 ${[...certMix].sort().join("/")}`) : fail("도감 근거 수준 분포", String(certMix.size));
   const srcCount = groups.reduce((n, g) => n + g.sources.length, 0);
   ok(`도감 출처 ${srcCount}건`);
+
+  /* 5.4.1 부록 기관의 포교·접근 수법 — 기관마다 창구·경로·근거 등급을 적는다 */
+  const meta = fronts.tacticsMeta;
+  if (!meta || !meta.intro || meta.intro.length < 60) fail("도감 수법 안내문", String((meta && meta.intro) || ""));
+  else ok("도감 수법 안내문");
+  if (!meta || !meta.note || meta.note.length < 40) fail("도감 수법 수록 범위", String((meta && meta.note) || ""));
+  else ok("도감 수법 수록 범위 설명");
+  const CH_IDS = new Set(((meta && meta.channels) || []).map((c) => c.id));
+  CH_IDS.size >= 6 ? ok(`부록 기관 접근 창구 ${CH_IDS.size}종`) : fail("부록 기관 접근 창구", String(CH_IDS.size));
+  for (const c of (meta && meta.channels) || []) {
+    if (!c.id || !c.label || !c.icon) fail("접근 창구 필드", JSON.stringify(c).slice(0, 40));
+    if (!c.desc || c.desc.length < 10) fail(`접근 창구 설명 ${c.id || "?"}`, String((c.desc || "").length));
+  }
+  const tacticRouteIds = new Set((tactics?.routes || []).map((r) => r.id));
+  const noTactics = [], badChan = [], badTacticRoute = [], shortIntro = [], badEvidence = [];
+  const usedChannels = new Set();
+  let routeLinks = 0;
+  for (const g of groups) {
+    const t = g.tactics;
+    if (!t) { noTactics.push(g.id); continue; }
+    if (!Array.isArray(t.channels) || !t.channels.length) fail(`접근 창구 없음 ${g.id}`, "channels");
+    else for (const c of t.channels) {
+      if (!CH_IDS.has(c)) badChan.push(`${g.id}:${c}`);
+      usedChannels.add(c);
+    }
+    if (!Array.isArray(t.routes)) fail(`접근 경로 목록 ${g.id}`, "routes");
+    else for (const r of t.routes) {
+      if (!tacticRouteIds.has(r)) badTacticRoute.push(`${g.id}:${r}`);
+      else routeLinks++;
+    }
+    if (!t.intro || t.intro.length < 40) shortIntro.push(g.id);
+    if (!["A", "B", "C", "D"].includes(t.evidence)) badEvidence.push(String(t.evidence));
+    if (t.note && t.note.length < 15) fail(`수법 주의문 부족 ${g.id}`, String(t.note.length));
+  }
+  noTactics.length === 0 ? ok(`부록 기관 수법 ${groups.length}/${groups.length}곳`) : fail("부록 기관 수법 누락", noTactics.join(", "));
+  badChan.length === 0 ? ok("부록 기관 접근 창구 참조 정합") : fail("부록 기관 창구 참조", badChan.join(", "));
+  badTacticRoute.length === 0 ? ok(`부록 기관 포교 경로 참조 ${routeLinks}건 정합`) : fail("부록 기관 경로 참조", badTacticRoute.join(", "));
+  shortIntro.length === 0 ? ok("부록 기관 수법 설명 40자 이상") : fail("부록 기관 수법 설명 부족", shortIntro.join(", "));
+  badEvidence.length === 0 ? ok("부록 기관 수법 근거 등급 A~D") : fail("부록 기관 근거 등급", badEvidence.join(", "));
+  usedChannels.size === CH_IDS.size ? ok(`접근 창구 ${usedChannels.size}종 모두 사용`) : fail("미사용 접근 창구", [...CH_IDS].filter((c) => !usedChannels.has(c)).join(", "));
 }
 if (!/locations\.geojson/.test(appJs) || !/data\/korea-map\.json/.test(appJs)) fail("앱 데이터 로드", "locations/korea-map");
 else ok("앱이 거점·지도 데이터를 불러옴");
@@ -889,7 +929,7 @@ for (const f of files) {
 leaks.length === 0 ? ok(`개인정보 문자열 0 (public/ ${files.length}개 파일)`) : fail("개인정보 노출", leaks.join(" | "));
 
 /* ---------- 8. 접근성·구조 기초 ---------- */
-for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "tab-quiz", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "view-quiz", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "front-count", "front-legend", "front-notes", "quiz-body", "quiz-actions", "quiz-n", "quiz-total", "quiz-score", "quiz-bar", "quiz-sub", "stat-signals", "panel-quiz", "panel-scenario", "mode-quiz", "mode-scenario", "scenario-pick", "scenario-grid", "scenario-shell", "scenario-body", "scenario-actions", "scenario-step", "scenario-total", "scenario-bar", "scenario-flags", "scenario-sub", "scenario-notes"]) {
+for (const id of ["tab-lineage", "tab-archive", "tab-fronts", "tab-map", "tab-rulings", "tab-tactics", "tab-quiz", "view-lineage", "view-archive", "view-fronts", "view-map", "view-rulings", "view-tactics", "view-quiz", "detail", "lineage-map", "kmap", "kmap-list", "export-box", "sym-grid", "symbol-section", "front-grid", "fq", "ff-org", "ff-field", "ff-link", "ff-channel", "front-channels", "front-count", "front-legend", "front-notes", "quiz-body", "quiz-actions", "quiz-n", "quiz-total", "quiz-score", "quiz-bar", "quiz-sub", "stat-signals", "panel-quiz", "panel-scenario", "mode-quiz", "mode-scenario", "scenario-pick", "scenario-grid", "scenario-shell", "scenario-body", "scenario-actions", "scenario-step", "scenario-total", "scenario-bar", "scenario-flags", "scenario-sub", "scenario-notes"]) {
   if (!indexHtml.includes(`id="${id}"`)) fail("필수 요소 id", id);
 }
 ok("필수 탭·뷰·다이얼로그 id 존재");
