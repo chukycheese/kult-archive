@@ -14,6 +14,7 @@
     level: "all",
     court: "all",
     courtFilter: "all",
+    timelineKind: "all",
     map: null,
     checks: [],
     tacticsByGroup: null,
@@ -861,7 +862,79 @@
   }
 
   /* ---------- 교단 규정 · 판결 ---------- */
+  function timelineData() {
+    var t = state.timeline;
+    return t && Array.isArray(t.items) ? t : null;
+  }
+
+  function timelineKindLabel(id) {
+    var t = timelineData();
+    if (!t) return id;
+    var k = (t.kinds || []).filter(function (x) { return x.id === id; })[0];
+    return k ? k.label : id;
+  }
+
+  function renderTimelineChips() {
+    var t = timelineData();
+    var box = $("#timeline-chips");
+    if (!box) return;
+    if (!t) { box.innerHTML = ""; return; }
+    var counts = C.timelineCounts(t.items);
+    var chips = [{ id: "all", label: "전체" }].concat((t.kinds || []).map(function (k) { return { id: k.id, label: k.label }; }));
+    box.innerHTML = chips.map(function (c) {
+      var n = c.id === "all" ? counts.all : (counts[c.id] || 0);
+      return '<button type="button" data-tl-kind="' + esc(c.id) + '" aria-pressed="' +
+        (state.timelineKind === c.id ? "true" : "false") + '">' + esc(c.label) +
+        ' <span class="tl-n">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function renderTimelineList() {
+    var t = timelineData();
+    var box = $("#timeline");
+    if (!box) return;
+    if (!t) { box.innerHTML = ""; return; }
+    var list = C.timelineFilter(t.items, state.timelineKind);
+    box.innerHTML = list.map(function (it) {
+      var tone = it.status && it.status.tone ? it.status.tone : "info";
+      var stateCls = tone === "final" ? "final" : (tone === "pending" ? "pending" : "clear");
+      var orgLinks = (it.orgs || []).map(function (id) {
+        var org = state.data.orgs.filter(function (o) { return o.id === id; })[0];
+        if (!org) return "";
+        return '<a href="/org/' + esc(id) + '/" data-org="' + esc(id) + '">' + esc(org.short || org.name) + "</a>";
+      }).filter(Boolean).join(" · ");
+      var src = (it.sources || []).map(function (s) {
+        return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.outlet) + "</a>" +
+          (s.date ? ' <span class="when">' + esc(dateShort(s.date)) + "</span>" : "");
+      }).join(" · ");
+      return '<li class="tl-item" data-kind="' + esc(it.kind) + '" data-tone="' + esc(tone) + '">' +
+        '<time class="tl-date" datetime="' + esc(it.date) + '">' + esc(dateShort(it.date)) + "</time>" +
+        '<div class="tl-body">' +
+          '<p class="tl-head"><span class="tl-kind ' + esc(it.kind) + '">' + esc(timelineKindLabel(it.kind)) + "</span>" +
+            "<strong>" + esc(it.title) + "</strong>" +
+            (it.status && it.status.label ? '<span class="state ' + stateCls + '">' + esc(it.status.label) + "</span>" : "") +
+          "</p>" +
+          '<p class="tl-sum">' + esc(it.summary) + "</p>" +
+          (orgLinks ? '<p class="tl-org">관련 단체 — ' + orgLinks + "</p>" : "") +
+          (src ? '<p class="tl-src">출처 — ' + src + "</p>" : "") +
+        "</div></li>";
+    }).join("");
+  }
+
+  function renderTimeline() {
+    var t = timelineData();
+    var range = $("#timeline-range");
+    if (range) range.textContent = t ? (t.range || "") : "";
+    var intro = $("#timeline-intro");
+    if (intro) intro.textContent = t ? (t.intro || "") : "";
+    var note = $("#timeline-note");
+    if (note) note.innerHTML = t && t.note ? "<h3>읽는 법</h3><p>" + esc(t.note) + "</p>" : "";
+    renderTimelineChips();
+    renderTimelineList();
+  }
+
   function renderRulings() {
+    renderTimeline();
     var rulings = state.data.rulings;
     $("#level-legend").innerHTML = rulings.levels.map(function (l) {
       return '<span class="lv"><span class="dot ' + l.tone + '"></span>' + esc(l.label) + "</span>";
@@ -1832,6 +1905,20 @@
       var fc = e.target.closest ? e.target.closest("[data-front]") : null;
       if (fc) { e.preventDefault(); openFrontDetail(fc.getAttribute("data-front")); }
     });
+    renderRulings();
+
+    // 최근 동향 타임라인 필터
+    var tlChips = $("#timeline-chips");
+    if (tlChips) tlChips.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-tl-kind]");
+      if (!b) return;
+      state.timelineKind = b.getAttribute("data-tl-kind");
+      $$("#timeline-chips button").forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      renderTimelineList();
+    });
+
     // 판결 필터
     $("#court-chips").addEventListener("click", function (e) {
       var b = e.target.closest("[data-court]");
@@ -1965,7 +2052,8 @@
       load("data/korea-map.json").catch(function () { return null; }),
       load("data/front-groups.json").catch(function () { return null; }),
       load("data/tactics-by-group.json").catch(function () { return null; }),
-      load("data/scenarios.json").catch(function () { return null; })
+      load("data/scenarios.json").catch(function () { return null; }),
+      load("data/timeline.json").catch(function () { return null; })
     ]).then(function (res) {
       state.data = {
         orgs: res[0].orgs,
@@ -1982,6 +2070,7 @@
       state.fronts = res[7];
       state.tacticsByGroup = res[8];
       state.scenarios = res[9];
+      state.timeline = res[10];
       renderStats();
       renderFilterOptions();
       renderLineage();

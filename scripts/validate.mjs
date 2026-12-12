@@ -281,6 +281,99 @@ if (orgs) {
     }
   }
 
+  /* ---------- 3.2 최근 동향 타임라인 ---------- */
+  const timeline = await json("public/data/timeline.json").catch(() => null);
+  if (!timeline) fail("timeline.json", "파일 없음/파싱 실패");
+  else {
+    const KIND_IDS = new Set((timeline.kinds || []).map((k) => k.id));
+    const TONE_SET = new Set(["final", "pending", "info"]);
+    const PENDING_LABELS = new Set(["재판 중", "수사 중", "1심", "항소심"]);
+    const BANNED_TL = ["위키트리", "허프포스트", "인사이트", "뉴데일리", "데일리안", "시사타파", "민들레"];
+    const BANNED_TL_HOSTS = ["wikitree.co.kr", "huffingtonpost.kr", "insight.co.kr", "newdaily.co.kr", "dailian.co.kr", "sisatapa.com", "mindlenews.com"];
+
+    /* 타임라인 출처는 다른 데이터 파일에 이미 있는 주소만 — 새 인용을 만들지 않는다 */
+    const archiveUrls = new Set();
+    const collectUrls = (node) => {
+      if (!node) return;
+      if (Array.isArray(node)) { node.forEach(collectUrls); return; }
+      if (typeof node !== "object") return;
+      if (typeof node.url === "string") archiveUrls.add(node.url);
+      for (const k of Object.keys(node)) collectUrls(node[k]);
+    };
+    const dataFiles = (await readdir(join(PUBLIC, "data")).catch(() => []))
+      .filter((n) => n.endsWith(".json") && n !== "timeline.json");
+    for (const f of dataFiles) {
+      const raw = await readFile(join(PUBLIC, "data", f), "utf8").catch(() => "");
+      try { collectUrls(JSON.parse(raw)); } catch { /* 파싱 오류는 해당 데이터 검사에서 잡는다 */ }
+    }
+
+    const items = timeline.items || [];
+    const dayOf = (s) => {
+      const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    };
+
+    timeline.updated === orgs?.updated ? ok(`타임라인 기준일 = 데이터 updated (${timeline.updated})`) : fail("타임라인 기준일", String(timeline.updated));
+    if (!timeline.range || timeline.range.length < 8) fail("타임라인 기간 표기", String(timeline.range));
+    else ok(`타임라인 기간 표기 — ${timeline.range}`);
+    if (!timeline.note || !/확정되지 않/.test(timeline.note)) fail("타임라인 읽는 법", "미확정 고지 없음");
+    else ok("타임라인 읽는 법 — 미확정·교단 판단 고지 포함");
+    if (KIND_IDS.size < 3) fail("타임라인 구분 수", String(KIND_IDS.size));
+    else ok(`타임라인 구분 ${KIND_IDS.size}종`);
+    items.length >= 20 ? ok(`타임라인 항목 ${items.length}건`) : fail("타임라인 항목 수", String(items.length));
+
+    const seen = new Set();
+    const kindCount = {};
+    for (const it of items) {
+      const tag = `${it.date || "(날짜 없음)"} ${it.title || "(제목 없음)"}`.slice(0, 60);
+      if (!dayOf(it.date)) fail(`타임라인 날짜 ${tag}`, String(it.date));
+      else if (it.date > String(timeline.updated)) fail(`타임라인 미래 날짜 ${tag}`, it.date);
+      if (!KIND_IDS.has(it.kind)) fail(`타임라인 구분 ${tag}`, String(it.kind));
+      else kindCount[it.kind] = (kindCount[it.kind] || 0) + 1;
+      if (!it.title || it.title.length < 10) fail(`타임라인 제목 ${tag}`, String((it.title || "").length));
+      if (!it.summary || it.summary.length < 40) fail(`타임라인 요약 ${tag}`, String((it.summary || "").length));
+      const dupKey = `${it.date}|${it.title}`;
+      if (seen.has(dupKey)) fail("타임라인 중복 항목", dupKey);
+      seen.add(dupKey);
+      if (!Array.isArray(it.orgs)) fail(`타임라인 단체 목록 ${tag}`, "orgs");
+      for (const id of it.orgs || []) if (!ALL_ORG_IDS.has(id)) fail(`타임라인 단체 참조 ${tag}`, id);
+
+      const st = it.status || {};
+      if (!st.label || !TONE_SET.has(st.tone)) fail(`타임라인 상태 ${tag}`, JSON.stringify(st).slice(0, 40));
+      if (st.label === "확정" && st.tone !== "final") fail(`타임라인 확정 표기 ${tag}`, JSON.stringify(st));
+      if (st.tone === "final" && !["확정", "해산 확정"].includes(st.label)) fail(`타임라인 확정 상태 ${tag}`, String(st.label));
+      if (st.tone === "pending" && !PENDING_LABELS.has(st.label)) fail(`타임라인 미확정 표기 ${tag}`, String(st.label));
+
+      if (it.kind === "denom") {
+        const d = it.denom || {};
+        const hit = (rulings?.denomRulings?.items || []).some((r) => r.body === d.body && r.session === d.session && r.date === it.date);
+        hit ? ok(`타임라인 결의 정합 — ${d.body} 제${d.session}회`) : fail(`타임라인 결의 불일치 ${tag}`, `${d.body || "?"} ${d.session || "?"}`);
+        if (st.tone === "final") fail(`타임라인 결의에 확정 표기 ${tag}`, "교단 결의는 법원 판단이 아니다");
+      }
+
+      if (!Array.isArray(it.sources) || it.sources.length === 0) fail(`타임라인 출처 없음 ${tag}`, "sources");
+      let nearest = null;
+      for (const s of it.sources || []) {
+        if (!s.outlet || !s.title) fail(`타임라인 출처 필드 ${tag}`, JSON.stringify(s).slice(0, 50));
+        if (!isUrl(s.url)) fail(`타임라인 출처 URL ${tag}`, String(s.url));
+        if (!dayOf(s.date)) fail(`타임라인 출처 날짜 ${tag}`, String(s.date));
+        if (BANNED_TL.some((n) => String(s.outlet).includes(n))) fail(`타임라인 제외 매체 ${tag}`, s.outlet);
+        if (BANNED_TL_HOSTS.some((h) => String(s.url).includes(h))) fail(`타임라인 제외 매체 URL ${tag}`, s.url);
+        if (!archiveUrls.has(s.url)) fail(`타임라인 출처 미등록 ${tag}`, `${s.outlet} ${s.url} — 다른 데이터 파일에 먼저 실어야 함`);
+        const gap = dayOf(s.date) !== null && dayOf(it.date) !== null ? Math.abs(dayOf(s.date) - dayOf(it.date)) / 86400000 : null;
+        if (gap !== null && (nearest === null || gap < nearest)) nearest = gap;
+      }
+      if (nearest !== null && nearest > 180) fail(`타임라인 출처 시점 ${tag}`, `${nearest}일 차이`);
+    }
+    for (const k of KIND_IDS) {
+      (kindCount[k] || 0) >= 1 ? ok(`타임라인 '${k}' ${kindCount[k]}건`) : fail(`타임라인 '${k}'`, "항목 없음");
+    }
+    if (!/data\/timeline\.json/.test(appJs)) fail("앱 타임라인 데이터 로드", "timeline.json");
+    else ok("앱이 타임라인 데이터를 불러옴");
+    if (!indexHtml.includes('id="timeline"') || !indexHtml.includes('id="timeline-chips"')) fail("타임라인 요소", "#timeline/#timeline-chips");
+    else ok("타임라인 요소 id 존재");
+  }
+
   /* ---------- 4. 포교 수법 ---------- */
   if (tactics) {
     (tactics.funnel || []).length === 4 ? ok("포교 4단계") : fail("포교 단계", String((tactics.funnel || []).length));

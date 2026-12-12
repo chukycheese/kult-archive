@@ -413,6 +413,40 @@ table.matrix td.cell { white-space: nowrap; }
   .denom-items .dh .dd { margin-left: 0; }
 }
 
+/* ---------- 최근 동향 타임라인 ---------- */
+.filter-chips .tl-n { font-family: var(--f-mono); font-size: 10px; opacity: .7; margin-left: 1px; }
+.timeline { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.tl-item {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px;
+  padding: 11px 14px 11px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line);
+  background: var(--surface); min-width: 0;
+}
+.tl-item[data-tone="final"] { border-left-color: var(--sage); }
+.tl-item[data-tone="pending"] { border-left-color: var(--amber); }
+.tl-item[data-kind="denom"] { border-left-color: var(--violet); }
+.tl-item[data-kind="public"] { border-left-color: var(--brass-soft); }
+.tl-item[data-kind="response"] { border-left-color: var(--plum); }
+.tl-date { font-family: var(--f-mono); font-size: 11.5px; color: var(--brass); white-space: nowrap; padding-top: 2px; }
+.tl-body { min-width: 0; }
+.tl-head { margin: 0; font-size: 13.4px; line-height: 1.5; color: var(--ink); }
+.tl-head strong { font-weight: 600; }
+.tl-kind {
+  display: inline-block; font-size: 10px; line-height: 1.5; padding: 0 6px; margin-right: 6px;
+  border: 1px solid var(--line); color: var(--muted); white-space: nowrap; vertical-align: 1px;
+}
+.tl-kind.court { color: var(--slate); border-color: rgba(128, 144, 162, .45); }
+.tl-kind.denom { color: var(--violet); border-color: rgba(155, 138, 196, .45); }
+.tl-kind.public { color: var(--brass); border-color: rgba(200, 164, 92, .45); }
+.tl-kind.response { color: var(--plum); border-color: rgba(176, 143, 168, .45); }
+.tl-sum { margin: 5px 0 0; font-size: 12.4px; color: var(--ink-dim); }
+.tl-org, .tl-src { margin: 5px 0 0; font-size: 11.3px; color: var(--muted); }
+.tl-org a, .tl-src a { color: var(--slate); }
+.tl-src .when { font-family: var(--f-mono); font-size: 10.4px; }
+@media (max-width: 640px) {
+  .tl-item { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 12px; }
+  .tl-date { padding-top: 0; }
+}
+
 .milestones { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
 .milestones li { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 8px 0 8px 18px; position: relative; border-bottom: 1px dashed var(--line-soft); }
 .milestones li::before { content: ""; position: absolute; left: -4px; top: 16px; width: 7px; height: 7px; background: var(--bg); border: 1px solid var(--brass-soft); border-radius: 50%; }

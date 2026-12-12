@@ -143,7 +143,7 @@ async function readJson(rel) {
 }
 
 export async function loadData() {
-  const [orgs, lineage, rulings, symbols, fronts, locations, tacticsByGroup, scenarios] = await Promise.all([
+  const [orgs, lineage, rulings, symbols, fronts, locations, tacticsByGroup, scenarios, timeline] = await Promise.all([
     readJson("public/data/orgs.json"),
     readJson("public/data/lineage.json"),
     readJson("public/data/rulings.json"),
@@ -152,6 +152,7 @@ export async function loadData() {
     readJson("public/data/locations.geojson"),
     readJson("public/data/tactics-by-group.json"),
     readJson("public/data/scenarios.json"),
+    readJson("public/data/timeline.json"),
   ]);
   return {
     orgs: orgs.orgs || [],
@@ -165,6 +166,7 @@ export async function loadData() {
     locations: locations.features || [],
     tactics: tacticsByGroup.groups || [],
     scenarios: scenarios.scenarios || [],
+    timeline: timeline.items || [],
   };
 }
 
@@ -683,6 +685,7 @@ export function llmsStats(data) {
     scenarioSteps: (data.scenarios || []).reduce((n, sc) => n + (sc.nodes || []).length, 0),
     faqOrgs: data.orgs.filter((o) => faqItemsOf(o).length >= 2).length,
     faqQuestions: data.orgs.reduce((n, o) => n + faqItemsOf(o).length, 0),
+    timeline: (data.timeline || []).length,
   };
 }
 
@@ -698,6 +701,7 @@ export const LLMS_DATA_FILES = [
 
 /** 보탬 링크 — 이슈 #22 의 6개 목록 밖, 같은 데이터의 다른 형식. */
 export const LLMS_EXTRA_FILES = [
+  ["data/timeline.json", (s) => `최근 동향 타임라인 ${s.timeline}건 — 판결·수사·교단 결의·공적 조치·당사자 반응, 항목별 출처`],
   ["data/lineage.json", (s) => `계보 노드 ${s.nodes}·링크`],
   ["data/locations.csv", () => "거점 표 (CSV)"],
   ["data/tactics.json", () => "여러 단체가 함께 쓰는 공통 수법"],
@@ -726,6 +730,7 @@ export function llmsTxt(data) {
       `사건·판결 ${s.cases}건(그중 확정 ${s.casesFinal} · 재판 중 ${s.casesOpen})`,
     `- 공적 출처 ${s.sources}건 — 보도·판결·교단 결의·공식 사이트`,
     `- 질문형 FAQ — 단체 ${s.faqOrgs}곳 · ${s.faqQuestions}문항 (단체 페이지마다 화면 텍스트 + FAQPage 구조화 데이터)`,
+    `- 최근 동향 타임라인 ${s.timeline}건 — 판결·수사·교단 결의·공적 조치·당사자 반응을 날짜순으로`,
     "",
     "## 데이터",
     "",

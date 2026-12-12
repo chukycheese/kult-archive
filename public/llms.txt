@@ -16,6 +16,7 @@
 - 교단 결의 91건 · 천주교 교령·공문 9건 · 교계 규정 2건 · 사건·판결 80건(그중 확정 25 · 재판 중 13)
 - 공적 출처 225건 — 보도·판결·교단 결의·공식 사이트
 - 질문형 FAQ — 단체 41곳 · 123문항 (단체 페이지마다 화면 텍스트 + FAQPage 구조화 데이터)
+- 최근 동향 타임라인 30건 — 판결·수사·교단 결의·공적 조치·당사자 반응을 날짜순으로
 
 ## 데이터
 
@@ -27,7 +28,7 @@
 - [data/rulings.json](https://kult-archive.inkstone.workers.dev/data/rulings.json) — 교단 결의 수위 정의와 판결 타임라인 — 확정·재판 중 구분
 - [data/scenarios.json](https://kult-archive.inkstone.workers.dev/data/scenarios.json) — 포교 접근 시나리오 7개 경로·25단계. 단계별 상황·감별 신호 참조·대응(계속/선 긋기)·종료. 설득 문구 없음
 
-더 — [data/lineage.json](https://kult-archive.inkstone.workers.dev/data/lineage.json) 계보 노드 65·링크 · [data/locations.csv](https://kult-archive.inkstone.workers.dev/data/locations.csv) 거점 표 (CSV) · [data/tactics.json](https://kult-archive.inkstone.workers.dev/data/tactics.json) 여러 단체가 함께 쓰는 공통 수법
+더 — [data/timeline.json](https://kult-archive.inkstone.workers.dev/data/timeline.json) 최근 동향 타임라인 30건 — 판결·수사·교단 결의·공적 조치·당사자 반응, 항목별 출처 · [data/lineage.json](https://kult-archive.inkstone.workers.dev/data/lineage.json) 계보 노드 65·링크 · [data/locations.csv](https://kult-archive.inkstone.workers.dev/data/locations.csv) 거점 표 (CSV) · [data/tactics.json](https://kult-archive.inkstone.workers.dev/data/tactics.json) 여러 단체가 함께 쓰는 공통 수법
 
 ## FAQ
 

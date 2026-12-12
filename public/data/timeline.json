@@ -1,0 +1,361 @@
+{
+  "updated": "2026-12-10",
+  "range": "2025. 12. ~ 2026. 12.",
+  "intro": "최근 12개월의 판결·수사, 교단 결의, 정부 조치를 날짜순으로 한 줄씩 모았습니다. 자세한 표와 문구는 아래 ②~⑤절에 있습니다.",
+  "note": "'재판 중'·'수사 중'·'1심' 항목은 유죄가 확정되지 않았습니다. 1심 판결 뒤 상소 여부가 확인되지 않은 경우도 1심으로 적었습니다. 교단 결의는 해당 교단의 신학적 판단이며 법원의 판단과 다릅니다. 공적 조치는 지시·검토 단계와 확정된 처분을 구분해 적었습니다.",
+  "kinds": [
+    { "id": "court", "label": "판결·수사", "desc": "법원 판결과 수사·기소·재판 진행" },
+    { "id": "denom", "label": "교단 결의", "desc": "2026년 각 교단 정기총회의 이단·사이비 관련 결의" },
+    { "id": "public", "label": "공적 조치", "desc": "정부·수사기관의 지시와 조치" },
+    { "id": "response", "label": "당사자 반응", "desc": "교단·당사자의 공개 입장·사과·반박" }
+  ],
+  "items": [
+    {
+      "date": "2025-12-30",
+      "kind": "public",
+      "title": "대통령, 정교유착 의혹 특수본·합수본 구성 지시",
+      "summary": "이 대통령이 통일교·신천지 등의 정교유착 의혹과 관련해 특별수사본부나 검경 합동수사본부 구성을 거론하며 수사를 지시했습니다. 특검 논의가 길어지자 수사 공백을 줄이려는 조치로, 1주일 뒤 합수본이 출범했습니다.",
+      "status": { "label": "수사 지시", "tone": "info" },
+      "orgs": ["ffwpu", "scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "통일교에 신천지 '정교유착' 검경 합수본 수사…본부장 김태훈", "date": "2026-01-06", "url": "https://www.yna.co.kr/view/AKR20260106053352004" }
+      ]
+    },
+    {
+      "date": "2026-01-06",
+      "kind": "public",
+      "title": "검경 '정교유착' 합동수사본부 출범",
+      "summary": "검찰과 경찰이 통일교·신천지의 정치권 관여 의혹을 수사할 합동수사본부를 구성했습니다. 본부장은 김태훈 서울남부지검장, 검경 47명 규모로 서울고검과 서울중앙지검에 설치됐습니다.",
+      "status": { "label": "수사본부 출범", "tone": "info" },
+      "orgs": ["ffwpu", "scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "통일교에 신천지 '정교유착' 검경 합수본 수사…본부장 김태훈", "date": "2026-01-06", "url": "https://www.yna.co.kr/view/AKR20260106053352004" }
+      ]
+    },
+    {
+      "date": "2026-01-30",
+      "kind": "court",
+      "title": "합수본, 신천지 본부 첫 압수수색",
+      "summary": "합수본이 과천 총회 본부와 가평 평화연수원, 청도 별장, 관계자 주거지 등을 압수수색했습니다. 영장에는 이만희 총회장이 정당법 위반·업무방해 피의자로 적시됐고, 공소제기 전 수사 단계입니다.",
+      "status": { "label": "수사 중", "tone": "pending" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "정교유착 합수본, 신천지 첫 압수수색…국힘 당원가입 의혹 수사", "date": "2026-01-30", "url": "https://www.yna.co.kr/view/AKR20260126136951004" }
+      ]
+    },
+    {
+      "date": "2026-02-25",
+      "kind": "court",
+      "title": "대법원, 신천지·이만희 사자 명예훼손 확정",
+      "summary": "신천지와 이만희 총회장이 고 백동섭 목사를 20년간 '멸망자'로 가르친 행위에 대해 유족에게 500만 원을 배상하고, 교육 금지 위반 시 1회당 100만 원을 지급하도록 확정됐습니다.",
+      "status": { "label": "확정", "tone": "final" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "노컷뉴스", "title": "'멸망자' 교육 사자 명예훼손 확정", "date": "2026-02-25", "url": "https://www.nocutnews.co.kr/news/6476552" }
+      ]
+    },
+    {
+      "date": "2026-05-18",
+      "kind": "denom",
+      "title": "예하성 75회 — 정동수 이단 결의",
+      "summary": "예수교대한하나님의성회(예하성)가 정동수 목사를 이단으로 결의했습니다. 예장합동·고신·합신과는 별개 교단의 판단이며, 신학적 판단으로 법원의 유죄 판단과 다릅니다.",
+      "status": { "label": "결의", "tone": "info" },
+      "denom": { "body": "예하성", "session": 75 },
+      "orgs": ["lovebaptist"],
+      "sources": [
+        { "outlet": "현대종교", "title": "2026년 교단별 이단 및 말 많은 단체 동향", "date": "2026-11-02", "url": "http://www.hdjongkyo.co.kr/news/view.html?category=42290&no=21438&section=22" }
+      ]
+    },
+    {
+      "date": "2026-05-28",
+      "kind": "denom",
+      "title": "기성 120회 — 유신진화론 이단, 빛과진리교회 경계",
+      "summary": "기독교대한성결교회(기성)가 '유신진화론 이단 규정의 건'을 긴급동의안으로 상정해 가결했습니다. 국내 교단이 유신진화론 자체를 이단으로 결의한 첫 사례입니다. 같은 총회는 빛과진리교회(김명진)에 '경계 및 참여금지'를 결의했습니다.",
+      "status": { "label": "결의", "tone": "info" },
+      "denom": { "body": "기성", "session": 120 },
+      "orgs": [],
+      "sources": [
+        { "outlet": "현대종교", "title": "2026년 교단별 이단 및 말 많은 단체 동향", "date": "2026-11-02", "url": "http://www.hdjongkyo.co.kr/news/view.html?category=42290&no=21438&section=22" }
+      ]
+    },
+    {
+      "date": "2026-06-22",
+      "kind": "court",
+      "title": "일본 최고재판소, 통일교 해산 명령 확정",
+      "summary": "도쿄지법의 해산 명령(2025. 3. 25.)을 도쿄고등재판소가 유지(2026. 3. 4.)한 데 이어 최고재판소가 확정했습니다. 헌금 피해자 1,500명 이상, 피해액 약 204억 엔을 인정한 판단으로, 민법상 불법행위를 근거로 한 종교법인 해산 확정은 일본에서 처음입니다. 일본 법원의 판단이며 국내 법적 지위와는 별개입니다.",
+      "status": { "label": "해산 확정", "tone": "final" },
+      "orgs": ["ffwpu"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "일본 최고재판소 해산 확정", "date": "2026-06-23", "url": "https://www.yna.co.kr/view/AKR20260623158400073" },
+        { "outlet": "한겨레", "title": "일본 통일교 해산 확정", "date": "2026-06-23", "url": "https://www.hani.co.kr/arti/international/japan/1264998.html" }
+      ]
+    },
+    {
+      "date": "2026-06-29",
+      "kind": "court",
+      "title": "이만희 총회장 구속기소 — 정당법 위반·업무방해",
+      "summary": "2021년 6월부터 2024년 4월까지 신도 5만 6,472명을 국민의힘 당원으로 가입시키도록 강요한 혐의 등으로 구속기소됐습니다. 공소시효(5년)가 임박한 2021년 무렵의 혐의를 우선 기소한 것으로 보도됐습니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "'국힘 가입 강요' 이만희 신천지 총회장 구속기소…시효 고려", "date": "2026-06-29", "url": "https://www.yna.co.kr/view/AKR20260629159400004" }
+      ]
+    },
+    {
+      "date": "2026-07-13",
+      "kind": "court",
+      "title": "신천지 간부 7명 포함 8명 추가 기소",
+      "summary": "이만희 총회장과 고동안 전 총무 등과 함께 간부 4명을 추가 기소했습니다. 지파별 '필라테스 프로젝트' 등으로 입당을 독려하고 당원 관리·경선 업무를 방해한 혐의입니다. 1심 진행 중입니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "이만희 정당법 위반 추가 기소", "date": "2026-07-13", "url": "https://www.yna.co.kr/view/AKR20260713160000004" }
+      ]
+    },
+    {
+      "date": "2026-08-20",
+      "kind": "response",
+      "title": "신천지, 당원 가입 물의 첫 공개 사과",
+      "summary": "신천지가 국민의힘 집단 당원 가입 문제로 첫 공개 사과를 하고 정치권과의 연계를 차단하겠다고 밝혔습니다. 교단이 문제를 공개적으로 인정한 첫 발표입니다.",
+      "status": { "label": "사과", "tone": "info" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "신천지 '국민의힘 가입 물의 사과…정치권과 연계 차단할 것'", "date": "2026-08-20", "url": "https://www.yna.co.kr/view/AKR20260820114600005" }
+      ]
+    },
+    {
+      "date": "2026-08-24",
+      "kind": "court",
+      "title": "인터콥 최바울, 배임·횡령 불구속 구공판",
+      "summary": "공덕동 부동산 저가 매각과 임대료 지급 과정의 업무상 배임·횡령 혐의로 불구속 기소됐습니다. 형사 1심은 2027. 3. 8.로 연기돼 재판이 진행 중입니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["intercop"],
+      "sources": [
+        { "outlet": "기독교포털뉴스", "title": "최바울 기소", "date": "2026-09-30", "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=21865" }
+      ]
+    },
+    {
+      "date": "2026-08-27",
+      "kind": "court",
+      "title": "통일교 한학자 등 4명, 교단 자금 105억 원 횡령 기소",
+      "summary": "2017년부터 8년간 교단 자금 105억 원을 허위 회계처리로 빼돌려 한학자 총재 내실 금고에 보관한 혐의(특정경제범죄법 위반)로 불구속 기소됐습니다. 1심 공판준비기일은 2026. 11. 12.였고 재판이 진행 중입니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["ffwpu"],
+      "sources": [
+        { "outlet": "아시아경제", "title": "한학자 등 16명 불구속 기소", "date": "2026-08-31", "url": "https://www.asiae.co.kr/article/2026083110013702658" },
+        { "outlet": "연합뉴스", "title": "통일교 자금 105억 횡령 혐의 한학자 총재, 내달 1심 재판 시작", "date": "2026-10-19", "url": "https://www.yna.co.kr/view/AKR20261019148200004" }
+      ]
+    },
+    {
+      "date": "2026-08-31",
+      "kind": "public",
+      "title": "합수본, 8개월 수사 마무리 — 32명 재판에 넘겨",
+      "summary": "합동수사본부가 최종 수사 결과를 발표했습니다. 신천지의 조직적 당원 가입 강요와 통일교의 정치인 132명에 대한 불법 후원(219차례·1억 8,900만 원 상당) 정황, 두 단체의 조세포탈·자금 횡령을 확인하고 관계자 32명을 재판에 넘겼다고 밝혔습니다. 한학자 총재 개인 금고에서 현금 약 260억 원을 압수해 추징보전 절차를 진행 중이라고 했습니다.",
+      "status": { "label": "수사 결과 발표", "tone": "info" },
+      "orgs": ["scj", "ffwpu"],
+      "sources": [
+        { "outlet": "아시아경제", "title": "한학자 등 16명 불구속 기소", "date": "2026-08-31", "url": "https://www.asiae.co.kr/article/2026083110013702658" }
+      ]
+    },
+    {
+      "date": "2026-08-31",
+      "kind": "court",
+      "title": "신천지, 조세포탈·횡령 추가 기소…구속집행정지",
+      "summary": "2016~2020년 70개 지교회 매점을 신도 명의로 위장 운영해 법인세·부가세 75억 7천만 원을 포탈한 혐의, 전 총무의 교회 자금 60억 원대 횡령 혐의로 추가 기소됐습니다. 같은 날 이만희 총회장은 건강 사유로 구속집행정지가 인용됐습니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "한겨레", "title": "신천지 조세포탈 추가 기소", "date": "2026-08-31", "url": "https://www.hani.co.kr/arti/society/society_general/1275436.html" },
+        { "outlet": "연합뉴스", "title": "'국힘 가입 강요' 이만희 신천지 총회장 4일까지 구속집행정지", "date": "2026-09-01", "url": "https://www.yna.co.kr/view/AKR20260901093400004" }
+      ]
+    },
+    {
+      "date": "2026-09-03",
+      "kind": "court",
+      "title": "다락방, 신도 건축헌금 반환 청구 첫 기일",
+      "summary": "신도 16명이 건축헌금 3,100만 원의 반환을 청구한 민사 소송의 1차 기일이 서울남부지법에서 열렸습니다. 이후 진행 상황은 확인되지 않았습니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["darakbang"],
+      "sources": [
+        { "outlet": "교회와신앙", "title": "다락방 건축헌금 반환 소송", "date": "2026-06-25", "url": "https://www.amennews.com/news/articleView.html?idxno=32353" }
+      ]
+    },
+    {
+      "date": "2026-09-15",
+      "kind": "denom",
+      "title": "예장합동 111회 — 정동수 재결의, 성경총회 이단, 하비람 위험단체",
+      "summary": "정동수 목사를 만장일치로 이단 재결의하고 관계를 금지했습니다. 성경총회(김현두)와 추종자를 이단으로 규정하고, 하비람(장길섭)은 '위험 단체'로 정해 교류를 금지했습니다(이단 규정 여부는 다음 회기로 미룸). 황규학·이은재는 '이단 옹호자'로 경계와 교류 금지를 결의했습니다.",
+      "status": { "label": "결의", "tone": "info" },
+      "denom": { "body": "예장합동", "session": 111 },
+      "orgs": ["lovebaptist"],
+      "sources": [
+        { "outlet": "주간기독신문", "title": "[제111회 총회특집/주요결의] 정동수 '이단' 재결의, 성경총회 '이단' 규정", "date": "2026-09-22", "url": "https://www.kidok.com/news/articleView.html?idxno=508839" },
+        { "outlet": "뉴스앤조이", "title": "[합동4] 사랑침례교회 정동수 목사 이단 재결의", "date": "2026-09-15", "url": "https://www.newsnjoy.or.kr/news/articleView.html?idxno=400724" }
+      ]
+    },
+    {
+      "date": "2026-09-15",
+      "kind": "denom",
+      "title": "예장합신 111회 — 기쁨의교회 이단, 손원영 이단 확정",
+      "summary": "정의호 목사와 기쁨의교회를 이단으로 최종 규정하고 모든 활동의 참여·교류를 금지했습니다. 손원영 교수는 예의주시 단계를 끝내고 이단으로 확정했으며, 전광훈 사랑제일교회와 한기총에는 '참여 및 교류 금지'를 결의했습니다.",
+      "status": { "label": "결의", "tone": "info" },
+      "denom": { "body": "예장합신", "session": 111 },
+      "orgs": ["sarangjeil"],
+      "sources": [
+        { "outlet": "기독교포털뉴스", "title": "9월 총회···정동수·정의호 '이단', 전광훈 '이단성'", "date": "2026-09-18", "url": "https://www.kportalnews.co.kr/news/articleView.html?idxno=21861" },
+        { "outlet": "현대종교", "title": "2026년 교단별 이단 및 말 많은 단체 동향", "date": "2026-11-02", "url": "http://www.hdjongkyo.co.kr/news/view.html?category=42290&no=21438&section=22" }
+      ]
+    },
+    {
+      "date": "2026-09-16",
+      "kind": "denom",
+      "title": "예장통합 111회 — 전광훈 '이단성' 결의",
+      "summary": "이단사이비대책위원회 연구보고서를 채택해 전광훈 사랑제일교회 목사에게 '이단성이 있다'고 결의했습니다. '이단 규정'과는 다른 수위입니다. 같은 총회는 레마선교회 이단 해지 결정을 유지하고, 김포큰은혜교회 '참여자제'를 해지했으며, 알파코스는 재결의가 필요 없다고 판단했습니다.",
+      "status": { "label": "결의", "tone": "info" },
+      "denom": { "body": "예장통합", "session": 111 },
+      "orgs": ["sarangjeil"],
+      "sources": [
+        { "outlet": "기독교포털뉴스", "title": "9월 총회···정동수·정의호 '이단', 전광훈 '이단성'", "date": "2026-09-18", "url": "https://www.kportalnews.co.kr/news/articleView.html?idxno=21861" },
+        { "outlet": "현대종교", "title": "2026년 교단별 이단 및 말 많은 단체 동향", "date": "2026-11-02", "url": "http://www.hdjongkyo.co.kr/news/view.html?category=42290&no=21438&section=22" }
+      ]
+    },
+    {
+      "date": "2026-09-16",
+      "kind": "response",
+      "title": "정동수, 예장합동 재결의에 반박 입장문",
+      "summary": "정동수 씨는 이번에도 당사자 소명 기회가 없었고, 결의에 정족수 문제가 없었다는 주장과 재결의 이유가 양립하지 않는다고 반박했습니다.",
+      "status": { "label": "반박", "tone": "info" },
+      "orgs": ["lovebaptist"],
+      "sources": [
+        { "outlet": "크리스천투데이", "title": "정동수 목사, 예장 합동의 이단 재결의에 반박 입장문 발표", "date": "2026-09-16", "url": "https://www.christiantoday.co.kr/news/377432" }
+      ]
+    },
+    {
+      "date": "2026-09-17",
+      "kind": "denom",
+      "title": "예장고신 76회 — 정동수 이단, 손현보 설교는 참고자료",
+      "summary": "정동수 씨의 이단 규정 청원을 만장일치로 가결하고 참여·교류를 금지했습니다. 손현보 목사 설교에 대한 고려신학대학원 교수회 연구보고서는 총회 공식 입장으로 채택하지 않고 참고 자료로만 활용하기로 했습니다.",
+      "status": { "label": "결의", "tone": "info" },
+      "denom": { "body": "예장고신", "session": 76 },
+      "orgs": ["lovebaptist"],
+      "sources": [
+        { "outlet": "기독교포털뉴스", "title": "9월 총회···정동수·정의호 '이단', 전광훈 '이단성'", "date": "2026-09-18", "url": "https://www.kportalnews.co.kr/news/articleView.html?idxno=21861" },
+        { "outlet": "현대종교", "title": "2026년 교단별 이단 및 말 많은 단체 동향", "date": "2026-11-02", "url": "http://www.hdjongkyo.co.kr/news/view.html?category=42290&no=21438&section=22" }
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "kind": "court",
+      "title": "법원, 정명석·JMS에 피해자 3명 배상 명령",
+      "summary": "대전지법 제12민사부가 성폭력 피해자 3명에게 정명석과 교단이 공동으로 2억 5,000만 원, 8,000만 원, 4,000만 원과 이자를 지급하라고 판결했습니다. 1심이며 항소 여부는 확인되지 않았습니다.",
+      "status": { "label": "1심", "tone": "pending" },
+      "orgs": ["jms"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "정명석·JMS 교단, 성폭행 피해자들에게 3억 7천 배상해야", "date": "2026-10-08", "url": "https://www.yna.co.kr/view/AKR20261008071400063" }
+      ]
+    },
+    {
+      "date": "2026-10-13",
+      "kind": "court",
+      "title": "통일교 한학자, 항소심 첫 공판 — 혐의 부인",
+      "summary": "정치자금법·청탁금지법 위반 등으로 1심에서 총 징역 2년을 선고받은 한학자 총재의 항소심 첫 공판이 서울고법에서 열렸습니다. 혐의를 부인했고 보석 심문 결과는 확인되지 않았습니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["ffwpu"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "정교유착 통일교 한학자, 2심서도 혐의 부인", "date": "2026-10-13", "url": "https://www.yna.co.kr/view/AKR20261013176400004" }
+      ]
+    },
+    {
+      "date": "2026-10-19",
+      "kind": "court",
+      "title": "정명석 별건 1심 징역 33년 — 항소",
+      "summary": "2018~2022년 여신도 16명을 80여 차례 성폭행·추행한 별건에서 대전지법이 징역 33년(검찰 구형 27년보다 6년 높음)과 신상공개·취업제한 10년, 전자장치 15년을 선고했습니다. 10. 23. 항소장이 제출돼 항소심에 계류 중이며 확정되지 않았습니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["jms"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "정명석 별건 1심 징역 33년", "date": "2026-10-19", "url": "https://www.yna.co.kr/view/AKR20261019085552063" },
+        { "outlet": "연합뉴스", "title": "정명석, 징역 33년 1심에 불복해 항소", "date": "2026-10-25", "url": "https://www.yna.co.kr/view/AKR20261025030400063" }
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "court",
+      "title": "하나님의교회 하남 감일지구, 건물 철거·토지 반환 1심",
+      "summary": "LH가 낸 토지인도소송에서 법원이 건물 철거와 토지 반환을 명령하고 교회 측 반소는 각하했습니다. LH가 정산금 약 63억 1,000만 원을 지급하는 내용으로, 1심이며 항소 여부는 확인되지 않았습니다.",
+      "status": { "label": "1심", "tone": "pending" },
+      "orgs": ["wmscog"],
+      "sources": [
+        { "outlet": "기독일보", "title": "하남 감일지구 토지인도 1심", "date": "2026-11-03", "url": "https://www.christiandaily.co.kr/news/166596" },
+        { "outlet": "데일리굿뉴스", "title": "하나님의교회 판결·교세", "date": "2026-11-04", "url": "https://www.goodnews1.com/news/articleView.html?idxno=465812" }
+      ]
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "court",
+      "title": "이만희 총회장 첫 공판 — 혐의 부인",
+      "summary": "서울중앙지법 형사합의27부의 첫 공판에서 이만희 총회장이 혐의를 부인했습니다. 다음 기일은 2027. 1. 18.입니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "YTN", "title": "'신도 국힘 당원 가입 강제' 신천지 이만희 첫 공판", "date": "2026-11-02", "url": "https://www.ytn.co.kr/_ln/0103_202611021021342822" }
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "kind": "court",
+      "title": "인터콥, 탈퇴 선교사 후원금 반환 민사 2차 변론",
+      "summary": "탈퇴 선교사 22명이 후원금·적립기금 1억 7,000만 원의 반환을 청구한 민사 소송의 2차 변론이 열렸습니다. 근거 규정과 장부가 없다는 점이 쟁점이 됐고, 차기 변론은 2027. 1. 7.입니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["intercop"],
+      "sources": [
+        { "outlet": "기독교포털뉴스", "title": "탈퇴 선교사 1.7억 반환 소송 2차 변론 — 인터콥 '근거 규정·장부 부재'로 난항", "date": "2026-11-18", "url": "http://www.kportalnews.co.kr/news/articleView.html?idxno=21892" }
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "kind": "court",
+      "title": "영체마을 전 수행자 고소 — 경찰 수사 착수",
+      "summary": "MBC 〈스트레이트〉 보도 뒤 전 수행자들이 사기·강제추행·폭행 혐의로 고소해 경찰이 수사에 착수했습니다. 혐의는 모두 미확정이며 이혜라 씨는 부인하고 있습니다.",
+      "status": { "label": "수사 중", "tone": "pending" },
+      "orgs": ["yeongche"],
+      "sources": [
+        { "outlet": "MBC 〈스트레이트〉", "title": "신이 된 여자‥지리산 '영체님'의 실체", "date": "2026-11-22", "url": "https://imnews.imbc.com/replay/straight/6867660_28993.html" },
+        { "outlet": "뉴시스", "title": "\"치유된다\"…하룻밤 수천만원·머리카락 300만원 '영체마을'", "date": "2026-11-24", "url": "https://www.newsis.com/view/NISX20261124_0003880878" }
+      ]
+    },
+    {
+      "date": "2026-11-24",
+      "kind": "public",
+      "title": "국무회의, 사이비 종교단체 해산 '실효적 조치' 검토 지시",
+      "summary": "이 대통령이 국무회의에서 \"종교활동을 빙자해 범죄 행위나 불법 행위를 자행하는 사이비 종교단체에 대한 해산 절차\"의 실효적 조치를 검토할 때가 됐다고 말하고, 문체부에 그동안의 검토 내용과 계획을 보고하라고 지시했습니다. 특정 단체를 명시하지 않았고, 어떤 행정 처분도 확정된 것이 아닙니다.",
+      "status": { "label": "검토 지시", "tone": "info" },
+      "orgs": [],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "이 대통령 \"종교활동 빙자 불법행위…실효적 조치 검토해야\"", "date": "2026-11-24", "url": "https://www.yna.co.kr/view/AKR20261124068200001" }
+      ]
+    },
+    {
+      "date": "2026-11-27",
+      "kind": "court",
+      "title": "정동수, 예장합동 상대 무효확인 소송 1심 패소",
+      "summary": "2025년 제110회 총회 이단 결의의 무효확인과 손해배상 1억 원을 청구한 소송에서 1심 원고 패소 판결이 나온 것으로 보도됐습니다. 판결문 전문과 상소 여부는 확인되지 않았고, 정족수 논란 뒤 111회 총회가 재결의한 것은 별개입니다.",
+      "status": { "label": "1심", "tone": "pending" },
+      "orgs": ["lovebaptist"],
+      "sources": [
+        { "outlet": "교회와신앙", "title": "정동수, 예장합동교단 상대로 한 민사소송에서 패소", "date": "2026-11-29", "url": "https://www.amennews.com/news/articleView.html?idxno=32929" }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "court",
+      "title": "이만희 총회장 보석 허가 — 불구속 1심",
+      "summary": "서울중앙지법이 보증금 500만 원과 주거 제한, 전자장치 부착을 조건으로 보석을 허가해 이만희 총회장이 석방됐습니다. 1심은 불구속으로 진행됩니다.",
+      "status": { "label": "재판 중", "tone": "pending" },
+      "orgs": ["scj"],
+      "sources": [
+        { "outlet": "연합뉴스", "title": "신천지 이만희 총회장 보석 석방…보증금 500만 원·전자발찌(종합)", "date": "2026-12-02", "url": "https://www.yna.co.kr/view/AKR20261202033351004" },
+        { "outlet": "KBS", "title": "신천지 이만희 총회장 보석 인용…주거 제한·전자장치 부착", "date": "2026-12-02", "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8727959" }
+      ]
+    }
+  ]
+}
