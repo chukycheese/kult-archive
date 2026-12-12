@@ -450,7 +450,7 @@ test("거점: 대표 좌표 검산(과천·금산·여주·나주)", () => {
 test("거점 필터: 흐름·계통·종류", () => {
   const lookup = byId;
   const kinds = C.filterLocations(locations.features, lookup, { kind: "역사적 거점" });
-  assert.deepEqual(kinds.map((f) => f.properties.id).sort(), ["agadongsan", "damission-hq", "scj-jangmak"]);
+  assert.deepEqual(kinds.map((f) => f.properties.id).sort(), ["agadongsan", "choetaemin-daesa", "choetaemin-seonhwa", "damission-hq", "odaeyang-namsa", "scj-jangmak"]);
   const guwon = C.filterLocations(locations.features, lookup, { stream: "guwonpa" });
   assert.deepEqual(guwon.map((f) => f.properties.orgId).sort(), ["gbcc", "gnl", "lwm"]);
   const nonChristian = C.filterLocations(locations.features, lookup, { tradition: "비기독교" });
@@ -459,10 +459,10 @@ test("거점 필터: 흐름·계통·종류", () => {
   assert.deepEqual(gi.map((f) => f.properties.id), ["danworld-hq"], "단월드 본사");
 });
 
-test("거점: 좌표를 넣지 않은 단체는 사유를 밝힌 5곳뿐", () => {
+test("거점: 좌표를 넣지 않은 단체는 안산 Y교회 1곳(사유 기재)", () => {
   const pinned = new Set(locations.features.map((f) => f.properties.orgId));
   const missing = [...orgs.orgs, ...orgs.appendix].filter((o) => !pinned.has(o.id)).map((o) => o.id).sort();
-  assert.deepEqual(missing, ["ansany", "bayside", "choetaemin", "jeonneung", "odaeyang"]);
+  assert.deepEqual(missing, ["ansany"]);
   assert.ok(pinned.size >= 28, "거점이 있는 단체 " + pinned.size);
 });
 
@@ -1678,5 +1678,77 @@ test("타임라인: 결의 항목은 rulings.denomRulings와 회기·날짜가 �
   for (const it of denom) {
     const hit = rulings.denomRulings.items.some((r) => r.body === it.denom.body && r.session === it.denom.session && r.date === it.date);
     assert.ok(hit, `${it.denom.body} 제${it.denom.session}회 ${it.date}`);
+  }
+});
+
+/* ---------- 부록 기관의 포교·접근 수법 ---------- */
+test("부록 수법: 기관 41곳 전부에 접근 창구·수법 설명·근거 등급이 있다", () => {
+  const cov = C.frontTacticsCoverage(fronts);
+  assert.equal(cov.total, fronts.groups.length);
+  assert.equal(cov.covered, cov.total, "수법이 없는 기관 " + (cov.total - cov.covered));
+  assert.equal(cov.channelsUsed, fronts.tacticsMeta.channels.length);
+  for (const g of fronts.groups) {
+    assert.ok(Array.isArray(g.tactics.channels) && g.tactics.channels.length, `${g.id} 창구 없음`);
+    assert.ok(Array.isArray(g.tactics.routes), `${g.id} 경로 목록`);
+    assert.ok(g.tactics.intro.length >= 40, `${g.id} 설명 ${g.tactics.intro.length}자`);
+    assert.ok(["A", "B", "C", "D"].includes(g.tactics.evidence), `${g.id} 근거 등급`);
+    assert.ok(!/https?:\/\//.test(g.tactics.intro), `${g.id} 본문에 직접 URL`);
+  }
+});
+
+test("부록 수법: 창구 id는 정의된 8종 안에 있고 모두 쓰인다", () => {
+  const ids = fronts.tacticsMeta.channels.map((c) => c.id);
+  assert.equal(new Set(ids).size, ids.length, "창구 id 중복");
+  const used = new Set();
+  for (const g of fronts.groups) for (const c of g.tactics.channels) used.add(c);
+  assert.equal(used.size, ids.length, "미사용 창구 " + ids.filter((i) => !used.has(i)).join(","));
+  for (const id of used) assert.ok(ids.includes(id), id);
+});
+
+test("부록 수법: 경로 참조는 tactics.json 경로만 쓴다", () => {
+  const routeIds = new Set(tactics.routes.map((r) => r.id));
+  for (const g of fronts.groups) {
+    for (const r of g.tactics.routes) assert.ok(routeIds.has(r), `${g.id}:${r}`);
+  }
+});
+
+test("부록 수법: 창구별 집계는 실제 기관 수와 같고 예시는 그 창구 기관이다", () => {
+  const summary = C.frontChannelSummary(fronts, 2);
+  assert.equal(summary.length, fronts.tacticsMeta.channels.length);
+  const total = summary.reduce((n, c) => n + c.count, 0);
+  const manual = fronts.groups.reduce((n, g) => n + g.tactics.channels.length, 0);
+  assert.equal(total, manual);
+  for (const c of summary) {
+    assert.ok(c.count >= 1, `${c.id} 0곳`);
+    assert.ok(c.examples.length <= 2);
+    for (const name of c.examples) {
+      const g = fronts.groups.find((x) => x.name === name);
+      assert.ok(g && g.tactics.channels.includes(c.id), `${c.id} 예시 ${name}`);
+    }
+  }
+});
+
+test("부록 수법: 창구 필터는 그 창구 기관만 남긴다", () => {
+  const campus = C.filterFrontGroups(fronts.groups, { channel: "campus" });
+  assert.ok(campus.length > 0);
+  assert.ok(campus.every((g) => g.tactics.channels.includes("campus")));
+  assert.equal(C.filterFrontGroups(fronts.groups, { channel: "all" }).length, fronts.groups.length);
+  assert.equal(C.filterFrontGroups(fronts.groups, { channel: "nope" }).length, 0);
+  const both = C.filterFrontGroups(fronts.groups, { channel: "doctrine", link: "offshoot" });
+  assert.ok(both.length >= 5);
+  assert.ok(both.every((g) => g.relation === "offshoot" && g.tactics.channels.includes("doctrine")));
+});
+
+test("부록 수법: 기관 상세 lookup은 미확인 id에 null을 준다", () => {
+  const hit = C.frontTacticsOf(fronts, "hwpl");
+  assert.equal(hit.group.id, "hwpl");
+  assert.ok(hit.tactics.channels.includes("event"));
+  assert.equal(C.frontTacticsOf(fronts, "없는-기관"), null);
+});
+
+test("부록 수법: 기업·언론은 포교 접점이 아님을 본문에 밝힌다", () => {
+  for (const id of ["ilhwa", "segye", "stb", "hj-hospital"]) {
+    const g = fronts.groups.find((x) => x.id === id);
+    assert.ok(/접점|창구/.test(g.tactics.intro), `${id} — 접점 여부 서술 없음`);
   }
 });

@@ -163,6 +163,7 @@ export async function loadData() {
     symbols: symbols.symbols || [],
     fronts: fronts.groups || [],
     linkTypes: fronts.linkTypes || [],
+    frontChannels: (fronts.tacticsMeta && fronts.tacticsMeta.channels) || [],
     locations: locations.features || [],
     tactics: tacticsByGroup.groups || [],
     scenarios: scenarios.scenarios || [],
@@ -671,6 +672,8 @@ export function llmsStats(data) {
     nodes: data.nodes.length,
     streams: data.streams.length,
     fronts: data.fronts.length,
+    frontChannels: (data.frontChannels || []).length,
+    frontTactics: data.fronts.filter((f) => f.tactics && f.tactics.intro).length,
     places: data.locations.length,
     placeOrgs: new Set(data.locations.map((f) => f.properties.orgId)).size,
     signals: data.tactics.reduce((n, g) => n + (g.signatures || []).length, 0),
@@ -691,7 +694,7 @@ export function llmsStats(data) {
 
 /** llms.txt 의 데이터 링크 — 파일이 실제로 있는 것만 넣는다(validate 가 대조). */
 export const LLMS_DATA_FILES = [
-  ["data/orgs.json", (s) => `단체 ${s.orgs}곳의 정식명·별칭·요약·교리·교단 결의·사건·출처 — 화면 카드와 같은 원본(updated 포함)`],  ["data/front-groups.json", (s) => `위장·유관 기관 ${s.fronts}곳과 모체 단체·관계 유형 — 포교 거점으로 쓰인 이름의 대조표`],
+  ["data/orgs.json", (s) => `단체 ${s.orgs}곳의 정식명·별칭·요약·교리·교단 결의·사건·출처 — 화면 카드와 같은 원본(updated 포함)`],  ["data/front-groups.json", (s) => `위장·유관 기관 ${s.fronts}곳의 모체 단체·관계 유형·접근 창구 ${s.frontChannels}종과 기관별 포교·접근 수법`],
   ["data/tactics-by-group.json", (s) => `단체별 포교 접근과 그 단체에서만 확인된 감별 신호 ${s.signals}건 — 근거 등급(A~D)과 출처 포함`],
   ["data/symbols.json", (s) => `표식 구조 도식 ${s.orgs}곳 — 도형·색·의미·현장 표기. 공식 로고·등록상표는 복제하지 않음`],
   ["data/locations.geojson", (s) => `공개된 공식 본부·연수원 좌표 ${s.places}곳 (GeoJSON, Point)`],
@@ -722,7 +725,8 @@ export function llmsTxt(data) {
     "",
     `- 단체 ${s.orgs}곳 — 단체마다 요약·교리·교단 결의·사건·출처를 담은 정적 페이지 ${SITE}/org/<id>/`,
     `- 계보 ${s.nodes}노드 · 흐름 ${s.streams}개 — 신비주의 계열부터 2020년대까지 이어지는 계보도`,
-    `- 위장·유관 도감 ${s.fronts}곳 — 모체 단체와의 관계 유형을 공적 근거로 붙인 목록`,
+    `- 위장·유관 도감 ${s.fronts}곳 — 모체 단체와의 관계 유형을 공적 근거로 붙이고, 기관마다 접근 창구·포교 수법을 적은 목록`,
+    `- 부록 기관 접근 창구 ${s.frontChannels}종 — 봉사·행사·강좌·진학·기업·언론·교계·교리로 나눈 자리별 접근 방식(기관 ${s.frontTactics}곳)`,
     `- 거점 ${s.places}곳(단체 ${s.placeOrgs}곳) — 공개된 공식 본부·연수원 좌표`,
     `- 감별 신호 ${s.signals}건 — 단체에서만 확인된 포교 접근 신호, 근거 등급 포함`,
     `- 포교 시나리오 ${s.scenarios}개 경로 · ${s.scenarioSteps}단계 — 단계별 접근 신호와 대응(계속/선 긋기) 훈련, 감별용`,

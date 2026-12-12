@@ -344,6 +344,56 @@
     });
   }
 
+  function frontChannelsOf(group) {
+    return (group && group.tactics && Array.isArray(group.tactics.channels)) ? group.tactics.channels : [];
+  }
+
+  function frontChannelCounts(groups) {
+    var counts = {};
+    (groups || []).forEach(function (g) {
+      frontChannelsOf(g).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+    });
+    return counts;
+  }
+
+  /* 창구별 기관 수와 예시 이름 — 포교 수법 탭의 '부록 기관 창구' 블록에 쓴다. */
+  function frontChannelSummary(fronts, limit) {
+    var meta = (fronts && fronts.tacticsMeta) || {};
+    var groups = (fronts && fronts.groups) || [];
+    var counts = frontChannelCounts(groups);
+    var cap = limit || 3;
+    return (meta.channels || []).map(function (c) {
+      return {
+        id: c.id,
+        label: c.label,
+        icon: c.icon,
+        desc: c.desc,
+        count: counts[c.id] || 0,
+        examples: groups.filter(function (g) { return frontChannelsOf(g).indexOf(c.id) !== -1; })
+          .slice(0, cap).map(function (g) { return g.name; })
+      };
+    });
+  }
+
+  function frontTacticsCoverage(fronts) {
+    var groups = (fronts && fronts.groups) || [];
+    var withTactics = groups.filter(function (g) { return g.tactics && g.tactics.intro; });
+    var channels = frontChannelCounts(groups);
+    return {
+      total: groups.length,
+      covered: withTactics.length,
+      channelsUsed: Object.keys(channels).length
+    };
+  }
+
+  function frontTacticsOf(fronts, id) {
+    var groups = (fronts && fronts.groups) || [];
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i].id === id) return { group: groups[i], tactics: groups[i].tactics || null };
+    }
+    return null;
+  }
+
   function frontHaystack(group, org) {
     var parts = [group.name, group.nameEn, group.surface, group.link, group.certainty];
     if (Array.isArray(group.aliases)) parts = parts.concat(group.aliases);
@@ -377,6 +427,7 @@
       if (opts.field && opts.field !== "all" && g.field !== opts.field) return false;
       if (opts.org && opts.org !== "all" && g.orgId !== opts.org) return false;
       if (opts.link && opts.link !== "all" && g.relation !== opts.link) return false;
+      if (opts.channel && opts.channel !== "all" && frontChannelsOf(g).indexOf(opts.channel) === -1) return false;
       if (opts.q && !matchesText(frontHaystack(g, lookup[g.orgId]), opts.q)) return false;
       return true;
     });
@@ -707,6 +758,11 @@
     countCases: countCases,
     matchesText: matchesText,
     frontHaystack: frontHaystack,
+    frontChannelsOf: frontChannelsOf,
+    frontChannelCounts: frontChannelCounts,
+    frontChannelSummary: frontChannelSummary,
+    frontTacticsCoverage: frontTacticsCoverage,
+    frontTacticsOf: frontTacticsOf,
     frontRelevance: frontRelevance,
     filterFrontGroups: filterFrontGroups,
     allSources: allSources,

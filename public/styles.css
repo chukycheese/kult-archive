@@ -1103,3 +1103,33 @@ dialog#detail::backdrop { background: rgba(4, 6, 9, .78); backdrop-filter: blur(
   .sc-ending { padding: 16px 14px; }
   .scenario-actions .quiz-next { flex: 1 1 100%; box-sizing: border-box; }
 }
+
+/* ---------- 부록 기관의 접근 창구 (도감 카드 · 상세 · 포교 수법) ---------- */
+.front-top { flex-wrap: wrap; gap: 6px; }
+.chip-chan { color: var(--brass); border-color: var(--brass-soft); background: transparent; }
+.chip-route { color: var(--muted); }
+.ft-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; align-items: center; }
+.ft-ev { white-space: nowrap; }
+.ft-intro { margin: 0 0 8px; font-size: 12.8px; color: var(--ink-dim); }
+.ft-note { margin: 0 0 8px; font-size: 11.8px; color: var(--muted); }
+.ft-link { margin: 10px 0 0; font-size: 12.2px; color: var(--muted); }
+.ft-link strong { color: var(--ink-dim); }
+.block-lede { margin: -2px 0 12px; font-size: 12.6px; color: var(--muted); line-height: 1.7; }
+.fchan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 10px; }
+.fchan {
+  all: unset; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; min-width: 0;
+  border: 1px solid var(--line); background: var(--surface); padding: 12px 14px;
+  transition: border-color .15s;
+}
+.fchan:hover, .fchan:focus-visible { border-color: var(--brass-soft); }
+.fchan:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.fchan-ic { font-size: 16px; line-height: 1.3; filter: saturate(.7); }
+.fchan-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fchan-body strong { font-size: 13px; color: var(--ink); font-weight: 600; }
+.fchan-body .n { font-family: var(--f-mono); font-size: 10.5px; color: var(--brass); font-weight: 500; }
+.fchan-desc { font-size: 11.6px; color: var(--muted); line-height: 1.6; }
+.fchan-ex { font-size: 10.8px; color: #6d7784; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .fchan-grid { grid-template-columns: minmax(0, 1fr); }
+}
