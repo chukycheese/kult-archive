@@ -1252,6 +1252,31 @@ test("index.html: org-index 블록이 데이터와 같고 디스크와 동기", 
   assert.equal((html.match(/<!-- org-index:start -->/g) || []).length, 1);
 });
 
+test("index.html: count 마커가 데이터가 센 값과 같고 디스크와 동기", async () => {
+  const values = BP.countValues(pageData);
+  const html = await readFile(join(ROOT, "public/index.html"), "utf8");
+  const hits = [...html.matchAll(BP.COUNT_RE)].map((m) => ({ key: m[1], value: m[2] }));
+  assert.equal(hits.length > 0, true, "count 마커가 없다");
+  for (const key of BP.REQUIRED_COUNT_KEYS) {
+    assert.ok(hits.some((h) => h.key === key), `count 마커 누락: ${key}`);
+  }
+  for (const h of hits) {
+    assert.ok(h.key in values, `모르는 count 키: ${h.key}`);
+    assert.equal(h.value, values[h.key], `${h.key} 마커가 데이터와 다름 — npm run build`);
+  }
+  const rebuilt = BP.withCounts(html, values);
+  assert.equal(rebuilt.html, html, "count 마커가 디스크와 다름 — npm run build");
+  assert.equal(values.orgs, String(pageData.orgs.length), "단체 수는 orgs.json 길이");
+});
+
+test("count 마커: 값이 바뀌면 따라가고, 모르는 키는 build가 거절한다", () => {
+  const values = BP.countValues(pageData);
+  const tpl = "<b id=\"archive-sub\">단체 <!--count:orgs-->999<!--/count:orgs--></b>";
+  assert.equal(BP.withCounts(tpl, values).html, `<b id="archive-sub">단체 <!--count:orgs-->${pageData.orgs.length}<!--/count:orgs--></b>`);
+  const unknown = BP.withCounts("<!--count:nope-->1<!--/count:nope-->", values);
+  assert.deepEqual(unknown.unknown, ["nope"], "모르는 키는 알려 준다 — build가 실패");
+});
+
 test("카드: app.js cardHtml이 /org/<id>/ 앵커를 만들고 role=button을 쓰지 않는다", async () => {
   const app = await readFile(join(ROOT, "public/app.js"), "utf8");
   assert.match(app, /class="card" href="\/org\/' \+ esc\(item\.id\) \+ '\/"/);
