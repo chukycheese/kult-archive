@@ -654,7 +654,13 @@
       <p>'이단'은 교단의 신학적 판단, '유죄'는 법원의 확정 판결입니다. 두 표를 나눠 놓은 이유입니다.</p>
     </div>
 
-    <h3 class="block-title">① 교단별 규정 매트릭스</h3>
+    <h3 class="block-title">① 최근 동향 타임라인 <span class="mini" id="timeline-range"></span></h3>
+    <p class="matrix-hint" id="timeline-intro"></p>
+    <div class="filter-chips" id="timeline-chips" role="group" aria-label="동향 구분 필터"></div>
+    <ol class="timeline" id="timeline"></ol>
+    <div class="notes-box" id="timeline-note"></div>
+
+    <h3 class="block-title">② 교단별 규정 매트릭스</h3>
     <div class="legend levels" id="level-legend"></div>
     <p class="matrix-hint">교단 7곳 · 표는 좌우로 넘겨 볼 수 있습니다</p>
     <div class="matrix-scroll">
@@ -665,12 +671,12 @@
     <div class="matrix-note" id="matrix-note"></div>
     <div class="notes-box" id="ruling-notes"></div>
 
-    <h3 class="block-title">② 2026년 정기총회 결의 <span class="mini">회기 · 문구 · 출처</span></h3>
+    <h3 class="block-title">③ 2026년 정기총회 결의 <span class="mini">회기 · 문구 · 출처</span></h3>
     <p class="matrix-hint">2026년 5~9월 각 교단 정기총회가 보고받은 이단·사이비 관련 결의입니다. 카드가 없는 대상도 함께 적었습니다.</p>
     <div class="denom-list" id="denom-list"></div>
     <div class="notes-box" id="denom-notes"></div>
 
-    <h3 class="block-title">③ 형사·민사 판결 타임라인</h3>
+    <h3 class="block-title">④ 형사·민사 판결 타임라인</h3>
     <div class="filter-chips" id="court-chips" role="group" aria-label="판결 종류 필터">
       <button type="button" data-court="all" aria-pressed="true">전체</button>
       <button type="button" data-court="final" aria-pressed="false">확정 판결</button>
@@ -679,7 +685,7 @@
     </div>
     <div class="ruling-lists" id="ruling-lists"></div>
 
-    <h3 class="block-title">④ 연표</h3>
+    <h3 class="block-title">⑤ 연표</h3>
     <ol class="milestones" id="milestones"></ol>
   </section>
 

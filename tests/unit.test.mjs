@@ -1620,3 +1620,63 @@ test("첫 화면: 기록 기준일 두 곳이 데이터 updated로 치환된다"
     `<a><!-- updated:start -->${label}<!-- updated:end --></a>`);
   assert.throws(() => BP.withUpdated("<!-- updated:start -->x", label));
 });
+
+/* ---------- 최근 동향 타임라인 ---------- */
+const timeline = await read("public/data/timeline.json");
+
+test("타임라인: 날짜 내림차순 — 같은 날은 제목 가나다순", () => {
+  const rows = [
+    { date: "2026-09-16", title: "나" },
+    { date: "2026-11-24", title: "가" },
+    { date: "2026-09-16", title: "가" }
+  ];
+  const out = C.timelineSort(rows);
+  assert.deepEqual(out.map((r) => r.date + " " + r.title), ["2026-11-24 가", "2026-09-16 가", "2026-09-16 나"]);
+  assert.deepEqual(rows.map((r) => r.date), ["2026-09-16", "2026-11-24", "2026-09-16"], "원본은 그대로");
+});
+
+test("타임라인: 구분 필터와 구분별 건수 — 'all'은 전체", () => {
+  const items = [
+    { date: "2026-01-02", kind: "court", title: "a" },
+    { date: "2026-03-02", kind: "denom", title: "b" },
+    { date: "2026-02-02", kind: "court", title: "c" }
+  ];
+  assert.equal(C.timelineFilter(items, "all").length, 3);
+  assert.deepEqual(C.timelineFilter(items, "court").map((i) => i.title), ["c", "a"]);
+  assert.deepEqual(C.timelineFilter(items, "denom").map((i) => i.title), ["b"]);
+  assert.deepEqual({ ...C.timelineCounts(items) }, { all: 3, court: 2, denom: 1 });
+  assert.deepEqual({ ...C.timelineCounts([]) }, { all: 0 });
+});
+
+test("타임라인 데이터: 구분·단체·출처가 실재하고 정렬이 유지된다", () => {
+  const kindIds = new Set(timeline.kinds.map((k) => k.id));
+  assert.ok(timeline.items.length >= 20, "항목 20건 이상");
+  const dates = C.timelineSort(timeline.items).map((it) => it.date);
+  assert.deepEqual(timeline.items.map((it) => it.date).slice().sort().reverse(), dates, "데이터 자체가 날짜 내림차순");
+  for (const it of timeline.items) {
+    assert.ok(kindIds.has(it.kind), `구분 ${it.kind}`);
+    assert.ok(it.orgs.every((id) => byId[id]), `단체 ${it.orgs.join(",")}`);
+    assert.ok(it.sources.length >= 1, `출처 ${it.title}`);
+    assert.ok(it.sources.every((s) => /^https?:\/\//.test(s.url)), `출처 URL ${it.title}`);
+  }
+  const kinds = C.timelineCounts(timeline.items);
+  for (const k of kindIds) assert.ok(kinds[k] >= 1, `구분 ${k} 항목 없음`);
+});
+
+test("타임라인 데이터: 미확정 항목은 '재판 중'·'수사 중' 표기를 유지한다", () => {
+  const open = timeline.items.filter((it) => it.status.tone === "pending");
+  assert.ok(open.length >= 10, String(open.length));
+  assert.ok(open.every((it) => ["재판 중", "수사 중", "1심", "항소심"].includes(it.status.label)), "미확정 표기");
+  const finals = timeline.items.filter((it) => it.status.tone === "final");
+  assert.ok(finals.every((it) => it.kind === "court"), "확정 표기는 법원 판결에만");
+  assert.ok(timeline.items.filter((it) => it.kind === "denom").every((it) => it.status.tone !== "final"), "교단 결의는 확정 아님");
+});
+
+test("타임라인: 결의 항목은 rulings.denomRulings와 회기·날짜가 같다", () => {
+  const denom = timeline.items.filter((it) => it.kind === "denom");
+  assert.equal(denom.length, new Set(denom.map((it) => it.denom.body + it.denom.session)).size, "교단·회기 중복 없음");
+  for (const it of denom) {
+    const hit = rulings.denomRulings.items.some((r) => r.body === it.denom.body && r.session === it.denom.session && r.date === it.date);
+    assert.ok(hit, `${it.denom.body} 제${it.denom.session}회 ${it.date}`);
+  }
+});

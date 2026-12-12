@@ -661,6 +661,25 @@
     return out;
   }
 
+  /* 최근 동향 타임라인 — 날짜 내림차순, 구분 필터, 구분별 건수 */
+  function timelineSort(items) {
+    return (items || []).slice().sort(function (a, b) {
+      return String(b.date).localeCompare(String(a.date)) ||
+        String(a.title).localeCompare(String(b.title), "ko");
+    });
+  }
+  function timelineFilter(items, kind) {
+    var list = kind && kind !== "all"
+      ? (items || []).filter(function (it) { return it.kind === kind; })
+      : (items || []);
+    return timelineSort(list);
+  }
+  function timelineCounts(items) {
+    var out = { all: (items || []).length };
+    (items || []).forEach(function (it) { out[it.kind] = (out[it.kind] || 0) + 1; });
+    return out;
+  }
+
   return {
     LEVEL_ORDER: LEVEL_ORDER,
     chosung: chosung,
@@ -715,6 +734,9 @@
     scenarioFlags: scenarioFlags,
     scenarioWalk: scenarioWalk,
     scenarioRoutesOf: scenarioRoutesOf,
-    scenarioSignalRefs: scenarioSignalRefs
+    scenarioSignalRefs: scenarioSignalRefs,
+    timelineSort: timelineSort,
+    timelineFilter: timelineFilter,
+    timelineCounts: timelineCounts
   };
 });
