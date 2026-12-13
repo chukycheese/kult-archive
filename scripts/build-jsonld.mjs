@@ -241,7 +241,7 @@ export function faqItemsOf(org) {
     statusA = `기독교 교단 결의는 수록되어 있지 않습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 이 아카이브에서는 '이단' 표기를 쓰지 않습니다.`;
   } else {
     statusQ = `${short}에 확인된 교단 결의가 있나요?`;
-    statusA = `확인된 교단 결의는 없습니다. ${short}에 대한 기록은 관련 사건·판결 기록과 공적 출처 ${sources}건으로 정리되어 있습니다.`;
+    statusA = `확인된 교단 결의는 없습니다. ${short}에 대한 기록은 관련 형사 사건·수사 기록과 공적 출처 ${sources}건으로 정리되어 있습니다.`;
   }
 
   const doctrine = (org.doctrine || []).filter(Boolean);
@@ -251,7 +251,7 @@ export function faqItemsOf(org) {
 
   let recordA;
   if (cases.length) {
-    const fin = cases.filter((c) => c.state === "확정" || c.state === "해산확정").length;
+    const fin = cases.filter((c) => c.state === "확정").length;
     const open = cases.filter((c) => c.open === true).length;
     const first = cases.filter((c) => c.state === "1심" && c.open !== true).length;
     const bits = [];
@@ -260,23 +260,23 @@ export function faqItemsOf(org) {
     if (first) bits.push(`1심 선고 ${first}건`);
     const otherStates = new Map();
     for (const c of cases) {
-      if (c.state === "확정" || c.state === "해산확정" || c.open === true || c.state === "1심") continue;
+      if (c.state === "확정" || c.open === true || c.state === "1심") continue;
       otherStates.set(c.state, (otherStates.get(c.state) || 0) + 1);
     }
     for (const [state, n] of otherStates) bits.push(`${state} ${n}건`);
     const lead = bits.length
-      ? `${bits.join(", ")}을 포함해 모두 ${cases.length}건의 사건·판결 기록이 있습니다.`
-      : `${cases.length}건의 사건·판결 기록이 있습니다.`;
-    const finals = cases.filter((c) => c.state === "확정" || c.state === "해산확정").slice(0, 2);
+      ? `${bits.join(", ")}을 포함해 모두 ${cases.length}건의 형사 사건·수사 기록이 있습니다.`
+      : `${cases.length}건의 형사 사건·수사 기록이 있습니다.`;
+    const finals = cases.filter((c) => c.state === "확정").slice(0, 2);
     const finText = finals.length
       ? `확정 기록으로는 ${finals.map((c) => c.title).join("; ")}${finals.length < fin ? " 등이" : "가"} 있습니다.`
       : "";
     recordA = [lead, finText, open ? "재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다." : ""]
       .filter(Boolean).join(" ");
   } else if (nonChristian) {
-    recordA = `사건·판결 기록이 없습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 기록은 공적 출처 ${sources}건으로 정리되어 있습니다.`;
+    recordA = `형사 사건·수사 기록이 없습니다. ${short}${topicParticle(short)} 비기독교 신흥종교로 분류되며, 기록은 공적 출처 ${sources}건으로 정리되어 있습니다.`;
   } else {
-    recordA = `사건·판결 기록이 없습니다. 공적 출처 ${sources}건으로 기록을 정리했습니다.`;
+    recordA = `형사 사건·수사 기록이 없습니다. 공적 출처 ${sources}건으로 기록을 정리했습니다.`;
   }
 
   return [

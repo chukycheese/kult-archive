@@ -70,7 +70,9 @@ if (orgs) {
   const streams = new Set((lineage?.streams || []).map((s) => s.id));
   const levels = new Set((rulings?.levels || []).map((l) => l.id));
   const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총", "기독교하나님의성회", "예하성"]);
-  const states = new Set(["확정", "1심", "진행중", "기소", "무죄", "불기소", "민사", "해산확정", "미규명", "수사", "종결", "공소기각"]);
+  /* cases[].state — 법원 형사판결·수사기관 수사의 진행 단계만 쓴다(이슈 #49).
+     민사·행정 판결은 cases에 넣지 않고, 판결 매트릭스(rulings.json)·timeline에 적는다. */
+  const states = new Set(["수사", "진행중", "1심", "항소심", "확정", "불기소", "공소기각"]);
   const traditions = new Set(["기독교", "비기독교"]);
   const BADGES = new Set(["신흥종교", "사회적 논란", "분열·내부 갈등"]);
   const orgIds = new Set();
@@ -120,12 +122,17 @@ if (orgs) {
     }
     for (const c of o.cases || []) {
       if (!isDate(c.date)) fail(`사건 날짜 ${tag}`, c.date);
-      if (!states.has(c.state)) fail(`사건 상태 ${tag}`, c.state);
+      if (!states.has(c.state)) fail(`사건 상태 ${tag}`, `${c.state} — 형사·수사 단계가 아니거나 허용 목록 밖`);
       if (!c.title || !c.result) fail(`사건 필드 ${tag}`, c.title || "");
-      /* 상태를 문자열로 추측하지 않고 open으로 판정한다 — 재판 단계 상태에는 open 필수. */
+      /* 상태를 문자열로 추측하지 않고 open으로 판정한다 — 단계가 있는 상태에는 open 필수. */
       if (c.open !== undefined && typeof c.open !== "boolean") fail(`사건 open 형식 ${tag}`, String(c.open));
-      if (["1심", "수사", "진행중", "기소"].includes(c.state) && typeof c.open !== "boolean") {
-        fail(`사건 open 누락 ${tag}`, `${c.date} ${c.state} — 재판 단계 상태에는 open이 필요`);
+      if (["수사", "1심", "항소심", "진행중"].includes(c.state) && typeof c.open !== "boolean") {
+        fail(`사건 open 누락 ${tag}`, `${c.date} ${c.state} — 단계가 있는 상태에는 open이 필요`);
+      }
+      /* 재판 진행 중(진행중)은 open=true, 끝난 상태는 open=true일 수 없다. */
+      if (c.state === "진행중" && c.open !== true) fail(`사건 진행 상태 ${tag}`, `${c.date} 진행중인데 open=${c.open}`);
+      if (["확정", "불기소", "공소기각"].includes(c.state) && c.open === true) {
+        fail(`사건 종결 상태 ${tag}`, `${c.date} ${c.state}인데 open=true`);
       }
       /* 오래된 미확정 사건은 확인 시점을 사건 note에 남긴다. */
       if (c.open === true) {
@@ -139,7 +146,7 @@ if (orgs) {
   }
   for (const o of [...list, ...appendix]) orgIds.add(o.id);
 
-  const withFinal = list.filter((o) => (o.cases || []).some((c) => c.state === "확정" || c.state === "해산확정")).length;
+  const withFinal = list.filter((o) => (o.cases || []).some((c) => c.state === "확정")).length;
   const withFirst = list.filter((o) => (o.cases || []).some((c) => c.state === "1심")).length;
   const withPending = list.filter((o) => (o.cases || []).some((c) => c.open === true)).length;
   const openTagged = list.flatMap((o) => (o.cases || []).filter((c) => typeof c.open === "boolean")).length;

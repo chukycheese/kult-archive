@@ -99,18 +99,19 @@
   }
 
   /* 사건 상태는 문자열을 보고 '진행 중'을 추측하지 않고, 사건마다 적힌 open(현재 재판이 진행 중인가)으로 판정한다.
-     1심 선고는 '확정'도 '재판 중'도 아닌 별도 단계로 두고, 항소·확정 여부는 사건 note에 적는다. */
+     1심 선고는 '확정'도 '재판 중'도 아닌 별도 단계로 두고, 항소·확정 여부는 사건 note에 적는다.
+     state는 형사판결·수사의 단계(수사·진행중·1심·항소심·확정·불기소·공소기각)만 쓴다(#49). */
   function courtState(item) {
     var cases = Array.isArray(item.cases) ? item.cases : [];
-    var hasFinal = cases.some(function (c) { return c.state === "확정" || c.state === "해산확정"; });
+    var hasFinal = cases.some(function (c) { return c.state === "확정"; });
     var hasPending = cases.some(function (c) { return c.open === true; });
     var hasFirstInstance = cases.some(function (c) { return c.state === "1심"; });
-    var hasAcquittal = cases.some(function (c) { return c.state === "무죄"; });
+    var hasCleared = cases.some(function (c) { return c.state === "불기소" || c.state === "공소기각"; });
     var label = hasPending ? "재판 중"
       : hasFirstInstance ? "1심 선고"
       : hasFinal ? "확정 판결"
-      : hasAcquittal ? "무죄·미규명" : "형사 기록 없음";
-    return { hasFinal: hasFinal, hasPending: hasPending, hasFirstInstance: hasFirstInstance, hasAcquittal: hasAcquittal, label: label };
+      : hasCleared ? "불기소·공소기각" : "형사 기록 없음";
+    return { hasFinal: hasFinal, hasPending: hasPending, hasFirstInstance: hasFirstInstance, hasCleared: hasCleared, label: label };
   }
 
   function traditionOf(item) {
