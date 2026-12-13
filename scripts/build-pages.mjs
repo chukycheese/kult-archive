@@ -199,14 +199,15 @@ function rulingSummary(org) {
   return n ? `${C.topLevel(org)} (${n}건 결의)` : "확인된 결의 없음";
 }
 
-/** 사건 상태 라벨 — 앱의 단체 상세와 같은 문구. */
+/** 사건 상태 라벨 — 앱의 단체 상세와 같은 문구. cases.state는 형사·수사 단계만 쓴다(#49). */
 function caseStateLabel(state) {
   if (state === "확정") return { text: "확정", tone: "final" };
-  if (state === "해산확정") return { text: "해산 확정", tone: "final" };
   if (state === "1심") return { text: "1심 선고", tone: "pending" };
+  if (state === "항소심") return { text: "항소심 선고", tone: "pending" };
   if (state === "진행중") return { text: "재판 중", tone: "pending" };
   if (state === "수사") return { text: "수사 중", tone: "pending" };
   if (state === "불기소") return { text: "불기소", tone: "clear" };
+  if (state === "공소기각") return { text: "공소기각", tone: "clear" };
   return { text: state || "—", tone: "civil" };
 }
 
@@ -234,13 +235,13 @@ export function recordAnswer(org) {
   if (church.length) parts.push(`교계 규정 ${church.length}건`);
   const cases = org.cases || [];
   if (cases.length) {
-    const fin = cases.filter((c) => c.state === "확정" || c.state === "해산확정").length;
+    const fin = cases.filter((c) => c.state === "확정").length;
     const open = cases.filter((c) => c.open === true).length;
     const detail = fin || open ? `(확정 ${fin}건${open ? `, 재판 중 ${open}건` : ""})` : "";
-    parts.push(`사건·판결 ${cases.length}건${detail}`);
+    parts.push(`형사 사건·수사 ${cases.length}건${detail}`);
   }
   const tail = "확정 판결과 재판 중인 사건은 본문 표에서 구분했습니다.";
-  if (!parts.length) return `확인된 교단 결의·판결 기록이 데이터에 없습니다. ${tail}`;
+  if (!parts.length) return `확인된 교단 결의·형사 사건 기록이 데이터에 없습니다. ${tail}`;
   const sources = (org.sources || []).length;
   return `${sources ? `공적 출처 ${sources}건을 바탕으로 ` : ""}${parts.join(" · ")}를 정리했습니다. ${tail}`;
 }
@@ -681,7 +682,7 @@ export function llmsStats(data) {
     catholic: count("catholicRulings"),
     church: count("churchRulings"),
     cases: cases.length,
-    casesFinal: cases.filter((c) => c.state === "확정" || c.state === "해산확정").length,
+    casesFinal: cases.filter((c) => c.state === "확정").length,
     casesOpen: cases.filter((c) => c.open === true).length,
     sources: count("sources"),
     scenarios: (data.scenarios || []).length,
@@ -731,7 +732,7 @@ export function llmsTxt(data) {
     `- 감별 신호 ${s.signals}건 — 단체에서만 확인된 포교 접근 신호, 근거 등급 포함`,
     `- 포교 시나리오 ${s.scenarios}개 경로 · ${s.scenarioSteps}단계 — 단계별 접근 신호와 대응(계속/선 긋기) 훈련, 감별용`,
     `- 교단 결의 ${s.denom}건 · 천주교 교령·공문 ${s.catholic}건 · 교계 규정 ${s.church}건 · ` +
-      `사건·판결 ${s.cases}건(그중 확정 ${s.casesFinal} · 재판 중 ${s.casesOpen})`,
+      `형사 사건·수사 ${s.cases}건(그중 확정 ${s.casesFinal} · 재판 중 ${s.casesOpen})`,
     `- 공적 출처 ${s.sources}건 — 보도·판결·교단 결의·공식 사이트`,
     `- 질문형 FAQ — 단체 ${s.faqOrgs}곳 · ${s.faqQuestions}문항 (단체 페이지마다 화면 텍스트 + FAQPage 구조화 데이터)`,
     `- 최근 동향 타임라인 ${s.timeline}건 — 판결·수사·교단 결의·공적 조치·당사자 반응을 날짜순으로`,

@@ -1702,11 +1702,13 @@
     if (item.cases && item.cases.length) {
       html += "<h3>사건·판결 <span class=\"n\">" + item.cases.length + "건</span></h3><ul>" +
         item.cases.map(function (c) {
-          var stateLabel = c.state === "확정" || c.state === "해산확정" ? '<span class="state final">' + esc(c.state === "해산확정" ? "해산 확정" : "확정") + "</span>"
+          var stateLabel = c.state === "확정" ? '<span class="state final">확정</span>'
             : c.state === "1심" ? '<span class="state pending">1심 선고</span>'
+            : c.state === "항소심" ? '<span class="state pending">항소심 선고</span>'
             : c.state === "진행중" ? '<span class="state pending">재판 중</span>'
             : c.state === "수사" ? '<span class="state pending">수사 중</span>'
             : c.state === "불기소" ? '<span class="state clear">불기소</span>'
+            : c.state === "공소기각" ? '<span class="state clear">공소기각</span>'
             : '<span class="state civil">' + esc(c.state) + "</span>";
           return "<li><span class=\"when\">" + esc(dateShort(c.date)) + "</span>" + esc(c.title) +
             (c.court ? ' <span class="court">· ' + esc(c.court) + "</span>" : "") + stateLabel +

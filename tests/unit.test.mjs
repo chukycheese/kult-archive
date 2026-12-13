@@ -130,7 +130,7 @@ test("교단 규정 필터", () => {
 
 test("법원 기록 필터", () => {
   const pending = C.filterItems(orgs.orgs, { court: "pending" }).map((o) => o.id);
-  for (const id of ["scj", "ffwpu", "intercop", "darakbang"]) assert.ok(pending.includes(id), id);
+  for (const id of ["scj", "ffwpu", "intercop", "ansany", "haneulgung"]) assert.ok(pending.includes(id), id);
   const final = C.filterItems(orgs.orgs, { court: "final" }).map((o) => o.id);
   for (const id of ["jms", "grace", "manmin", "agadongsan"]) assert.ok(final.includes(id), id);
   const clear = C.filterItems(orgs.orgs, { court: "clear" }).map((o) => o.id);
@@ -190,9 +190,31 @@ test("사건 상태: open 필드로만 판정한다", () => {
   assert.equal(C.courtState({ cases: [{ state: "1심", open: true }] }).label, "재판 중");
 });
 
+test("사건 상태: 형사·수사 단계 7종만 쓴다", () => {
+  const allowed = new Set(["수사", "진행중", "1심", "항소심", "확정", "불기소", "공소기각"]);
+  for (const o of orgs.orgs) {
+    for (const c of o.cases || []) {
+      assert.ok(allowed.has(c.state), `${o.id} ${c.date} ${c.state}`);
+      if (c.state === "진행중") assert.equal(c.open, true, `${o.id} ${c.date} 진행중은 open=true`);
+      if (["확정", "불기소", "공소기각"].includes(c.state)) assert.notEqual(c.open, true, `${o.id} ${c.date} ${c.state}`);
+    }
+  }
+  /* cases에는 법원 형사판결·수사만 — 민사·교단 결의·언론 보도가 다시 섞이지 않는다. */
+  for (const o of orgs.orgs) {
+    for (const c of o.cases || []) {
+      assert.ok(!/민사|가처분|반환 청구|기자회견|총회|노회|사과문|신문 광고/.test(c.court || ""), `${o.id} ${c.date} ${c.court}`);
+    }
+  }
+  assert.equal(byId.choetaemin.cases.length, 0, "최태민 카드는 비법적 항목을 cases에서 뺐다");
+  for (const id of ["sarangjeil", "sda", "gnl", "lwm", "pyeonggang", "bigfaith"]) {
+    assert.equal(byId[id].cases.length, 0, `${id}는 cases가 비어야 한다`);
+  }
+  assert.ok(byId.darakbang.denomRulings.some((r) => r.body === "한기총" && r.year === 2013 && /67명/.test(r.note)), "한기총 해제 표결은 결의 비고로 옮겼다");
+});
+
 test("법원 기록 '1심 선고' 필터", () => {
   const first = C.filterItems(orgs.orgs, { court: "first" }).map((o) => o.id);
-  for (const id of ["jms", "wmscog", "daesoon"]) assert.ok(first.includes(id), id + " ← " + first.join(","));
+  for (const id of ["agadongsan", "yeongsaeng", "daesoon", "damission", "ansany"]) assert.ok(first.includes(id), id + " ← " + first.join(","));
   const clear = C.filterItems(orgs.orgs, { court: "clear" }).map((o) => o.id);
   assert.ok(!clear.includes("daesoon"), "1심 선고 단체는 '형사 기록 없음'에 없음");
 });
@@ -1601,7 +1623,7 @@ test("단체 페이지: 4문항 — 무엇인가·언제·기록·구별, 답은
   }
   assert.equal(BP.qaItems(pageById.intercop, pageData)[1].a, "확인된 설립 연도가 데이터에 없습니다.");
   const scj = BP.qaItems(pageById.scj, pageData);
-  assert.ok(scj[2].a.includes("교단 결의 5건") && scj[2].a.includes("사건·판결 10건"), scj[2].a);
+  assert.ok(scj[2].a.includes("교단 결의 5건") && scj[2].a.includes("형사 사건·수사 8건"), scj[2].a);
   assert.ok(scj[3].a.includes("성경공부"), scj[3].a);
 });
 
@@ -1658,7 +1680,7 @@ test("FAQ: 비기독교 단체에는 이단 질문을 만들지 않고 결의 �
     assert.ok(items[0].a.includes("'이단' 표기는 쓰지 않습니다") || items[0].a.includes("'이단' 표기를 쓰지 않습니다"), `${org.id} ${items[0].a}`);
   }
   const tenrikyo = JL.faqItemsOf(pageById.tenrikyo, pageData);
-  assert.ok(tenrikyo[2].a.includes("사건·판결 기록이 없습니다"), tenrikyo[2].a);
+  assert.ok(tenrikyo[2].a.includes("형사 사건·수사 기록이 없습니다"), tenrikyo[2].a);
 });
 
 test("FAQ 문구: 내부 데이터 언어·등급 메타 문장이 질문·답변에 없다", () => {
