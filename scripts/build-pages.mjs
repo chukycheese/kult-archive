@@ -760,6 +760,48 @@ export function llmsTxt(data) {
   ].join("\n");
 }
 
+/* ---------- 첫 화면의 수치 (정적 HTML 하드코딩 방지) ----------/
+
+/**
+ * `<!--count:key-->…<!--/count:key-->` 안쪽을 데이터에서 센 값으로 바꾼다.
+ *  손으로 적은 '단체 40' 같은 수치가 데이터와 어긋나지 않게, 수치는 전부 여기서 나온다.
+ *  build 가 바꾸고, validate·npm test 가 마커 안쪽이 데이터와 같은지 검사한다.
+ */
+export function countValues(data) {
+  const s = llmsStats(data);
+  const steps = (data.scenarios || []).map((sc) => (sc.nodes || []).length);
+  const min = steps.length ? Math.min(...steps) : 0;
+  const max = steps.length ? Math.max(...steps) : 0;
+  return {
+    orgs: String(s.orgs),
+    symbols: String((data.symbols || []).length),
+    fronts: String(s.fronts),
+    signals: String(s.signals),
+    scenarios: String(s.scenarios),
+    "scenario-steps": min === max ? String(min) : `${min}~${max}`,
+  };
+}
+
+/** 첫 화면에 반드시 있어야 하는 마커 — validate 가 이 목록으로 검사한다. */
+export const REQUIRED_COUNT_KEYS = ["orgs", "symbols", "fronts", "signals", "scenarios", "scenario-steps"];
+
+/** 마커 한 쌍 — 키 이름은 소문자·하이픈만. */
+export const COUNT_RE = /<!--\s*count:([a-z-]+)\s*-->([\s\S]*?)<!--\s*\/count:\1\s*-->/g;
+
+export function withCounts(html, values) {
+  const keys = [];
+  const unknown = [];
+  const out = String(html).replace(COUNT_RE, (_m, key) => {
+    if (!(key in values)) {
+      unknown.push(key);
+      return _m;
+    }
+    keys.push(key);
+    return `<!--count:${key}-->${values[key]}<!--/count:${key}-->`;
+  });
+  return { html: out, keys, unknown };
+}
+
 /* ---------- 쓰기 ---------- */
 
 export async function buildAll() {
@@ -805,6 +847,15 @@ export async function buildAll() {
     throw new Error(`public/index.html 에 ${UPDATED_START}…${UPDATED_END} 쌍이 ${upd.count}개 — 2개(머리·푸터)가 필요합니다`);
   }
   indexHtml = upd.html;
+  const counts = withCounts(indexHtml, countValues(data));
+  if (counts.unknown.length) {
+    throw new Error(`public/index.html 에 모르는 count 마커: ${counts.unknown.join(", ")}`);
+  }
+  const missingCounts = REQUIRED_COUNT_KEYS.filter((k) => !counts.keys.includes(k));
+  if (missingCounts.length) {
+    throw new Error(`public/index.html 에 count 마커가 없습니다: ${missingCounts.join(", ")}`);
+  }
+  indexHtml = counts.html;
   await writeFile(indexPath, indexHtml, "utf8");
 
   await writeFile(join(PUBLIC, "llms.txt"), llmsTxt(data), "utf8");
@@ -817,6 +868,7 @@ export async function buildAll() {
     jsonLdBlocks: data.orgs.length * 3 + faqOrgs,
     faqOrgs,
     llmsDataLinks: LLMS_DATA_FILES.length,
+    countMarkers: counts.keys.length,
     updatedMarkers: upd.count,
     updated: data.updated,
   };
@@ -828,6 +880,7 @@ if (isMain) {
     console.log(`  단체 정적 페이지 ${r.pages}개 · sitemap ${r.sitemapUrls} URL · 첫 화면 목록 링크 ${r.indexLinks}개`);
     console.log(`  JSON-LD — 단체 페이지 ${r.pages}장 × 3블록(Organization·WebPage·BreadcrumbList) + FAQPage ${r.faqOrgs}장 + 첫 화면 4블록`);
     console.log(`  llms.txt — 데이터 링크 ${r.llmsDataLinks}개 · 첫 화면 날짜 마커 ${r.updatedMarkers}곳 치환`);
+    console.log(`  첫 화면 수치 마커 ${r.countMarkers}곳 — 데이터에서 센 값으로 치환`);
     console.log(`  기록 기준일 ${r.updated}`);
   }).catch((err) => {
     console.error("빌드 실패:", err.message);

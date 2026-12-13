@@ -7,7 +7,12 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { faqItemsOf } from "./build-jsonld.mjs";
+import { faqItemsOf, JSONLD_START, JSONLD_END } from "./build-jsonld.mjs";
+import {
+  loadData as loadBuildData, countValues, withCounts, llmsTxt as buildLlmsTxt, COUNT_RE, REQUIRED_COUNT_KEYS,
+  START_MARK as ORG_INDEX_START, END_MARK as ORG_INDEX_END,
+  NOSCRIPT_START, NOSCRIPT_END,
+} from "./build-pages.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PUBLIC = join(ROOT, "public");
@@ -1492,6 +1497,58 @@ for (const item of dataOrgs) {
   if (!page || page.dateModified !== orgs?.updated) dateModifiedMismatch.push(item.id);
 }
 dateModifiedMismatch.length === 0 ? ok("dateModified = orgs.json.updated (전 페이지)") : fail("dateModified", dateModifiedMismatch.slice(0, 6).join(", "));
+
+/* ---------- 14. 첫 화면 정적 수치 — 데이터와 동기 (손으로 적은 수치 금지) ---------- */
+const buildData = await loadBuildData();
+const expectedCounts = countValues(buildData);
+const countHits = [...indexHtml.matchAll(COUNT_RE)].map((m) => ({ key: m[1], value: m[2] }));
+const missingCountKeys = REQUIRED_COUNT_KEYS.filter((k) => !countHits.some((h) => h.key === k));
+missingCountKeys.length
+  ? fail("첫 화면 수치 마커", `누락: ${missingCountKeys.join(", ")} — build가 채우는 자리`)
+  : ok(`첫 화면 수치 마커 ${REQUIRED_COUNT_KEYS.length}종 — 단체·표식·기관·신호·시나리오·단계`);
+const badCounts = countHits
+  .filter((h) => !(h.key in expectedCounts) || h.value !== expectedCounts[h.key])
+  .map((h) => `${h.key}: 마커 ${h.value} ≠ 데이터 ${expectedCounts[h.key] ?? "모르는 키"}`);
+badCounts.length === 0
+  ? ok(`첫 화면 수치 마커 ${countHits.length}곳 = 데이터가 센 값`)
+  : fail("첫 화면 수치", `${badCounts.join(" · ")} — npm run build`);
+const rebuilt = withCounts(indexHtml, expectedCounts);
+rebuilt.unknown.length === 0
+  ? ok("첫 화면 수치 마커 키 — 모두 데이터에서 오는 이름")
+  : fail("첫 화면 수치 마커 키", `모르는 키: ${rebuilt.unknown.join(", ")}`);
+
+/* 손으로 적은 단체·기관 수가 생성 블록·마커 밖에 남아 있지 않은지 */
+function stripBlock(html, startMark, endMark) {
+  let rest = html;
+  for (;;) {
+    const s = rest.indexOf(startMark);
+    if (s === -1) return rest;
+    const e = rest.indexOf(endMark, s + startMark.length);
+    if (e === -1) return rest;
+    rest = rest.slice(0, s) + rest.slice(e + endMark.length);
+  }
+}
+const NOT_FOUND_HTML = await readFile(join(PUBLIC, "404.html"), "utf8").catch(() => "");
+function stripGenerated(html) {
+  let out = html
+    .replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/<noscript>[\s\S]*?<\/noscript>/g, "");
+  for (const [s, e] of [[ORG_INDEX_START, ORG_INDEX_END], [NOSCRIPT_START, NOSCRIPT_END], [JSONLD_START, JSONLD_END]]) {
+    out = stripBlock(out, s, e);
+  }
+  return out.replace(COUNT_RE, "〈수치〉");
+}
+const hardcodedCounts = [
+  ...stripGenerated(indexHtml).matchAll(/(?:단체|기관)\s*\d+/g),
+  ...stripGenerated(NOT_FOUND_HTML).matchAll(/(?:단체|기관)\s*\d+/g),
+].map((m) => m[0]);
+const LLMS_TXT = await readFile(join(PUBLIC, "llms.txt"), "utf8").catch(() => "");
+hardcodedCounts.length === 0
+  ? ok("첫 화면: 손으로 적은 단체·기관 수 0 — 수치는 count 마커로만")
+  : fail("첫 화면 하드코딩 수치", `${hardcodedCounts.slice(0, 5).join(", ")} — <!--count:orgs--> 마커로 바꾸고 npm run build`);
+LLMS_TXT === buildLlmsTxt(buildData)
+  ? ok(`llms.txt: 생성기 출력과 동기 — 단체 ${expectedCounts.orgs}곳 수치 포함`)
+  : fail("llms.txt 동기", "디스크 파일이 생성기 출력과 다름 — npm run build");
 
 /* ---------- 출력 ---------- */
 const width = 58;
