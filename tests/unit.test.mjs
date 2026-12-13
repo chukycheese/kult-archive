@@ -174,7 +174,7 @@ test("사건 상태: 2000년 1심 선고를 '재판 중'으로 세지 않는다"
 });
 
 test("사건 상태: 1990년 수사 건(결론 미확인)은 재판 중이 아니다", () => {
-  const c = byId.cheonbu.cases.find((x) => x.date === "1990-11-00");
+  const c = byId.cheonbu.cases.find((x) => x.date === "1990-11");
   assert.ok(c, "천부교 1990년 수사");
   assert.equal(c.open, false);
   assert.equal(C.courtState(byId.cheonbu).hasPending, false);
@@ -237,6 +237,7 @@ test("신천지 2026 진행 사건은 미확정으로 표기", () => {
 
 test("날짜 표기·정렬", () => {
   assert.equal(C.formatDate("2026-06-29"), "2026. 6. 29.");
+  assert.equal(C.formatDate("2024-10"), "2024년 10월");
   assert.equal(C.formatDate("2026-10-00"), "2026년");
   assert.equal(C.formatDate("1992"), "1992년");
   const sorted = C.sortByDateDesc([{ date: "2020-01-01" }, { date: "2026-10-19" }, { date: "1998-06-23" }]);
@@ -353,7 +354,9 @@ test("판결 타임라인 데이터", () => {
   assert.ok(rulings.milestones.length >= 10);
   for (const it of rulings.criminalFinal) {
     assert.ok(it.org === null || byId[it.org], it.name);
-    assert.match(it.date, /^\d{4}-\d{2}-\d{2}$/);
+    /* 확인된 정밀도만 적는다 — 00 자리표시 없이 YYYY-MM-DD / YYYY-MM / YYYY (이슈 #51) */
+    assert.match(it.date, /^\d{4}(-\d{2}(-\d{2})?)?$/, it.name);
+    assert.ok(!it.date.includes("-00"), `${it.name}: ${it.date}`);
   }
 });
 

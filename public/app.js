@@ -1223,7 +1223,7 @@
     if (!sources || !sources.length) return "";
     return '<ul class="qr-src">' + sources.map(function (s) {
       return "<li><span class=\"outlet\">" + esc(s.outlet) + "</span><a href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(s.title) + "</a>" +
-        (s.date ? ' <span class="when">' + esc(s.date) + "</span>" : "") + "</li>";
+        (s.date ? ' <span class="when">' + esc(dateShort(s.date)) + "</span>" : "") + "</li>";
     }).join("") + "</ul>";
   }
   function renderQuizQuestion() {

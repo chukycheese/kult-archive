@@ -157,6 +157,43 @@ if (orgs) {
   checks.push({ name: `확정 판결 단체 ${withFinal} / 1심 선고 단체 ${withFirst} / 재판 중 단체 ${withPending}`, pass: withFinal > 0 && withFirst > 0 && withPending > 0 });
   ok(`사건 open 필드 ${openTagged}건 — 재판 단계 상태 누락 0, 재판 중 ${withPending}곳`);
 
+  /* ---------- 1.5 문체·표기 규칙 (이슈 #51) ----------
+     · doctrine는 체언 종결(‘…주장’, ‘…지적’, ‘…운영’). 인용문 하나가 항목인 경우는 예외.
+     · 곡선따옴표·낫표(‘ ’ “ ” 「 」)는 쓰지 않는다 — 기사 원제(sources[].title)는 원문 표기 유지.
+     · 날짜에 00 자리표시를 쓰지 않고 확인된 정밀도(YYYY-MM-DD / YYYY-MM / YYYY)로 적는다. */
+  const QUOTE_BAN = /[\u2018\u2019\u201c\u201d\u300c\u300d]/;
+  const nounTail = (s) => {
+    const core = String(s).trim().replace(/\s*[(（][^()（）]*[)）]\s*$/, "").trim();
+    return core;
+  };
+  const sentenceTail = (core) =>
+    (/[다까]$/.test(core) && !/(불필요|필요)$/.test(core)) || /(함|음|됨)$/.test(core);
+  const doctrineBad = [];
+  const quoteBad = [];
+  const collectStrings = (value, path, out) => {
+    if (typeof value === "string") out.push([path, value]);
+    else if (Array.isArray(value)) value.forEach((v, i) => collectStrings(v, `${path}[${i}]`, out));
+    else if (value && typeof value === "object") for (const k of Object.keys(value)) collectStrings(value[k], `${path}.${k}`, out);
+    return out;
+  };
+  for (const o of [...list, ...appendix]) {
+    (o.doctrine || []).forEach((t, i) => {
+      const core = nounTail(t);
+      if (/^["']/.test(core) && /["']$/.test(core)) return; /* 인용 자체가 항목 */
+      if (sentenceTail(core)) doctrineBad.push(`${o.id}[${i}] ${core.slice(-18)}`);
+    });
+    for (const [path, s] of collectStrings(o, o.id, [])) {
+      if (/^[\w.[\]]*sources\[\d+\]\.title$/.test(path)) continue;
+      if (QUOTE_BAN.test(s)) quoteBad.push(path);
+    }
+  }
+  doctrineBad.length === 0
+    ? ok(`doctrine ${list.flatMap((o) => o.doctrine || []).length}항목 명사형(체언) 종결`)
+    : fail("doctrine 종결형", doctrineBad.slice(0, 5).join(" | "));
+  quoteBad.length === 0
+    ? ok("따옴표: 곡선따옴표·낫표 0 (기사 원제 제외)")
+    : fail("따옴표 표기", quoteBad.slice(0, 5).join(", "));
+
   /* ---------- 2. 계보 ---------- */
   if (lineage) {
     const nodeIds = new Set();
@@ -1556,6 +1593,17 @@ hardcodedCounts.length === 0
 LLMS_TXT === buildLlmsTxt(buildData)
   ? ok(`llms.txt: 생성기 출력과 동기 — 단체 ${expectedCounts.orgs}곳 수치 포함`)
   : fail("llms.txt 동기", "디스크 파일이 생성기 출력과 다름 — npm run build");
+
+/* ---------- 4.0 날짜 자리표시(00) 금지 (이슈 #51) ---------- */
+const dataFiles = (await readdir(join(PUBLIC, "data"))).filter((f) => f.endsWith(".json"));
+const datePlaceholders = [];
+for (const f of dataFiles) {
+  const raw = await readFile(join(PUBLIC, "data", f), "utf8");
+  for (const m of raw.matchAll(/"date"\s*:\s*"(\d{4}-00(?:-\d{2})?|\d{4}-\d{2}-00)"/g)) datePlaceholders.push(`${f}: ${m[1]}`);
+}
+datePlaceholders.length === 0
+  ? ok(`날짜 00 자리표시 0 — 데이터 ${dataFiles.length}개 파일`)
+  : fail("날짜 자리표시", `${datePlaceholders.slice(0, 5).join(", ")} — 확인된 정밀도로 적기`);
 
 /* ---------- 출력 ---------- */
 const width = 58;
