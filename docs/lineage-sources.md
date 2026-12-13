@@ -1,6 +1,6 @@
 # 계보도 출처와 보강 기록
 
-`public/data/lineage.json`(2026-12-05 기준 11개 흐름 · 56개 노드 · 36개 링크)의 근거를 노드별로 적는다.
+`public/data/lineage.json`(2026-12-13 기준 12개 흐름 · 66개 노드 · 37개 링크)의 근거를 노드별로 적는다.
 계보는 '혈통'이 아니라 교리·조직의 계승 관계이며, 인물 간 사사 관계는 사료에 따라 갈린다.
 
 ## 이번 보강의 뼈대 — 변상욱 강좌 3부작
@@ -54,6 +54,15 @@ CBS 〈싸이판〉(채널 '사이비가 판치는 세상_사이판2')에서 변
 | 권신찬 · 유병언 / 이요한 / 박옥수 | 위키백과 '구원파' https://ko.wikipedia.org/wiki/구원파 · 예장 총회 결의 https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=19 · CBS 보도자료 https://www.cbs.co.kr/board/view/aboutPress?current=24&no=333 · 대법원 언론보도판결 https://www.scourt.go.kr/portal/news/NewsViewAction.work?seqnum=2681 · 뉴스앤조이 https://www.newsnjoy.or.kr/news/articleView.html?idxno=200224 |
 | 하나님의교회 · 장길자 | 크리스천투데이 세미나 보도 https://www.christiantoday.co.kr/news/351732 · 예장 총회 보고서 https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06&wr_id=41 · 국민일보 2014년 이혼 판결 https://www.kmib.co.kr/article/20141016500154 · 국민일보 2018년 대법 판결 https://www.kmib.co.kr/article/20181016500029 |
 | 다미선교회 · 이장림 | KBS 뉴스 https://news.kbs.co.kr/news/view.do?ncd=651131 · 한국일보 1992-09-25 https://www.hankookilbo.com/news/article/199209250053752719 · 위키백과 '다미선교회 시한부종말론 사건' https://ko.wikipedia.org/wiki/다미선교회_시한부종말론_사건 |
+
+### 비기독교 사례 (col 5 — 연결선 없음)
+
+| 노드 | 근거 |
+|---|---|
+| 하늘궁 · 허경영 | 연합뉴스 구속기소·보석·구형 보도 https://www.yna.co.kr/view/AKR20250611114800060 · https://www.yna.co.kr/view/AKR20260608109100060 · https://www.yna.co.kr/view/AKR20261210166900060 · MBC PD수첩 https://imnews.imbc.com/news/2024/society/article/6604921_36438.html · 중앙선거관리위원회 후보자 정보(명예대표·출생일) http://data.nec.go.kr/lod/search/candidate-detail.do?candidateNo=Cnddt_100153215720240410 |
+
+비기독교 사례는 기존 계보와 교리·조직 계승 관계가 확인되지 않아 연결선 없이 연대 위치에만 두었다.
+하늘궁은 영성상품·신격화 흐름으로 따로 묶었고, 재판 중 사건은 카드에서 미확정으로 적었다.
 
 ## '주장' 링크 (type: claim)
 

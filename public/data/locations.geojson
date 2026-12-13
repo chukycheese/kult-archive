@@ -1,7 +1,7 @@
 {
  "type": "FeatureCollection",
  "name": "kult-archive-locations",
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "license": "CC BY 4.0 — 출처(kult-archive)를 밝히면 자유롭게 쓸 수 있습니다.",
  "attribution": "kult-archive · https://kult-archive.inkstone.workers.dev/",
  "scope": "언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만 수록했습니다. 개별 지부와 사적 주소는 넣지 않았습니다.",
@@ -1405,6 +1405,46 @@
      { "outlet": "조선일보", "title": "\"수상한 사이비 마을, 중국인이 샀다\"…경찰차도 못 간다는 이곳", "url": "https://www.chosun.com/national/national_general/2024/05/16/VNIHEBMYIZEPLCDBGIGCJQZTR4/", "date": "2024-05-16" }
     ],
     "updated": "2026-12-12"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [126.94835, 37.748534]
+   },
+   "properties": {
+    "id": "haneulgung-hq",
+    "name": "하늘궁 (초종교하늘궁)",
+    "orgId": "haneulgung",
+    "kind": "본부",
+    "status": "현존",
+    "region": "경기",
+    "address": "경기 양주시 장흥면 권율로309번길 278-13 (석현리 204)",
+    "precision": "부지",
+    "basis": "공공데이터 상가(상권)정보 좌표 · 보도에 나온 지번(석현리 204) 대조",
+    "note": "허경영이 거주하며 주말 강연을 여는 한옥 본관·종교시설입니다. 2024년 방송은 부지가 약 9만7,909평으로 늘었다고 보도했고, 주변 건물·토지를 계속 사들여 '제2·제3 하늘궁'을 지었다는 보도가 있습니다. 개별 영성센터는 전수 확인이 어려워 넣지 않았습니다.",
+    "sources": [
+     {
+      "outlet": "공공데이터 기반 업종포털",
+      "title": "하늘궁 — 경기 양주시 장흥면 권율로309번길 278-13 (위도 37.7485, 경도 126.9484)",
+      "url": "https://hra.purpleo.kr/article/1291",
+      "date": "2025-04-27"
+     },
+     {
+      "outlet": "매일신문",
+      "title": "허경영 하늘궁 위치는? (양주시 장흥면 석현리 204)",
+      "url": "https://www.imaeil.com/page/view/2019051719121695136",
+      "date": "2019-05-17"
+     },
+     {
+      "outlet": "MBC PD수첩",
+      "title": "[PD수첩] 허경영 왕궁, 하늘궁의 영업 비밀 — 2019년 법인 설립, 약 9만 7,909평 부지",
+      "url": "https://imnews.imbc.com/news/2024/society/article/6604921_36438.html",
+      "date": "2024-06-04"
+     }
+    ],
+    "updated": "2026-12-13"
    }
   }
  ]
