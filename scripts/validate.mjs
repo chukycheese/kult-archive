@@ -69,7 +69,7 @@ if (orgs) {
   const ids = new Set();
   const streams = new Set((lineage?.streams || []).map((s) => s.id));
   const levels = new Set((rulings?.levels || []).map((l) => l.id));
-  const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총", "기독교하나님의성회"]);
+  const bodies = new Set(["예장합동", "예장통합", "예장고신", "예장합신", "기성", "기감", "한기총", "기독교하나님의성회", "예하성"]);
   const states = new Set(["확정", "1심", "진행중", "기소", "무죄", "불기소", "민사", "해산확정", "미규명", "수사", "종결", "공소기각"]);
   const traditions = new Set(["기독교", "비기독교"]);
   const BADGES = new Set(["신흥종교", "사회적 논란", "분열·내부 갈등"]);

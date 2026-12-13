@@ -1095,7 +1095,7 @@
         return "<li><strong>" + esc(o.body) + "</strong> 제" + esc(o.session) + "회 · " + esc(o.subject) + " — " + esc(o.text) + "</li>";
       }).join("") + "</ul>";
     }
-    html += '<p class="denom-foot">예수교대한하나님의성회(예하성)의 정동수 이단 결의는 위 매트릭스 7개 교단에 들지 않아 이 표에만 적었습니다. 교단 결의는 신학적 판단이며 법원의 유죄 판단과 다릅니다.</p>';
+    html += '<p class="denom-foot">예수교대한하나님의성회(예하성)의 정동수 이단 결의는 위 매트릭스 7개 교단에 들지 않아 별도 줄로 적었습니다. 교단 결의는 신학적 판단이며 법원의 유죄 판단과 다릅니다.</p>';
     notes.innerHTML = html;
   }
 
