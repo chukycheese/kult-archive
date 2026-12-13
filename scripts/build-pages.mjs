@@ -237,11 +237,16 @@ export function recordAnswer(org) {
   if (cases.length) {
     const fin = cases.filter((c) => c.state === "확정").length;
     const open = cases.filter((c) => c.open === true).length;
-    const detail = fin || open ? `(확정 ${fin}건${open ? `, 재판 중 ${open}건` : ""})` : "";
+    const first = cases.filter((c) => c.state === "1심" && c.open !== true).length;
+    const bits = [];
+    if (first) bits.push(`1심 ${first}`);
+    if (fin) bits.push(`확정 ${fin}`);
+    if (open) bits.push(`재판 중 ${open}`);
+    const detail = bits.length ? `(${bits.join(" · ")})` : "";
     parts.push(`형사 사건·수사 ${cases.length}건${detail}`);
   }
   const tail = "확정 판결과 재판 중인 사건은 본문 표에서 구분했습니다.";
-  if (!parts.length) return `확인된 교단 결의·형사 사건 기록이 데이터에 없습니다. ${tail}`;
+  if (!parts.length) return `확인된 교단 결의·형사 사건 기록이 없습니다. ${tail}`;
   const sources = (org.sources || []).length;
   return `${sources ? `공적 출처 ${sources}건을 바탕으로 ` : ""}${parts.join(" · ")}를 정리했습니다. ${tail}`;
 }
@@ -258,7 +263,7 @@ export function distinguishAnswer(org, data) {
   if (field.length) parts.push(`표식의 현장 표기 — ${field.join(" / ")}`);
   if (sigs.length) parts.push(`고유한 접근 신호 — ${sigs.join(" ")}`);
   if (!parts.length) {
-    return "표식·수법 신호가 데이터에 수록되지 않았습니다. 본문의 표식 도식과 계보도에서 위치를 확인할 수 있습니다.";
+    return "표식·수법 신호가 수록되지 않았습니다. 본문의 표식 도식과 계보도에서 위치를 확인할 수 있습니다.";
   }
   return `${parts.join(" ")} 근거 등급은 아래 표식 항목과 첫 화면의 포교 수법 절에 적었습니다.`;
 }
@@ -268,7 +273,7 @@ export function qaItems(org, data) {
   const founded = String(org.founded || "").trim();
   return [
     { q: "무엇인가", a: restSentences(org.summary) || "요약은 정 위 정의 문장이 전부입니다." },
-    { q: "언제 시작됐나", a: founded || "확인된 설립 연도가 데이터에 없습니다." },
+    { q: "언제 시작됐나", a: founded || "설립 연도는 확인되지 않았습니다." },
     { q: "어떤 공적 기록이 있나", a: recordAnswer(org) },
     { q: "어떻게 구별하나", a: distinguishAnswer(org, data) },
   ];
@@ -486,7 +491,8 @@ export function pageHtml(org, data) {
     out.push(`<p class="org-aliases">다른 이름 — ${aliases.map((a) => esc(a)).join(" · ")}</p>`);
   }
   out.push(`<p class="org-def">${esc(def)}</p>`);
-  out.push(`<p class="org-def-note">${esc(DISCLAIMER_SENTENCE)}</p>`);
+  /* defNote:false 항목은 정의 아래 고지를 두지 않는다 (형사 판결이 핵심인 사건 항목 등). 고지 성격은 교단 결의 섹션에 적는다. */
+  if (org.defNote !== false) out.push(`<p class="org-def-note">${esc(DISCLAIMER_SENTENCE)}</p>`);
   out.push(`<dl class="org-facts">${facts}</dl>`);
   out.push(qaSection(org, data));
 
@@ -497,8 +503,11 @@ export function pageHtml(org, data) {
   }
 
   if ((org.denomRulings || []).length && !nonChristian) {
+    const denomNote = org.defNote === false
+      ? '<p class="org-note">교단 결의는 교단의 신학적 판단이며 법적 유죄 판단이 아닙니다. 이 항목의 형사 사건은 법원 판결로, 아래 \'사건·판결\' 표에서 구분했습니다.</p>'
+      : "";
     out.push('<section class="org-section" id="denom"><h2>교단 결의 ' +
-      `<span class="org-h2-sub">${org.denomRulings.length}건 · 신학적 판단</span></h2>` +
+      `<span class="org-h2-sub">${org.denomRulings.length}건 · 신학적 판단</span></h2>` + denomNote +
       '<div class="table-scroll"><table class="org-table"><thead><tr><th scope="col">교단</th>' +
       '<th scope="col">연도</th><th scope="col">수위</th><th scope="col">비고</th></tr></thead><tbody>' +
       org.denomRulings.map((r) => {
