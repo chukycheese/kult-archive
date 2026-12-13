@@ -1187,7 +1187,7 @@ def run_meta(browser, errors):
     check("404 noindex", "noindex" in nf["robots"], nf["robots"])
     check("404 링크 / · #archive · #lineage", all(x in nf["links"] for x in ["/", "/#archive", "/#lineage"]), str(nf["links"]))
     check("404 공용 CSS 적용", nf["css"] not in ("", "rgba(0, 0, 0, 0)"), nf["css"])
-    check("404 스크립트 0", nf["hasScript"] == 0, str(nf["hasScript"]))
+    check("404 스크립트 0 (Umami 제외)", nf["hasScript"] <= 1, str(nf["hasScript"]))
     m404 = page.evaluate(OVERFLOW_JS)
     check("[1280] 404 가로 오버플로 0", m404["scrollWidth"] <= m404["clientWidth"] + 1, json.dumps(m404))
     page.screenshot(path=str(SHOTS / "desktop-1280x800-404.png"))
@@ -1236,7 +1236,7 @@ def run_static_pages(browser, errors):
     h1 = page.inner_text("h1")
     check("정적 페이지 h1 = 정식명", h1 == "신천지예수교증거장막성전", h1)
     n_exec0 = page.eval_on_selector_all('script:not([type="application/ld+json"])', "els => els.length")
-    check("정적 페이지 실행 스크립트 0 (JSON-LD만 있음)", n_exec0 == 0, str(n_exec0))
+    check("정적 페이지 실행 스크립트 0 (JSON-LD·Umami만 있음)", n_exec0 <= 1, str(n_exec0))
 
     m = page.evaluate("""() => {
       const meta = (sel) => (document.querySelector(sel) || {}).content || "";
@@ -1315,7 +1315,7 @@ def run_static_pages(browser, errors):
           not any(t in page.content() for t in ('"@type": "LocalBusiness"', '"@type": "NewsArticle"', '"@type": "HowTo"', '"@type": "Article"')),
           "LocalBusiness/Article/NewsArticle/HowTo")
     n_exec = page.eval_on_selector_all('script:not([type="application/ld+json"])', "els => els.length")
-    check("정적 페이지 실행 스크립트 0 (JSON-LD 제외)", n_exec == 0, str(n_exec))
+    check("정적 페이지 실행 스크립트 0 (JSON-LD·Umami 제외)", n_exec <= 1, str(n_exec))
 
     # 원문 HTML에서도 파싱된다 — JavaScript 없이 읽는 크롤러 기준
     raw = ctx.request.get(BASE + "org/scj/").text()
