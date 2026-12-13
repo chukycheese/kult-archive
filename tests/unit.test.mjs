@@ -1639,7 +1639,7 @@ test("단체 페이지: 4문항 — 무엇인가·언제·기록·구별, 답은
   }
   assert.equal(BP.qaItems(pageById.intercop, pageData)[1].a, "설립 연도는 확인되지 않았습니다.");
   assert.equal(C.courtState(byId.ansany).label, "확정 1 · 재판 중 1");
-  assert.ok(BP.recordAnswer(byId.ansany).includes("사건·판결 3건(1심 1 · 확정 1 · 재판 중 1)"), BP.recordAnswer(byId.ansany));
+  assert.ok(BP.recordAnswer(byId.ansany).includes("형사 사건·수사 3건(1심 1 · 확정 1 · 재판 중 1)"), BP.recordAnswer(byId.ansany));
   const scj = BP.qaItems(pageById.scj, pageData);
   assert.ok(scj[2].a.includes("교단 결의 5건") && scj[2].a.includes("형사 사건·수사 8건"), scj[2].a);
   assert.ok(scj[3].a.includes("성경공부"), scj[3].a);

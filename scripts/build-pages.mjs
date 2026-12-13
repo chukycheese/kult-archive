@@ -504,7 +504,7 @@ export function pageHtml(org, data) {
 
   if ((org.denomRulings || []).length && !nonChristian) {
     const denomNote = org.defNote === false
-      ? '<p class="org-note">교단 결의는 교단의 신학적 판단이며 법적 유죄 판단이 아닙니다. 이 항목의 형사 사건은 법원 판결로, 아래 ‘사건·판결’ 표에서 구분했습니다.</p>'
+      ? '<p class="org-note">교단 결의는 교단의 신학적 판단이며 법적 유죄 판단이 아닙니다. 이 항목의 형사 사건은 법원 판결로, 아래 \'사건·판결\' 표에서 구분했습니다.</p>'
       : "";
     out.push('<section class="org-section" id="denom"><h2>교단 결의 ' +
       `<span class="org-h2-sub">${org.denomRulings.length}건 · 신학적 판단</span></h2>` + denomNote +
