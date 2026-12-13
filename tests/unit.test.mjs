@@ -284,8 +284,9 @@ test("계통 구분", () => {
   assert.equal(C.traditionOf(byId.daesoon), "비기독교");
   assert.equal(C.traditionOf(byId.jeungsando), "비기독교");
   assert.equal(C.traditionOf(byId.danworld), "비기독교");
+  assert.equal(C.traditionOf(byId.haneulgung), "비기독교");
   const ids = C.filterItems(orgs.orgs, { tradition: "비기독교" }).map((o) => o.id).sort();
-  assert.deepEqual(ids, ["daesoon", "danworld", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]);
+  assert.deepEqual(ids, ["daesoon", "danworld", "haneulgung", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]);
   assert.ok(!C.filterItems(orgs.orgs, { tradition: "기독교" }).some((o) => o.tradition !== "기독교"));
 });
 
@@ -302,7 +303,8 @@ test("비기독교 단체는 교단 규정 필터에서 제외", () => {
 
 /* ---------- 데이터 규모 ---------- */
 test("데이터 규모", () => {
-  assert.equal(orgs.orgs.length, 41);
+  assert.equal(orgs.orgs.length, 42);
+  assert.ok(byId.haneulgung, "하늘궁 수록");
   assert.ok(byId.ansany, "안산 Y교회 수록");
   assert.equal(orgs.appendix.length, 0, "부록은 본편으로 승격");
   for (const id of ["damission", "choetaemin", "pyeonggang", "berea", "bigfaith"]) {
@@ -454,7 +456,7 @@ test("거점 필터: 흐름·계통·종류", () => {
   const guwon = C.filterLocations(locations.features, lookup, { stream: "guwonpa" });
   assert.deepEqual(guwon.map((f) => f.properties.orgId).sort(), ["gbcc", "gnl", "lwm"]);
   const nonChristian = C.filterLocations(locations.features, lookup, { tradition: "비기독교" });
-  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "danworld", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]);
+  assert.deepEqual(nonChristian.map((f) => f.properties.orgId).sort(), ["daesoon", "danworld", "haneulgung", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]);
   const gi = C.filterLocations(locations.features, lookup, { stream: "gi" });
   assert.deepEqual(gi.map((f) => f.properties.id), ["danworld-hq"], "단월드 본사");
 });
@@ -624,7 +626,7 @@ const frontIds = (ids) => C.filterFrontGroups(frontGroups, { orgLookup: byId, q:
 const frontByOrg = (orgId) => C.filterFrontGroups(frontGroups, { orgLookup: byId, org: orgId }).map((g) => g.id);
 
 test("도감: 규모·모체 연결·id", () => {
-  assert.equal(frontGroups.length, 41);
+  assert.equal(frontGroups.length, 44);
   const ids = frontGroups.map((g) => g.id);
   assert.equal(new Set(ids).size, ids.length, "id 중복");
   assert.ok(new Set(frontGroups.map((g) => g.orgId)).size >= 7);
@@ -754,8 +756,8 @@ const tacticsByGroup = await read("public/data/tactics-by-group.json");
 const quizGroups = tacticsByGroup.groups;
 const quizSigs = quizGroups.flatMap((g) => g.signatures.map((s) => ({ ...s, org: g.org })));
 
-test("감별 신호: 단체 39곳 · orgs.json 연결", () => {
-  assert.equal(quizGroups.length, 39);
+test("감별 신호: 단체 40곳 · orgs.json 연결", () => {
+  assert.equal(quizGroups.length, 40);
   const ids = quizGroups.map((g) => g.org);
   assert.equal(new Set(ids).size, ids.length, "org 중복 없음");
   for (const g of quizGroups) {
@@ -807,6 +809,58 @@ test("감별 신호: 제외 매체 미사용", () => {
     ...tacticsByGroup.shared.flatMap((s) => s.sources.map((x) => x.url)),
   ];
   for (const u of urls) for (const b of banned) assert.ok(!u.includes(b), u);
+});
+
+/* ---------- 하늘궁(허경영) ---------- */
+test("하늘궁: 비기독교 카드 · 교단 결의 없음 · 1심 재판 중 구분", () => {
+  const hg = byId.haneulgung;
+  assert.ok(hg, "하늘궁 카드");
+  assert.equal(hg.tradition, "비기독교");
+  assert.equal(hg.stream, "spirit");
+  assert.equal(hg.denomRulings.length, 0, "개신교 교단 결의 없음");
+  assert.equal(hg.churchRulings.length, 1, "예장합동 106회 헌의안 기각 기록");
+  assert.ok(hg.badges.includes("사회적 논란"), String(hg.badges));
+  assert.ok(!hg.badges.includes("이단"), "이단 배지를 쓰지 않는다");
+  assert.equal(C.topLevel(hg), "미규정");
+  assert.match(hg.summary, /하늘궁/);
+  assert.match(hg.summary, /재판/);
+  assert.match(hg.summary, /선고/);
+  assert.match(hg.caution, /확정되지 않았/);
+  assert.match(hg.caution, /부인/);
+  assert.ok(hg.cases.length >= 4, String(hg.cases.length));
+  assert.ok(hg.cases.some((c) => c.state === "확정" && c.date === "2023-10-25"), "공직선거법 확정");
+  const trial = hg.cases.find((c) => c.open === true);
+  assert.ok(trial, "재판 중 사건");
+  assert.equal(trial.state, "진행중");
+  assert.match(trial.note, /고지|재판 중/);
+  assert.ok(hg.sources.length >= 15, String(hg.sources.length));
+  assert.ok(hg.sources.some((s) => s.url.includes("AKR20261210166900060")), "12. 10. 구형 보도");
+  assert.equal(C.matchesQuery(hg, "허경영"), true);
+  assert.equal(C.matchesQuery(hg, "초종교하늘궁"), true);
+  const node = lineage.nodes.find((n) => n.org === "haneulgung");
+  assert.ok(node, "계보 노드");
+  assert.equal(node.stream, "spirit");
+  assert.ok(lineage.streams.some((s) => s.id === "spirit"));
+  const loc = locations.features.find((f) => f.properties.orgId === "haneulgung");
+  assert.ok(loc, "거점");
+  assert.equal(loc.properties.region, "경기");
+  assert.equal(loc.properties.kind, "본부");
+  assert.ok(["부지", "부지(일대)", "건물"].includes(loc.properties.precision), loc.properties.precision);
+  const sym = symbols.symbols.find((s) => s.orgId === "haneulgung");
+  assert.ok(sym, "표식 항목");
+  assert.equal(sym.grade, "C");
+  assert.equal(typeof Art[sym.marks[0].art], "function", sym.marks[0].art);
+  const tbg = tacticsByGroup.groups.find((g) => g.org === "haneulgung");
+  assert.ok(tbg, "감별 신호");
+  assert.ok(tbg.routes.includes("healing") && tbg.routes.includes("politics"), String(tbg.routes));
+  assert.ok(tbg.signatures.length >= 3);
+  assert.ok(tbg.signatures.some((s) => s.id === "hg-price"), "영성 상품 가격 신호");
+  const rel = fronts.groups.filter((g) => g.orgId === "haneulgung").map((g) => g.id).sort();
+  assert.deepEqual(rel, ["haneulgung-center", "hky-tv", "nrp"]);
+  const nrp = fronts.groups.find((g) => g.id === "nrp");
+  assert.equal(nrp.field, "politics");
+  assert.ok(fronts.fields.some((f) => f.id === "politics"));
+  assert.equal(nrp.relation, "disclosed");
 });
 
 test("퀴즈: 10문제 = 고유 신호 8 + 공통 2, 보기 4개에 정답 포함", () => {
@@ -1325,7 +1379,7 @@ test("foundingDateOf: 선두 4자리 연도만 · YYYY. M. D.는 ISO · 불명�
   }
   /* 데이터 전체 — 값이 있으면 선두 연도로 시작하는 ISO, 없으면 필드를 넣지 않는다 */
   const withDate = pageData.orgs.filter((o) => JL.foundingDateOf(o));
-  assert.equal(withDate.length, 38);
+  assert.equal(withDate.length, 39);
   assert.equal(JL.foundingDateOf(pageById.ansany), null);
   assert.equal(JL.foundingDateOf(pageById.intercop), null);
   assert.equal(JL.foundingDateOf(pageById.jw), null);

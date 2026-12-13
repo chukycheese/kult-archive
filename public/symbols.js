@@ -49,6 +49,22 @@
         line(30, 70, 70, 30, DIM, 1.2, ' opacity=".7"');
     },
 
+    /* 하늘궁 — 한옥 본관·간판 구조 (지붕·기둥 배치만 추상화) */
+    haneulgungGate: function (col) {
+      var roof = c(col, 0, "#E9E5DC");
+      var gold = c(col, 1, "#B8A06A");
+      var s = "";
+      s += path("M8,42 L50,22 L92,42", roof, 2.4);
+      s += line(6, 45, 94, 45, roof, 1.6, ' opacity=".55"');
+      s += line(28, 22, 72, 22, gold, 2.2);
+      s += line(30, 45, 30, 82, roof, 2);
+      s += line(50, 45, 50, 82, roof, 2);
+      s += line(70, 45, 70, 82, roof, 2);
+      s += line(22, 82, 78, 82, roof, 2);
+      s += circle(50, 12, 6, gold, 1.8);
+      return s;
+    },
+
     /* 신천지 — 성곽 도시 */
     scjCitadel: function (col) {
       var s = circle(50, 50, 48, c(col, 0, "#7CC7E8"), 2);

@@ -170,7 +170,7 @@ def run_desktop(browser, errors):
     # ---- 단체 아카이브 ----
     open_view(page, "archive")
     total = page.inner_text("#result-count")
-    check("전체 단체 카드 41", total.strip() == "41", total)
+    check("전체 단체 카드 42", total.strip() == "42", total)
 
     page.fill("#q", "신천지")
     page.wait_for_timeout(300)
@@ -186,7 +186,7 @@ def run_desktop(browser, errors):
 
     page.eval_on_selector("#q-clear", "e => e.click()")
     page.wait_for_timeout(250)
-    check("검색 지우기 → 41건", page.inner_text("#result-count").strip() == "41")
+    check("검색 지우기 → 42건", page.inner_text("#result-count").strip() == "42")
 
     # 신앙촌 — 천부교의 별칭·초성 검색
     page.fill("#q", "신앙촌")
@@ -261,7 +261,7 @@ def run_desktop(browser, errors):
     page.select_option("#f-tradition", "비기독교")
     page.wait_for_timeout(200)
     nc = page.eval_on_selector_all("#org-grid .card", "els => els.map(e => e.dataset.org)")
-    check("계통 필터 비기독교 → 7건", sorted(nc) == sorted(["daesoon", "danworld", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]), str(nc))
+    check("계통 필터 비기독교 → 8건", sorted(nc) == sorted(["daesoon", "danworld", "haneulgung", "jeungsando", "maum", "sgi", "tenrikyo", "yeongche"]), str(nc))
     badges = page.eval_on_selector_all("#org-grid .badge", "els => els.map(e => e.textContent.trim())")
     check("비기독교 카드에 이단 배지 없음", "이단" not in badges, str(badges))
     check("비기독교 카드에 신흥종교 배지", "신흥종교" in badges, str(badges))
@@ -369,8 +369,8 @@ def run_desktop(browser, errors):
     # ---- 위장·유관 도감 ----
     open_view(page, "fronts")
     check_overflow(page, "fronts")
-    check("도감 기관 41", page.inner_text("#front-count").strip() == "41", page.inner_text("#front-count"))
-    check("도감 카드 41", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 41)
+    check("도감 기관 44", page.inner_text("#front-count").strip() == "44", page.inner_text("#front-count"))
+    check("도감 카드 44", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 44)
     check("도감 안내문", "관계 유형" in page.inner_text("#front-notice") and "근거" in page.inner_text("#front-notice"))
     check("도감 아류 설명", "아류" in page.eval_on_selector("#front-notice", "e => e.textContent") and "추정" in page.eval_on_selector("#front-notice", "e => e.textContent"))
     check("도감 아류 설명 출처 링크 4", page.eval_on_selector_all("#front-notice-body .front-offshoot-src a", "els => els.length") == 4)
@@ -425,7 +425,7 @@ def run_desktop(browser, errors):
     check("도감 카드에 접근 창구 칩", c_chips == 13, str(c_chips))
     page.select_option("#ff-channel", "all")
     page.wait_for_timeout(200)
-    check("접근 창구 필터 초기화 → 41곳", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 41)
+    check("접근 창구 필터 초기화 → 44곳", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 44)
     page.eval_on_selector("#front-notice", "e => { e.open = true; }")
     page.wait_for_timeout(200)
     scroll_to(page, "#ff-field", 96)
@@ -478,15 +478,15 @@ def run_desktop(browser, errors):
     pins0 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
     clust0 = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
     check("지도 핀 렌더", pins0 + clust0 > 0, f"pins {pins0} clusters {clust0}")
-    check("지도 목록 43행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 43,
+    check("지도 목록 44행", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 44,
           str(page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")))
-    check("지도 요약 '공식 거점 43곳'", "공식 거점 43곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
+    check("지도 요약 '공식 거점 44곳'", "공식 거점 44곳" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
     check("지도 목록에 영체마을", "영체마을" in page.inner_text("#kmap-list"))
 
     page.eval_on_selector("#kmap-seoul", "e => e.click()")
     page.wait_for_timeout(350)
     pins1 = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
-    check("수도권 확대 → 묶음 풀림(핀 33)", pins1 == 33, str(pins1))
+    check("수도권 확대 → 묶음 풀림(핀 34)", pins1 == 34, str(pins1))
     check("지도에 넣지 않은 단체 안내", "안산 Y교회" in page.inner_text("#kmap-info"))
     check("확대 후 viewBox 축소", page.eval_on_selector("#kmap", "e => parseFloat(e.getAttribute('viewBox').split(' ')[2])") < 620)
 
@@ -529,8 +529,8 @@ def run_desktop(browser, errors):
     page.select_option("#map-tradition", "비기독교")
     page.wait_for_timeout(250)
     nc = page.eval_on_selector_all("#kmap-list .kloc", "els => els.length")
-    check("계통 필터(지도) 비기독교 7곳", nc == 7, str(nc))
-    check("지도 계통 필터가 아카이브와 연동", page.inner_text("#result-count").strip() == "7", page.inner_text("#result-count"))
+    check("계통 필터(지도) 비기독교 8곳", nc == 8, str(nc))
+    check("지도 계통 필터가 아카이브와 연동", page.inner_text("#result-count").strip() == "8", page.inner_text("#result-count"))
     page.select_option("#map-tradition", "all")
     page.wait_for_timeout(200)
 
@@ -539,7 +539,7 @@ def run_desktop(browser, errors):
     r = page.request.get(BASE + "data/locations.geojson")
     check("locations.geojson HTTP 200", r.status == 200, str(r.status))
     geo = r.json()
-    check("GeoJSON features 43", len(geo.get("features", [])) == 43, str(len(geo.get("features", []))))
+    check("GeoJSON features 44", len(geo.get("features", [])) == 44, str(len(geo.get("features", []))))
     r2 = page.request.get(BASE + "data/locations.csv")
     check("locations.csv HTTP 200", r2.status == 200, str(r2.status))
     check("라이브 URL 표시", "locations.geojson" in page.inner_text("#live-url"), page.inner_text("#live-url"))
@@ -555,14 +555,14 @@ def run_desktop(browser, errors):
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
     page.wait_for_timeout(250)
     syms = page.eval_on_selector_all(".sym-card", "els => els.length")
-    check("표식 카드 41개", syms == 41, str(syms))
+    check("표식 카드 42개", syms == 42, str(syms))
     arts = page.eval_on_selector_all(".sym-card svg.sym-art", "els => els.length")
     check("표식 도식 SVG 렌더", arts >= 20, str(arts))
     check("표식 도식 viewBox", page.eval_on_selector(".sym-card svg.sym-art", "e => e.getAttribute('viewBox')") == "0 0 100 100")
     check("도식 alt(aria-label)", page.eval_on_selector(".sym-card svg.sym-art", "e => (e.getAttribute('aria-label') || '').length") > 10)
     check("표식 상표 고지", "상표권" in page.inner_text("#sym-notice") and "복제" in page.inner_text("#sym-notice"))
     offs = page.eval_on_selector_all(".sym-card .sym-foot a", "els => els.map(e => e.getAttribute('href'))")
-    check("공식 링크 41개", len(offs) == 41, str(len(offs))[:40])
+    check("공식 링크 42개", len(offs) == 42, str(len(offs))[:40])
     page.eval_on_selector('.sym-card [data-org="naju"]', "e => e.click()")
     page.wait_for_timeout(300)
     body = page.inner_text("#detail-body")
@@ -592,12 +592,12 @@ def run_desktop(browser, errors):
 
     # 최근 동향 타임라인
     tl = page.eval_on_selector_all("#timeline .tl-item", "els => els.length")
-    check("최근 동향 타임라인 31건", tl == 31, str(tl))
+    check("최근 동향 타임라인 35건", tl == 35, str(tl))
     tchips = page.eval_on_selector_all("#timeline-chips button", "els => els.length")
     check("타임라인 구분 칩 5개", tchips == 5, str(tchips))
     tdates = page.eval_on_selector_all("#timeline .tl-date", "els => els.map(e => e.getAttribute('datetime'))")
     check("타임라인 날짜 내림차순", tdates == sorted(tdates, reverse=True), str(tdates[:3]))
-    check("타임라인 첫 항목 = 최신", tdates[0] == "2026-12-01", str(tdates[0]))
+    check("타임라인 첫 항목 = 최신", tdates[0] == "2026-12-10", str(tdates[0]))
     tlinks = page.eval_on_selector_all("#timeline .tl-org a[href^='/org/']", "els => els.length")
     check("타임라인 단체 링크 20개 이상", tlinks >= 20, str(tlinks))
     tsrc = page.eval_on_selector_all("#timeline .tl-src a[target='_blank']", "els => els.length")
@@ -616,10 +616,10 @@ def run_desktop(browser, errors):
     page.eval_on_selector('#timeline-chips [data-tl-kind="court"]', "e => e.click()")
     page.wait_for_timeout(140)
     ck = page.eval_on_selector_all("#timeline .tl-item", "els => els.length")
-    check("타임라인 '판결·수사' 필터", ck == 19, str(ck))
+    check("타임라인 '판결·수사' 필터", ck == 22, str(ck))
     page.eval_on_selector('#timeline-chips [data-tl-kind="all"]', "e => e.click()")
     page.wait_for_timeout(140)
-    check("타임라인 '전체' 복귀", page.eval_on_selector_all("#timeline .tl-item", "els => els.length") == 31)
+    check("타임라인 '전체' 복귀", page.eval_on_selector_all("#timeline .tl-item", "els => els.length") == 35)
     page.eval_on_selector("#timeline .tl-org a", "e => e.click()")
     page.wait_for_timeout(260)
     check("타임라인 단체 링크 → 상세 열림", page.eval_on_selector("#detail", "e => e.open === true"))
@@ -646,7 +646,7 @@ def run_desktop(browser, errors):
     fch = page.eval_on_selector_all("#front-channels .fchan", "els => els.length")
     check("포교 수법: 부록 기관 접근 창구 8종", fch == 8, str(fch))
     fch_sum = page.eval_on_selector_all("#front-channels .fchan .n", "els => els.reduce((n, e) => n + parseInt(e.textContent, 10), 0)")
-    check("포교 수법: 창구별 기관 수 합 56", fch_sum == 56, str(fch_sum))
+    check("포교 수법: 창구별 기관 수 합 64", fch_sum == 64, str(fch_sum))
     check("포교 수법: 창구 예시 기관명 노출", "시온기독교선교센터" in page.inner_text("#front-channels"))
     scroll_to(page, "#front-channels", 74)
     page.wait_for_timeout(150)
@@ -906,7 +906,7 @@ def run_mobile(browser, errors):
     mp = page.eval_on_selector_all("#kmap .kpin", "els => els.length")
     mc = page.eval_on_selector_all("#kmap .kcluster", "els => els.length")
     check("모바일 지도 핀", mp + mc > 0, f"{mp}+{mc}")
-    check("모바일 지도 목록 43", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 43)
+    check("모바일 지도 목록 44", page.eval_on_selector_all("#kmap-list .kloc", "els => els.length") == 44)
     page.eval_on_selector('#kmap [data-loc="naju-mary"]', "e => e.dispatchEvent(new MouseEvent('click', {bubbles: true}))")
     page.wait_for_timeout(300)
     check("모바일 핀 탭 → 요약", "신광로" in page.inner_text("#kmap-info"), page.inner_text("#kmap-info")[:60])
@@ -919,7 +919,7 @@ def run_mobile(browser, errors):
     page.screenshot(path=str(SHOTS / "mobile-390x844-map.png"))
 
     open_view(page, "fronts")
-    check("모바일 도감 카드 41", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 41)
+    check("모바일 도감 카드 44", page.eval_on_selector_all("#front-grid .front-card", "els => els.length") == 44)
     page.fill("#fq", "기쁜소식")
     page.wait_for_timeout(320)
     mf = page.eval_on_selector_all("#front-grid .front-card", "els => els.map(e => e.dataset.front)")
@@ -952,9 +952,9 @@ def run_mobile(browser, errors):
     check("모바일 접근 창구 셀렉트 9개 항목", mob_chan == 9, str(mob_chan))
     page.select_option("#ff-channel", "course")
     page.wait_for_timeout(240)
-    check("모바일 창구 필터 → 6곳", page.inner_text("#front-count").strip() == "6", page.inner_text("#front-count"))
+    check("모바일 창구 필터 → 9곳", page.inner_text("#front-count").strip() == "9", page.inner_text("#front-count"))
     mchips = page.eval_on_selector_all("#front-grid .front-card .chip-chan", "els => els.length")
-    check("모바일 카드 접근 창구 칩 6", mchips == 6, str(mchips))
+    check("모바일 카드 접근 창구 칩 9", mchips == 9, str(mchips))
     page.eval_on_selector('#front-grid .front-card[data-front="zion-center"]', "e => e.click()")
     page.wait_for_timeout(300)
     mob_txt = page.inner_text("#detail-body")
@@ -971,13 +971,13 @@ def run_mobile(browser, errors):
     open_view(page, "archive")
     page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
     page.wait_for_timeout(280)
-    check("모바일 표식 카드 41", page.eval_on_selector_all(".sym-card", "els => els.length") == 41)
+    check("모바일 표식 카드 42", page.eval_on_selector_all(".sym-card", "els => els.length") == 42)
     check_overflow(page, "archive")
     page.screenshot(path=str(SHOTS / "mobile-390x844-symbols.png"))
 
     open_view(page, "rulings")
     mtl = page.eval_on_selector_all("#timeline .tl-item", "els => els.length")
-    check("모바일 타임라인 31건", mtl == 31, str(mtl))
+    check("모바일 타임라인 35건", mtl == 35, str(mtl))
     tw = page.eval_on_selector_all("#timeline .tl-item", "els => els.map(e => Math.round(e.getBoundingClientRect().right))")
     check("모바일 타임라인 카드가 화면 안", all(w <= 390 for w in tw), str(sorted(tw)[-3:]))
     scroll_to(page, "#timeline", 60)
@@ -1127,8 +1127,8 @@ def run_meta(browser, errors):
           f"{site_ld.get('name')} · {site_ld.get('inLanguage')}")
     list_ld = home_by_type.get("ItemList", {})
     list_urls = [i.get("url") for i in (list_ld.get("itemListElement") or [])]
-    check("JSON-LD ItemList — 단체 41곳 URL",
-          list_ld.get("numberOfItems") == 41 and len(list_urls) == 41 and len(set(list_urls)) == 41
+    check("JSON-LD ItemList — 단체 42곳 URL",
+          list_ld.get("numberOfItems") == 42 and len(list_urls) == 42 and len(set(list_urls)) == 42
           and "https://kult-archive.inkstone.workers.dev/org/scj/" in list_urls,
           str(len(list_urls)))
     ds_ld = home_by_type.get("Dataset", {})
@@ -1144,7 +1144,7 @@ def run_meta(browser, errors):
     try:
         raw_home_nodes = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw_home, re.S)]
         check("원문 HTML 첫 화면 JSON-LD 4블록", len(raw_home_nodes) == 4 and all("@type" in n for n in raw_home_nodes), str(len(raw_home_nodes)))
-        check("원문 HTML ItemList 41개", len(raw_home_nodes[2].get("itemListElement") or []) == 41, str(len(raw_home_nodes[2].get("itemListElement") or [])))
+        check("원문 HTML ItemList 42개", len(raw_home_nodes[2].get("itemListElement") or []) == 42, str(len(raw_home_nodes[2].get("itemListElement") or [])))
     except Exception as e:  # noqa: BLE001
         check("원문 HTML 첫 화면 JSON-LD 파싱", False, str(e))
 
@@ -1280,7 +1280,7 @@ def run_static_pages(browser, errors):
           desc_ld)
     wp_ld = by_type.get("WebPage", {})
     check("JSON-LD WebPage — dateModified·citation 15건",
-          wp_ld.get("dateModified") == "2026-12-12" and len(wp_ld.get("citation") or []) == 15,
+          wp_ld.get("dateModified") == "2026-12-13" and len(wp_ld.get("citation") or []) == 15,
           f"{wp_ld.get('dateModified')} · {len(wp_ld.get('citation') or [])}건")
     check("JSON-LD WebPage — isPartOf #website·mainEntity #organization",
           str(wp_ld.get("isPartOf", {}).get("@id", "")).endswith("/#website")
@@ -1360,7 +1360,7 @@ def run_static_pages(browser, errors):
     # 홈으로 돌아가기
     page.click('.org-breadcrumb a[href="/"]')
     page.wait_for_selector('body[data-ready="1"]', timeout=8000)
-    check("정적 페이지 → 홈 복귀(SPA 부팅)", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 41)
+    check("정적 페이지 → 홈 복귀(SPA 부팅)", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 42)
 
     # 후행 슬래시 없는 주소
     page.goto(BASE + "org/scj", wait_until="networkidle")
@@ -1372,7 +1372,7 @@ def run_static_pages(browser, errors):
     page.eval_on_selector("#tab-archive", "e => e.click()")
     page.wait_for_timeout(250)
     n_links = page.eval_on_selector_all('#org-index a[href^="/org/"]', "els => els.length")
-    check("첫 화면 단체 전체 목록 41개 링크", n_links == 41, str(n_links))
+    check("첫 화면 단체 전체 목록 42개 링크", n_links == 42, str(n_links))
     card = page.eval_on_selector("#org-grid .card", "e => e.tagName + ' ' + e.getAttribute('href')")
     check("카드는 /org/<id>/ 앵커", card.startswith("A /org/"), card)
     page.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
@@ -1388,7 +1388,7 @@ def run_static_pages(browser, errors):
         root = ET.fromstring(r.text())
         ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
         locs = [e.text for e in root.iter(ns + "loc")]
-        check("sitemap URL 42개 (홈 + 단체 41)", len(locs) == 42, str(len(locs)))
+        check("sitemap URL 43개 (홈 + 단체 42)", len(locs) == 43, str(len(locs)))
         check("sitemap에 /org/scj/ 포함", site + "/org/scj/" in locs)
         check("sitemap에 해시 뷰 없음", not any("#" in (u or "") for u in locs))
     except Exception as e:  # noqa: BLE001
@@ -1425,7 +1425,7 @@ def run_static_pages(browser, errors):
     ctx3 = browser.new_context(viewport={"width": 1280, "height": 800}, java_script_enabled=False)
     p3 = ctx3.new_page()
     p3.goto(BASE, wait_until="load")
-    check("noscript 목록 41개 링크", p3.eval_on_selector_all('.noscript-list a[href^="/org/"]', "els => els.length") == 41)
+    check("noscript 목록 42개 링크", p3.eval_on_selector_all('.noscript-list a[href^="/org/"]', "els => els.length") == 42)
     p3.click('.noscript-list a[href="/org/maum/"]')
     p3.wait_for_load_state("load")
     check("스크립트 없이 단체 페이지 이동", p3.url.rstrip("/").endswith("/org/maum"), p3.url)
