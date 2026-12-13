@@ -949,11 +949,12 @@ for (const [name, re] of [
 }
 
 /* ---------- 6. 외부 의존성 0 ---------- */
+const UMAMI_URL = "https://umami-gray-mu.vercel.app/script.js";
 const externalRefs = [...indexHtml.matchAll(/<(script|link|img)[^>]+(?:src|href)="([^"]+)"/g)]
   .filter((m) => !/^<link rel="canonical"/.test(m[0])) // canonical은 불러오는 리소스가 아님
   .map((m) => m[2])
-  .filter((u) => /^(https?:)?\/\//.test(u));
-externalRefs.length === 0 ? ok("외부 스크립트/스타일/이미지 0 (canonical 제외)") : fail("외부 리소스", externalRefs.join(", "));
+  .filter((u) => /^(https?:)?\/\//.test(u) && !u.includes(UMAMI_URL));
+externalRefs.length === 0 ? ok("외부 스크립트/스타일/이미지 0 (canonical·Umami 제외)") : fail("외부 리소스", externalRefs.join(", "));
 if (/@import\s+url\(/.test(await readFile(join(PUBLIC, "styles.css"), "utf8").catch(() => ""))) fail("CSS @import", "외부 폰트 등");
 else ok("CSS @import 없음");
 if (/fetch\(\s*["']https?:/.test(appJs)) fail("절대 URL fetch", "app.js");
@@ -1191,11 +1192,17 @@ for (const item of dataOrgs) {
   const streamPeers = dataOrgs.filter((o) => o.stream === item.stream && o.id !== id).length;
   if (streamPeers && otherOrgs.length === 0) pageErrors.push(`같은 흐름 내부 링크 ${id}`);
 
-  /* 외부 리소스 0 · 스크립트 0 */
+  /* 외부 리소스 0 · 스크립트 0 (Umami 허용) */
+  const UMAMI_URL = "https://umami-gray-mu.vercel.app/script.js";
   const extRes = [...html.matchAll(/<(?:link|img)[^>]+(?:href|src)="(https?:)?\/\/[^"]+"/g)]
-    .filter((m) => !/<link rel="canonical"/.test(m[0]));
+    .filter((m) => !/<link rel="canonical"/.test(m[0]))
+    .filter((m) => !m[0].includes(UMAMI_URL));
   if (extRes.length) pageErrors.push(`외부 리소스 ${id}: ${extRes[0][0].slice(0, 60)}`);
-  if (/<script/i.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ""))) pageErrors.push(`스크립트 ${id}`);
+  if (/<script/i.test(html
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
+    .replace(new RegExp(`<script defer src="${UMAMI_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"><\\/script>`, "i")))) {
+    pageErrors.push(`스크립트 ${id}`);
+  }
   if (!/<link rel="stylesheet" href="\/org\.css">/.test(html)) pageErrors.push(`org.css ${id}`);
 }
 if (pageErrors.length) fail("단체 정적 페이지 내용", pageErrors.slice(0, 6).join(" | ") + (pageErrors.length > 6 ? ` … ${pageErrors.length}건` : ""));
@@ -1411,7 +1418,9 @@ for (const item of dataOrgs) {
   }
 
   if (nodes.some((n) => LD_BANNED.includes(n["@type"]))) orgLdErrors.banned.push(tag);
-  if (/<script/i.test(html.replace(LD_RE, ""))) orgLdErrors.extraScript.push(tag);
+  const UMAMI_SCRIPT = 'src="https://umami-gray-mu.vercel.app/script.js" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"';
+  const withoutUmami = html.replace(LD_RE, "").replace(new RegExp(`<script defer ${UMAMI_SCRIPT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}><\\/script>`, "i"), "");
+  if (/<script/i.test(withoutUmami)) orgLdErrors.extraScript.push(tag);
 }
 
 const ldSummary = [
@@ -1427,7 +1436,7 @@ const ldSummary = [
   ["breadcrumb", "BreadcrumbList — 홈 › 단체 아카이브 › 단체명 3단계"],
   ["anchors", "@id 앵커 — #organization·#webpage·#breadcrumb = 정본 URL"],
   ["banned", "금지 타입 0 (LocalBusiness·Article·NewsArticle·HowTo) — FAQPage는 단체 페이지만 허용"],
-  ["extraScript", "정적 페이지 실행 스크립트 0 (JSON-LD 제외)"],
+  ["extraScript", "정적 페이지 실행 스크립트 0 (JSON-LD·Umami 제외)"],
 ];
 for (const [key, label] of ldSummary) {
   const list = orgLdErrors[key];

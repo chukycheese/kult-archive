@@ -1265,13 +1265,18 @@ test("정적 페이지: 본문에 정의 한 문장·핵심표·판결·출처�
   assert.ok(html.includes("기록 기준일"));
 });
 
-test("정적 페이지: 스크립트 0 · 외부 리소스 0 · 내부 링크는 절대 경로", () => {
+test("정적 페이지: Umami 허용 외 스크립트 0 · 외부 리소스 0 · 내부 링크는 절대 경로", () => {
+  const UMAMI_SCRIPT = 'src="https://umami-gray-mu.vercel.app/script.js" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"';
   for (const org of pageData.orgs) {
     const html = pageHtmlOf(org.id);
-    const noLd = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    // Remove JSON-LD scripts and Umami script, then check no other scripts remain
+    const noLd = html
+      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
+      .replace(new RegExp(`<script defer ${UMAMI_SCRIPT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}><\\/script>`, "i"), "");
     assert.ok(!/<script/i.test(noLd), `script ${org.id}`);
     const refs = [...html.matchAll(/<(?:link|img)[^>]+(?:href|src)="([^"]+)"/g)]
-      .filter((m) => !/rel="canonical"/.test(m[0])).map((m) => m[1]);
+      .filter((m) => !/rel="canonical"/.test(m[0]))
+      .filter((m) => !UMAMI_SCRIPT.includes(m[1])).map((m) => m[1]);
     assert.ok(refs.every((u) => u.startsWith("/")), `외부 리소스 ${org.id}: ${refs.join(",")}`);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(hrefs.every((h) => /^(https?:|\/|#|mailto:)/.test(h)), `상대 경로 ${org.id}`);
@@ -1493,7 +1498,8 @@ test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList·FAQPage 4
   }
 });
 
-test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction 0 (FAQPage는 허용)", () => {
+test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트(Umami 제외)·SearchAction 0 (FAQPage는 허용)", () => {
+  const UMAMI_SCRIPT = 'src="https://umami-gray-mu.vercel.app/script.js" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"';
   for (const org of pageData.orgs) {
     const html = pageHtmlOf(org.id);
     for (const banned of ["LocalBusiness", "NewsArticle", "HowTo"]) {
@@ -1501,10 +1507,12 @@ test("단체 페이지 JSON-LD: 금지 타입·실행 스크립트·SearchAction
     }
     assert.ok(!html.includes('"@type": "Article"'), `${org.id} Article`);
     assert.ok(!/potentialAction|SearchAction/.test(html), `${org.id} SearchAction`);
-    const rest = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "");
+    const rest = html
+      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, "")
+      .replace(new RegExp(`<script defer ${UMAMI_SCRIPT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}><\\/script>`, "i"), "");
     assert.ok(!/<script/i.test(rest), `${org.id} 실행 스크립트`);
     const scripts = (html.match(/<script/g) || []).length;
-    assert.equal(scripts, 4, `${org.id} script 태그 ${scripts}`);
+    assert.equal(scripts, 5, `${org.id} script 태그 ${scripts} (4 JSON-LD + Umami)`);
   }
   /* FAQPage는 단체 페이지만 — 첫 화면 스키마에는 없다 */
   assert.ok(!JL.siteJsonLd(pageData).some((n) => n["@type"] === "FAQPage"), "첫 화면 FAQPage 없음");

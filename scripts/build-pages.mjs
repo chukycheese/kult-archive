@@ -334,6 +334,7 @@ function headHtml(org, data, streamName) {
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">',
     '<link rel="stylesheet" href="/styles.css">',
     '<link rel="stylesheet" href="/org.css">',
+    '<script defer src="https://umami-gray-mu.vercel.app/script.js" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"></script>',
     jsonLdHtml(orgJsonLd(org, data, { title, description: desc, streamName, updated: data.updated })),
   ].join("\n");
 }
