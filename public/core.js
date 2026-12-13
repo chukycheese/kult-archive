@@ -159,6 +159,9 @@
       if (m[2] === "00" || m[3] === "00") return m[1] + "년";
       return m[1] + ". " + Number(m[2]) + ". " + Number(m[3]) + ".";
     }
+    /* 월까지만 확인된 기록은 00 자리표시 없이 'YYYY-MM'으로 적는다. */
+    var ym = String(value).match(/^(\d{4})-(\d{2})$/);
+    if (ym) return ym[1] + "년 " + Number(ym[2]) + "월";
     var y = String(value).match(/^(\d{4})$/);
     if (y) return y[1] + "년";
     return String(value);
