@@ -5,6 +5,26 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  function track(name, props) {
+    return C.trackEvent(name, props);
+  }
+  var lastTrackedSearch = { archive: "", fronts: "" };
+  var searchTrackTimer = null;
+  var frontTrackTimer = null;
+  function trackSearch(channel, source, query, resultCount) {
+    var clean = C.sanitizeMetricQuery(query);
+    if (!clean && source !== "hero_submit") return;
+    if (source !== "hero_submit" && lastTrackedSearch[channel] === clean) return;
+    lastTrackedSearch[channel] = clean;
+    track("search_execute", {
+      source: source,
+      query: clean || "(empty)",
+      query_len: String(query || "").trim().length,
+      result_count: resultCount,
+      has_results: resultCount > 0
+    });
+  }
+
   var state = {
     data: null,
     view: "archive",
@@ -313,6 +333,7 @@
     $("#result-count").textContent = String(items.length);
     $("#org-grid").innerHTML = items.map(cardHtml).join("");
     $("#org-empty").hidden = items.length !== 0;
+    return items.length;
   }
 
   /* 첫 화면 히어로 검색 — 단체 아카이브 검색(#q)과 같은 state.q를 공유한다(검색 로직은 C.filterItems 하나로 재사용). */
@@ -325,11 +346,11 @@
     if (hero && hero.value !== raw) hero.value = raw;
     var clear = $("#q-clear");
     if (clear) clear.hidden = !state.q;
-    renderArchive();
+    return renderArchive();
   }
   function applyArchiveQuery(value) {
     if (state.view !== "archive") setView("archive");
-    syncArchiveQuery(value);
+    return syncArchiveQuery(value);
   }
 
   /* ---------- 표식 도식 ---------- */
@@ -1374,8 +1395,8 @@
       if (name === "next" || name === "finish") nextQuiz();
       else if (name === "restart") resetQuiz();
       else if (name === "share") copyQuizLink(act);
-      else if (name === "checklist") { setView("tactics"); scrollToTactics(".checklist-wrap"); }
-      else if (name === "help") { setView("tactics"); scrollToTactics("#help-list"); }
+      else if (name === "checklist") { track("prevention_click", { target: "checklist", source: "quiz" }); setView("tactics"); scrollToTactics(".checklist-wrap"); }
+      else if (name === "help") { track("prevention_click", { target: "help", source: "quiz" }); setView("tactics"); scrollToTactics("#help-list"); }
     });
     view.addEventListener("keydown", function (e) {
       if (state.quizMode !== "quiz") return;
@@ -1600,6 +1621,7 @@
       var hash = mode === "scenario" ? "#scenario" : "#quiz";
       if (history.replaceState) history.replaceState(null, "", hash);
       else location.hash = hash.slice(1);
+      track("prevention_click", { target: mode, source: "quiz_mode" });
     }
   }
   function bindScenario() {
@@ -1610,7 +1632,12 @@
       var mode = e.target.closest("[data-mode]");
       if (mode) { setQuizMode(mode.getAttribute("data-mode")); return; }
       var start = e.target.closest("[data-start]");
-      if (start) { startScenario(start.getAttribute("data-start")); return; }
+      if (start) {
+        var scId = start.getAttribute("data-start");
+        track("prevention_click", { target: "scenario", source: "scenario_card", item: scId });
+        startScenario(scId);
+        return;
+      }
       var choice = e.target.closest("[data-sc-choice]");
       if (choice) { chooseScenario(choice.getAttribute("data-sc-choice")); return; }
       var act = e.target.closest("[data-sc-act]");
@@ -1618,8 +1645,8 @@
       var name = act.getAttribute("data-sc-act");
       if (name === "restart") startScenario(state.scenario.id);
       else if (name === "pick") backToScenarioPick();
-      else if (name === "checklist") { setView("tactics"); scrollToTactics(".checklist-wrap"); }
-      else if (name === "help") { setView("tactics"); scrollToTactics("#help-list"); }
+      else if (name === "checklist") { track("prevention_click", { target: "checklist", source: "scenario" }); setView("tactics"); scrollToTactics(".checklist-wrap"); }
+      else if (name === "help") { track("prevention_click", { target: "help", source: "scenario" }); setView("tactics"); scrollToTactics("#help-list"); }
       else if (name === "share") copyScenarioLink(act);
     });
     view.addEventListener("keydown", function (e) {
@@ -1824,7 +1851,11 @@
   /* ---------- 이벤트 ---------- */
   function bind() {
     $$("[data-view]").forEach(function (btn) {
-      btn.addEventListener("click", function () { setView(btn.getAttribute("data-view")); });
+      btn.addEventListener("click", function () {
+        var v = btn.getAttribute("data-view");
+        if (v === "tactics" || v === "quiz") track("prevention_click", { target: v, source: "tab" });
+        setView(v);
+      });
     });
     $(".tabs").addEventListener("keydown", function (e) {
       var idx = VIEWS.indexOf(state.view);
@@ -1875,9 +1906,15 @@
     var timer = null;
     q.addEventListener("input", function () {
       clearTimeout(timer);
-      timer = setTimeout(function () { syncArchiveQuery(q.value); }, 110);
+      timer = setTimeout(function () {
+        var n = syncArchiveQuery(q.value);
+        clearTimeout(searchTrackTimer);
+        searchTrackTimer = setTimeout(function () { trackSearch("archive", "archive_input", state.q, n); }, 900);
+      }, 110);
     });
     $("#q-clear").addEventListener("click", function () {
+      clearTimeout(searchTrackTimer);
+      lastTrackedSearch.archive = "";
       syncArchiveQuery(""); q.focus();
     });
     /* 히어로 검색 — 입력 즉시 아카이브 결과에 반영하고, 제출하면 결과 위치로 이동한다.
@@ -1888,13 +1925,19 @@
       var heroTimer = null;
       heroQ.addEventListener("input", function () {
         clearTimeout(heroTimer);
-        heroTimer = setTimeout(function () { applyArchiveQuery(heroQ.value); }, 110);
+        heroTimer = setTimeout(function () {
+          var n = applyArchiveQuery(heroQ.value);
+          clearTimeout(searchTrackTimer);
+          searchTrackTimer = setTimeout(function () { trackSearch("archive", "hero_input", state.q, n); }, 900);
+        }, 110);
       });
     }
     if (heroForm && heroQ) {
       heroForm.addEventListener("submit", function (e) {
         e.preventDefault();
-        applyArchiveQuery(heroQ.value);
+        clearTimeout(searchTrackTimer);
+        var n = applyArchiveQuery(heroQ.value);
+        trackSearch("archive", "hero_submit", state.q, n);
         var panel = $("#view-archive");
         if (panel) {
           var y = panel.getBoundingClientRect().top + window.scrollY - 64;
@@ -1906,6 +1949,7 @@
       var cta = e.target.closest ? e.target.closest("[data-hero-checklist]") : null;
       if (!cta) return;
       e.preventDefault();
+      track("prevention_click", { target: "checklist", source: "hero_cta" });
       setView("tactics");
       scrollToTactics(".checklist-wrap");
     });
@@ -1926,13 +1970,31 @@
     document.addEventListener("click", function (e) {
       var card = e.target.closest ? e.target.closest("[data-org]") : null;
       if (!card) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === "number" && e.button !== 0)) return;
-      e.preventDefault(); openOrgDetail(card.getAttribute("data-org"));
+      var orgId = card.getAttribute("data-org");
+      var isModified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === "number" && e.button !== 0);
+      track("org_navigate", {
+        org: orgId,
+        source: state.q
+          ? (isModified ? "search_result_link" : "search_result_modal")
+          : (isModified ? "archive_card_link" : "archive_card_modal"),
+        has_query: Boolean(state.q)
+      });
+      if (isModified) return;
+      e.preventDefault(); openOrgDetail(orgId);
     });
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
       var card = e.target.closest ? e.target.closest(".card[data-org]") : null;
-      if (card) { e.preventDefault(); openOrgDetail(card.getAttribute("data-org")); }
+      if (card) {
+        e.preventDefault();
+        var orgId = card.getAttribute("data-org");
+        track("org_navigate", {
+          org: orgId,
+          source: state.q ? "search_result_modal" : "archive_card_modal",
+          has_query: Boolean(state.q)
+        });
+        openOrgDetail(orgId);
+      }
     });
 
     // 위장·유관 도감
@@ -1945,9 +2007,16 @@
           state.frontQ = fq.value.trim();
           $("#fq-clear").hidden = !state.frontQ;
           renderFronts();
+          clearTimeout(frontTrackTimer);
+          frontTrackTimer = setTimeout(function () {
+            var fc = $("#front-count");
+            trackSearch("fronts", "fronts_input", state.frontQ, fc ? Number(fc.textContent || 0) : 0);
+          }, 900);
         }, 110);
       });
       $("#fq-clear").addEventListener("click", function () {
+        clearTimeout(frontTrackTimer);
+        lastTrackedSearch.fronts = "";
         fq.value = ""; state.frontQ = ""; $("#fq-clear").hidden = true; renderFronts(); fq.focus();
       });
       $("#ff-org").addEventListener("change", function (e) { state.frontOrg = e.target.value; renderFronts(); });
@@ -1987,7 +2056,14 @@
         return;
       }
       var go = e.target.closest ? e.target.closest("[data-goto-view]") : null;
-      if (go) { e.preventDefault(); if ($("#detail") && $("#detail").open) closeDialog(); setView(go.getAttribute("data-goto-view")); return; }
+      if (go) {
+        e.preventDefault();
+        var gv = go.getAttribute("data-goto-view");
+        if (gv === "quiz" || gv === "tactics") track("prevention_click", { target: gv, source: "hero_cta" });
+        if ($("#detail") && $("#detail").open) closeDialog();
+        setView(gv);
+        return;
+      }
       if (e.target.closest && (e.target.closest("a") || e.target.closest("[data-org]"))) return;
       var fc = e.target.closest ? e.target.closest("[data-front]") : null;
       if (fc) { e.preventDefault(); openFrontDetail(fc.getAttribute("data-front")); }
@@ -2017,8 +2093,22 @@
     $("#checklist").addEventListener("change", function (e) {
       var i = Number(e.target.getAttribute("data-check"));
       if (!isNaN(i) && state.checks[i]) state.checks[i].done = e.target.checked;
+      if (e.target.checked && !isNaN(i)) {
+        track("prevention_click", { target: "checklist_item", source: "tactics", item: String(i + 1) });
+      }
       updateCheckProgress();
     });
+
+    // 펼침(<details>) 상호작용 — 포교 경로·안내 펼침
+    document.addEventListener("toggle", function (e) {
+      var el = e.target;
+      if (!el || el.tagName !== "DETAILS" || !el.open) return;
+      if (el.classList.contains("route")) {
+        track("faq_expand", { source: "tactics_route", item: el.getAttribute("data-route") || "" });
+      } else if (el.id === "front-notice") {
+        track("faq_expand", { source: "front_notice", item: "front-notice" });
+      }
+    }, true);
 
     // 다이얼로그
     $("#detail-close").addEventListener("click", closeDialog);
@@ -2103,9 +2193,19 @@
       if (/^https?:/.test(abs)) url = abs;
     } catch { /* file:// 등에서는 상대 경로 유지 */ }
     if (code) code.textContent = url;
+    var box = $("#export-box");
+    if (box) {
+      box.addEventListener("click", function (e) {
+        var card = e.target.closest ? e.target.closest("a.export-card[download]") : null;
+        if (!card) return;
+        var meta = C.parseDownloadMeta(card.getAttribute("href"));
+        track("data_download", { file: meta.file, format: meta.format, action: "download" });
+      });
+    }
     var btn = $("#copy-url");
     if (!btn) return;
     btn.addEventListener("click", function () {
+      track("data_download", { file: "locations.geojson", format: "geojson", action: "copy_url" });
       var done = function () {
         btn.textContent = "복사됨";
         setTimeout(function () { btn.textContent = "주소 복사"; }, 1500);

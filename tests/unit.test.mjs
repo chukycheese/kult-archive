@@ -1871,3 +1871,62 @@ test("부록 수법: 기업·언론은 포교 접점이 아님을 본문에 밝�
     assert.ok(/접점|창구/.test(g.tactics.intro), `${id} — 접점 여부 서술 없음`);
   }
 });
+
+/* ---------- Umami 이벤트 계측 · 프라이버시 · 문서 (CKCZ-146) ---------- */
+
+test("분석 헬퍼: window.umami가 없거나 차단돼도 예외 없이 no-op이다", () => {
+  assert.equal(C.trackEvent("search_execute", { source: "hero_submit" }, null), false);
+  assert.equal(C.trackEvent("search_execute", { source: "hero_submit" }, {}), false);
+  assert.equal(C.trackEvent("search_execute", { source: "hero_submit" }, { umami: {} }), false);
+  assert.equal(C.trackEvent("", { source: "hero_submit" }, { umami: { track: () => {} } }), false);
+  assert.equal(C.trackEvent("data_download", { file: "locations.geojson" }, {
+    umami: { track: () => { throw new Error("blocked"); } },
+  }), false);
+});
+
+test("분석 헬퍼: window.umami.track이 있으면 정제된 속성만 전달한다", () => {
+  const calls = [];
+  const win = { umami: { track: (name, props) => calls.push([name, props]) } };
+  const ok = C.trackEvent("data_download", {
+    file: "locations.geojson",
+    format: "geojson",
+    empty: "",
+    missing: undefined,
+    nested: { ignore: true },
+    count: 1,
+  }, win);
+  assert.equal(ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [["data_download", { file: "locations.geojson", format: "geojson", count: 1 }]]);
+});
+
+test("분석 헬퍼: sanitizeMetricQuery는 이메일·전화번호·긴 숫자를 가리고 40자로 자른다", () => {
+  assert.equal(C.sanitizeMetricQuery("  신천지   검색  "), "신천지 검색");
+  assert.equal(C.sanitizeMetricQuery("test@example.com 문의"), "[email] 문의");
+  assert.equal(C.sanitizeMetricQuery("010-1234-5678 연락"), "[num] 연락");
+  assert.equal(C.sanitizeMetricQuery("12345678"), "[num]");
+  assert.equal(C.sanitizeMetricQuery("가".repeat(50)).length, 40);
+  assert.equal(C.sanitizeMetricQuery(""), "");
+});
+
+test("분석 헬퍼: parseDownloadMeta는 파일명과 확장자를 추출한다", () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(C.parseDownloadMeta("data/locations.geojson"))), { file: "locations.geojson", format: "geojson" });
+  assert.deepEqual(JSON.parse(JSON.stringify(C.parseDownloadMeta("/data/locations.csv?v=1"))), { file: "locations.csv", format: "csv" });
+  assert.deepEqual(JSON.parse(JSON.stringify(C.parseDownloadMeta("data/orgs.json#top"))), { file: "orgs.json", format: "json" });
+});
+
+test("이벤트 계측: 첫 화면·앱·정적 페이지에 4대 여정 이벤트가 연결돼 있다", async () => {
+  const [appJs, indexHtml, metricsDoc] = await Promise.all([
+    readFile(join(ROOT, "public/app.js"), "utf8"),
+    readFile(join(ROOT, "public/index.html"), "utf8"),
+    readFile(join(ROOT, "docs/metrics.md"), "utf8"),
+  ]);
+  for (const ev of ["search_execute", "org_navigate", "faq_expand", "prevention_click", "data_download"]) {
+    assert.ok(appJs.includes(`"${ev}"`) || indexHtml.includes(ev), `계측 누락: ${ev}`);
+    assert.ok(metricsDoc.includes(ev), `docs/metrics.md 누락: ${ev}`);
+  }
+  assert.ok(indexHtml.includes('data-umami-event="org_navigate"'), "히어로 칩 org_navigate 누락");
+  const scj = pageHtmlOf("scj");
+  assert.ok(scj.includes('data-umami-event="faq_expand"'), "정적 페이지 faq_expand 누락");
+  assert.ok(scj.includes('data-umami-event="prevention_click"'), "정적 페이지 prevention_click 누락");
+  assert.ok(scj.includes('data-umami-event="org_navigate"'), "정적 페이지 org_navigate 누락");
+});

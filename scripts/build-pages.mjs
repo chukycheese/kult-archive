@@ -291,7 +291,7 @@ export function faqSection(org) {
     `<h2 id="faq-title">자주 묻는 질문 <span class="org-h2-sub">${items.length}문항</span></h2>` +
     '<p class="org-note">자주 묻는 질문에 이 페이지에 정리한 요약·교리·교단 결의·판결·출처 기록으로 답했습니다. 새로운 판단은 더하지 않았습니다.</p>' +
     '<dl class="org-faq-list">' +
-    items.map(({ q, a }) => `<div class="org-faq-item"><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("") +
+    items.map(({ q, a }, i) => `<div class="org-faq-item" data-umami-event="faq_expand" data-umami-event-org="${esc(org.id)}" data-umami-event-index="${i + 1}"><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("") +
     "</dl></section>";
 }
 
@@ -408,7 +408,7 @@ function relatedSection(org, data) {
     '<p class="org-note">같은 흐름의 단체를 함께 읽으면 계보가 이어집니다. <a href="/#lineage">계보도 전체 보기</a></p>' +
     (sameStream.length
       ? '<ul class="org-chips">' + sameStream.map((o) =>
-        `<li><a href="/org/${esc(o.id)}/">${esc(shortNameOf(o))}</a></li>`).join("") + "</ul>"
+        `<li><a href="/org/${esc(o.id)}/" data-umami-event="org_navigate" data-umami-event-source="related_org" data-umami-event-org="${esc(o.id)}" data-umami-event-from="${esc(org.id)}">${esc(shortNameOf(o))}</a></li>`).join("") + "</ul>"
       : '<p class="org-note">이 흐름에 홀로 수록된 단체입니다.</p>') +
     "</div>");
 
@@ -446,8 +446,8 @@ function relatedSection(org, data) {
     '<li><a href="/">첫 화면</a></li>' +
     `<li><a href="/#archive">단체 ${data.orgs.length}곳 전체</a></li>` +
     '<li><a href="/#rulings">교단 규정 · 판결</a></li>' +
-    '<li><a href="/#tactics">포교 수법 · 예방</a></li>' +
-    '<li><a href="/#quiz">감별 퀴즈</a></li>' +
+    `<li><a href="/#tactics" data-umami-event="prevention_click" data-umami-event-target="tactics" data-umami-event-source="org_page" data-umami-event-org="${esc(org.id)}">포교 수법 · 예방</a></li>` +
+    `<li><a href="/#quiz" data-umami-event="prevention_click" data-umami-event-target="quiz" data-umami-event-source="org_page" data-umami-event-org="${esc(org.id)}">감별 퀴즈</a></li>` +
     "</ul></div>");
 
   return '<nav class="org-related" aria-labelledby="related-title">' +
