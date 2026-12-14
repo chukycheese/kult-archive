@@ -737,6 +737,53 @@
     return out;
   }
 
+  /* ---------- 분석 이벤트 (Umami, PII 비수집 · 차단 시 무해한 no-op) ---------- */
+  function sanitizeMetricQuery(raw) {
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    s = s.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[email]");
+    s = s.replace(/\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{4}/g, "[num]");
+    s = s.replace(/\d{8,}/g, "[num]");
+    return s.length > 40 ? s.slice(0, 40) : s;
+  }
+
+  function sanitizeMetricProps(props) {
+    if (!props || typeof props !== "object") return undefined;
+    var out = {};
+    var count = 0;
+    Object.keys(props).forEach(function (k) {
+      var v = props[k];
+      if (v === undefined || v === null || v === "") return;
+      if (typeof v === "string") out[k] = v.length > 80 ? v.slice(0, 80) : v;
+      else if (typeof v === "number" || typeof v === "boolean") out[k] = v;
+      else return;
+      count += 1;
+    });
+    return count ? out : undefined;
+  }
+
+  function parseDownloadMeta(href) {
+    var raw = String(href || "").split("?")[0].split("#")[0];
+    var file = raw.split("/").pop() || "";
+    var ext = file.indexOf(".") !== -1 ? file.split(".").pop().toLowerCase() : "";
+    return { file: file, format: ext };
+  }
+
+  function trackEvent(name, props, win) {
+    if (!name || typeof name !== "string") return false;
+    var w = win !== undefined ? win : (typeof window !== "undefined" ? window : null);
+    var u = w && w.umami;
+    if (!u || typeof u.track !== "function") return false;
+    var clean = sanitizeMetricProps(props);
+    try {
+      if (clean) u.track(name, clean);
+      else u.track(name);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   return {
     LEVEL_ORDER: LEVEL_ORDER,
     chosung: chosung,
@@ -799,6 +846,10 @@
     scenarioSignalRefs: scenarioSignalRefs,
     timelineSort: timelineSort,
     timelineFilter: timelineFilter,
-    timelineCounts: timelineCounts
+    timelineCounts: timelineCounts,
+    sanitizeMetricQuery: sanitizeMetricQuery,
+    sanitizeMetricProps: sanitizeMetricProps,
+    parseDownloadMeta: parseDownloadMeta,
+    trackEvent: trackEvent
   };
 });
