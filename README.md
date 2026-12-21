@@ -1,7 +1,7 @@
 # kult-archive · 국내 사이비·이단 · 신흥종교 계보 아카이브
 
 국내 사이비종교·이단 단체, 비기독교 신흥종교, 천주교에서 갈라진 사례를 **계보와 공적 기록**으로 한 화면에서 읽는 정적 웹 아카이브입니다.
-외부 스크립트·폰트·CDN·지도 라이브러리 없이 HTML/CSS/JS + JSON만으로 동작하며, Cloudflare Workers Static Assets로 그대로 배포할 수 있습니다.
+외부 폰트·CDN·지도 라이브러리·광고 추적 없이 HTML/CSS/JS + JSON만으로 동작하며(쿠키 없는 Umami 방문 통계 스크립트만 사용), Cloudflare Workers Static Assets로 그대로 배포할 수 있습니다.
 
 - 저장소: `chukycheese/kult-archive`
 - 배포 주소(Cloudflare 연결 후): https://kult-archive.inkstone.workers.dev/

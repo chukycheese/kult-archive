@@ -1,0 +1,9 @@
+# Cloudflare Workers Static Assets — 전역 보안 헤더 (https://developers.cloudflare.com/workers/static-assets/headers/)
+# 외부 출처는 Umami(방문 통계)만 허용한다. 인라인 스크립트·이벤트 핸들러는 쓰지 않는다(JSON-LD는 실행되지 않는 데이터 블록).
+# style-src 'unsafe-inline' 은 첫 화면 <style>/style 속성 때문에 필요하다.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://umami-gray-mu.vercel.app; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://umami-gray-mu.vercel.app; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
