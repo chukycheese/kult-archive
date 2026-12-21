@@ -1352,6 +1352,7 @@ def run_static_pages(browser, errors):
 
     # 내부 링크 — 같은 흐름 단체로 이동
     page.click('.org-related a[href="/org/yeongsaeng/"]')
+    page.wait_for_url("**/org/yeongsaeng/", timeout=10000)
     page.wait_for_load_state("networkidle")
     check("같은 흐름 링크 → /org/yeongsaeng/", page.url.rstrip("/").endswith("/org/yeongsaeng"), page.url)
     check("이동한 페이지 h1", "영생교" in page.inner_text("h1"), page.inner_text("h1"))
