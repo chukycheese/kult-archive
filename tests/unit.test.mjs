@@ -1206,7 +1206,11 @@ test("404.html: noindex·절대 경로 링크·공용 CSS", () => {
   for (const need of ["/", "/#archive", "/#lineage", "/styles.css"]) assert.ok(links.includes(need), need);
   assert.ok(links.every((h) => h.startsWith("/")));
   assert.ok(NOT_FOUND_HTML.includes("페이지를 찾을 수 없습니다"));
-  assert.ok(!/<script/.test(NOT_FOUND_HTML), "404는 스크립트 없이 그려져야 함");
+  const UMAMI_TAG = '<script defer src="https://umami-gray-mu.vercel.app/script.js" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"></script>';
+  assert.ok(NOT_FOUND_HTML.includes(UMAMI_TAG), "404에도 첫 화면과 같은 Umami 스크립트가 있어야 함");
+  assert.ok(!/<script/.test(NOT_FOUND_HTML.replace(UMAMI_TAG, "")), "404는 Umami 외 스크립트 없이 그려져야 함");
+  assert.match(NOT_FOUND_HTML, /<!-- updated:start -->[^<]+<!-- updated:end -->/, "404 기록 기준일 마커");
+  assert.ok(!NOT_FOUND_HTML.includes("외부 스크립트 없음"));
 });
 
 test("wrangler: 404-page(하드 404), single-page-application 아님", () => {

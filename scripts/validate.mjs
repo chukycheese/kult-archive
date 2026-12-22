@@ -1100,6 +1100,56 @@ else {
   nfLinks.every((h) => h.startsWith("/")) ? ok("404.html 링크는 모두 절대 경로") : fail("404.html 링크", nfLinks.filter((h) => !h.startsWith("/")).join(", "));
   notFoundHtml.includes("페이지를 찾을 수 없습니다") ? ok("404.html 본문 문구") : fail("404.html 본문", "'페이지를 찾을 수 없습니다' 없음");
   /<link rel="stylesheet" href="\/styles\.css">/.test(notFoundHtml) ? ok("404.html 공용 CSS") : fail("404.html CSS", "/styles.css 아님");
+  const nfUmami = `<script defer src="https://umami-gray-mu.vercel.app/script.js" data-website-id="4356421b-88fe-422e-9b37-d7cdd1ac1121"></script>`;
+  notFoundHtml.includes(nfUmami) ? ok("404.html Umami 스크립트 (첫 화면과 동일)") : fail("404.html Umami", "첫 화면과 같은 Umami 스크립트 없음");
+  indexHtml.includes(nfUmami) ? ok("첫 화면 Umami 스크립트 존재") : fail("첫 화면 Umami", "404.html과 같은 스크립트 태그 없음");
+  const nfLabel = `${orgs?.updated?.slice(0, 4)}. ${Number(orgs?.updated?.slice(5, 7))}. ${Number(orgs?.updated?.slice(8, 10))}.`;
+  const nfUpdatedMarker = `<!-- updated:start -->${nfLabel}<!-- updated:end -->`;
+  notFoundHtml.split(nfUpdatedMarker).length - 1 === 1
+    ? ok("404.html: 기록 기준일이 데이터 updated로 치환됨")
+    : fail("404.html 날짜", "updated 마커가 없거나 데이터 기준일과 다름");
+}
+/* 낡은 '외부 스크립트 없음' 문구 금지 — Umami(쿠키 없는 방문 통계)를 쓰므로 부정확하다 */
+{
+  const wordingTargets = [["public/index.html", indexHtml], ["public/404.html", notFoundHtml]];
+  const readme = await readFile(join(ROOT, "README.md"), "utf8").catch(() => "");
+  wordingTargets.push(["README.md", readme]);
+  for (const f of await walk(join(PUBLIC, "org"))) {
+    if (extname(f) === ".html") wordingTargets.push([f.replace(ROOT + "/", ""), await readFile(f, "utf8")]);
+  }
+  const stale = wordingTargets.filter(([, t]) => t.includes("외부 스크립트 없음") || t.includes("외부 스크립트·폰트")).map(([n]) => n);
+  stale.length === 0
+    ? ok(`낡은 '외부 스크립트 없음' 문구 0 (${wordingTargets.length}개 문서)`)
+    : fail("낡은 외부 스크립트 문구", stale.slice(0, 6).join(", "));
+  const footerWording = "쿠키 없는 Umami 방문 통계";
+  [["public/index.html", indexHtml], ["public/404.html", notFoundHtml]].every(([, t]) => t.includes(footerWording))
+    ? ok("첫 화면·404 푸터: 쿠키 없는 Umami 방문 통계 명시")
+    : fail("푸터 문구", `'${footerWording}' 없음`);
+}
+/* Cloudflare Workers 보안 헤더 — public/_headers */
+{
+  const headersRaw = await readFile(join(PUBLIC, "_headers"), "utf8").catch(() => "");
+  if (!headersRaw) fail("public/_headers", "파일 없음");
+  else {
+    /^\/\*\s*$/m.test(headersRaw) ? ok("_headers: 전역 규칙 /*") : fail("_headers", "/* 규칙 없음");
+    const hv = (name) => (headersRaw.match(new RegExp(`^\\s+${name}:\\s*(.+)$`, "mi")) || [])[1]?.trim() || "";
+    hv("X-Content-Type-Options") === "nosniff" ? ok("_headers X-Content-Type-Options: nosniff") : fail("_headers", "X-Content-Type-Options: nosniff 없음");
+    hv("X-Frame-Options") === "DENY" ? ok("_headers X-Frame-Options: DENY") : fail("_headers", "X-Frame-Options: DENY 없음");
+    hv("Referrer-Policy") === "strict-origin-when-cross-origin" ? ok("_headers Referrer-Policy") : fail("_headers", "Referrer-Policy: strict-origin-when-cross-origin 없음");
+    hv("Permissions-Policy") ? ok("_headers Permissions-Policy") : fail("_headers", "Permissions-Policy 없음");
+    const csp = hv("Content-Security-Policy");
+    const dir = (n) => (csp.split(";").map((x) => x.trim()).find((x) => x.startsWith(n + " ")) || "").split(/\s+/).slice(1);
+    const UMAMI_ORIGIN = "https://umami-gray-mu.vercel.app";
+    if (!csp) fail("_headers CSP", "Content-Security-Policy 없음");
+    else {
+      dir("default-src").join(" ") === "'self'" ? ok("CSP default-src 'self'") : fail("CSP default-src", dir("default-src").join(" "));
+      dir("script-src").sort().join(" ") === ["'self'", UMAMI_ORIGIN].sort().join(" ") ? ok("CSP script-src 'self' + Umami") : fail("CSP script-src", dir("script-src").join(" "));
+      dir("connect-src").sort().join(" ") === ["'self'", UMAMI_ORIGIN].sort().join(" ") ? ok("CSP connect-src 'self' + Umami") : fail("CSP connect-src", dir("connect-src").join(" "));
+      dir("style-src").includes("'self'") && dir("style-src").includes("'unsafe-inline'") ? ok("CSP style-src 'self' 'unsafe-inline'") : fail("CSP style-src", dir("style-src").join(" "));
+      /'unsafe-inline'|'unsafe-eval'/.test(dir("script-src").join(" ")) ? fail("CSP script-src", "unsafe-inline/eval 금지") : ok("CSP script-src: unsafe-inline/eval 없음");
+      dir("object-src").join(" ") === "'none'" && dir("frame-ancestors").join(" ") === "'none'" ? ok("CSP object-src·frame-ancestors 'none'") : fail("CSP", "object-src/frame-ancestors 'none' 아님");
+    }
+  }
 }
 if (/"not_found_handling"\s*:\s*"404-page"/.test(wranglerRaw)) ok('wrangler not_found_handling = "404-page"');
 else fail("wrangler not_found_handling", "404-page 아님");

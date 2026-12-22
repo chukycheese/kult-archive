@@ -603,7 +603,7 @@ export function pageHtml(org, data) {
     "이단' 표기는 해당 교단의 신학적 판단이고, 비기독교 신흥종교에는 쓰지 않았습니다. 형사 사건은 확정 판결과 재판 중인 사건을 " +
     "구분했습니다. 재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다. 당사자 측 반론이 있는 경우 함께 적었습니다.</p>");
   out.push(`<p class="colophon">기록 기준일 ${esc(dateLabel(data.updated))} · 데이터: 공개 보도·판결·교단 결의·공식 사이트 · ` +
-    "정적 웹 (외부 스크립트 없음)</p>");
+    "정적 웹 (쿠키 없는 Umami 방문 통계만 사용 · 외부 폰트·CDN·광고 추적 없음)</p>");
   out.push("</footer>");
   out.push("</body>");
   out.push("</html>");
@@ -869,6 +869,13 @@ export async function buildAll() {
   indexHtml = counts.html;
   await writeFile(indexPath, indexHtml, "utf8");
 
+  const nfPath = join(PUBLIC, "404.html");
+  const nfUpd = withUpdated(await readFile(nfPath, "utf8"), updatedLabel(data.updated));
+  if (nfUpd.count !== 1) {
+    throw new Error(`public/404.html 에 ${UPDATED_START}…${UPDATED_END} 쌍이 ${nfUpd.count}개 — 1개(푸터)가 필요합니다`);
+  }
+  await writeFile(nfPath, nfUpd.html, "utf8");
+
   await writeFile(join(PUBLIC, "llms.txt"), llmsTxt(data), "utf8");
 
   const faqOrgs = data.orgs.filter((o) => faqItemsOf(o).length >= 2).length;
@@ -880,7 +887,7 @@ export async function buildAll() {
     faqOrgs,
     llmsDataLinks: LLMS_DATA_FILES.length,
     countMarkers: counts.keys.length,
-    updatedMarkers: upd.count,
+    updatedMarkers: upd.count + nfUpd.count,
     updated: data.updated,
   };
 }
