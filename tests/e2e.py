@@ -25,10 +25,11 @@ _extra = [str(p) for p in LIBS if p.exists()]
 if _extra:
     os.environ["LD_LIBRARY_PATH"] = ":".join(_extra + [os.environ.get("LD_LIBRARY_PATH", "")])
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 PORT = 4187
 BASE = f"http://127.0.0.1:{PORT}/"
+UMAMI_SEND_URL = "https://umami-gray-mu.vercel.app/api/send"
 
 results = []
 def check(name, cond, detail=""):
@@ -113,14 +114,49 @@ def scroll_to(page, sel, offset=70):
     page.wait_for_timeout(200)
 
 
+def _handle_umami_send(route):
+    req = route.request
+    headers = {"Access-Control-Allow-Origin": "*"}
+    try:
+        if req.method == "OPTIONS":
+            req_headers = req.headers.get("access-control-request-headers", "Content-Type")
+            route.fulfill(
+                status=204,
+                headers={
+                    **headers,
+                    "Access-Control-Allow-Methods": "POST, OPTIONS",
+                    "Access-Control-Allow-Headers": req_headers,
+                    "Access-Control-Max-Age": "86400",
+                },
+            )
+            return
+        route.fulfill(status=200, content_type="application/json", body="{}", headers=headers)
+    except PlaywrightError:
+        pass
+
+
+def new_context(browser, **kwargs):
+    """컨텍스트를 생성하고 Umami 전송 요청(/api/send)을 스텁해 실서버 오염과 이동 중 취소를 막는다."""
+    ctx = browser.new_context(**kwargs)
+    ctx.route(UMAMI_SEND_URL, _handle_umami_send)
+    return ctx
+
+
+def _on_request_failed(req, errors):
+    # 페이지 이동·종료 직전에 진행 중이던 Umami 비콘 취소가 간헐적 네트워크 오류로 잡히지 않게 제외한다.
+    if req.url == UMAMI_SEND_URL and req.failure == "net::ERR_ABORTED":
+        return
+    errors.append(f"requestfailed {req.url} {req.failure}")
+
+
 def run_desktop(browser, errors):
-    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    ctx = new_context(browser, viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     page = ctx.new_page()
     console = []
     bad_resp = []
     page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: console.append("pageerror: " + str(e)))
-    page.on("requestfailed", lambda r: errors.append(f"requestfailed {r.url} {r.failure}"))
+    page.on("requestfailed", lambda r: _on_request_failed(r, errors))
     page.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
 
     page.goto(BASE, wait_until="networkidle")
@@ -832,7 +868,8 @@ def run_desktop(browser, errors):
 
 
 def run_mobile(browser, errors):
-    ctx = browser.new_context(
+    ctx = new_context(
+        browser,
         viewport={"width": 390, "height": 844},
         device_scale_factor=2,
         is_mobile=True,
@@ -844,7 +881,7 @@ def run_mobile(browser, errors):
     bad_resp = []
     page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: console.append("pageerror: " + str(e)))
-    page.on("requestfailed", lambda r: errors.append(f"requestfailed {r.url} {r.failure}"))
+    page.on("requestfailed", lambda r: _on_request_failed(r, errors))
     page.on("response", lambda r: bad_resp.append(f"{r.status} {r.url}") if r.status >= 400 else None)
 
     page.goto(BASE, wait_until="networkidle")
@@ -1093,7 +1130,7 @@ META_JS = """() => {
 
 def run_meta(browser, errors):
     """검색·공유 기본기 — head 메타, manifest, 404 페이지"""
-    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    ctx = new_context(browser, viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     page = ctx.new_page()
     console = []
     page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type == "error" else None)
@@ -1203,7 +1240,7 @@ def run_meta(browser, errors):
     ctx.close()
 
     # 모바일 404
-    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    ctx2 = new_context(browser, viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
     p2 = ctx2.new_page()
     resp2 = p2.goto(BASE + "nonexistent-xyz", wait_until="networkidle")
     check("[390] 404 상태 코드", resp2 is not None and resp2.status == 404)
@@ -1223,12 +1260,12 @@ def run_static_pages(browser, errors):
     site = "https://kult-archive.inkstone.workers.dev"
 
     # ---------- 데스크톱: /org/scj/ ----------
-    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    ctx = new_context(browser, viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     page = ctx.new_page()
     console = []
     page.on("console", lambda m: console.append(f"{m.type}: {m.text}") if m.type == "error" else None)
     page.on("pageerror", lambda e: console.append("pageerror: " + str(e)))
-    page.on("requestfailed", lambda r: errors.append(f"requestfailed {r.url} {r.failure}"))
+    page.on("requestfailed", lambda r: _on_request_failed(r, errors))
 
     resp = page.goto(BASE + "org/scj/", wait_until="networkidle")
     check("정적 페이지 /org/scj/ 200", resp is not None and resp.status == 200, str(resp.status if resp else None))
@@ -1399,7 +1436,7 @@ def run_static_pages(browser, errors):
     ctx.close()
 
     # ---------- 모바일: 표가 카드처럼 쌓이고 오버플로 0 ----------
-    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    ctx2 = new_context(browser, viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
     p2 = ctx2.new_page()
     resp2 = p2.goto(BASE + "org/scj/", wait_until="networkidle")
     check("[390] 정적 페이지 200", resp2 is not None and resp2.status == 200)
@@ -1423,7 +1460,7 @@ def run_static_pages(browser, errors):
     ctx2.close()
 
     # ---------- 스크립트 없이: noscript 목록 → 단체 페이지 ----------
-    ctx3 = browser.new_context(viewport={"width": 1280, "height": 800}, java_script_enabled=False)
+    ctx3 = new_context(browser, viewport={"width": 1280, "height": 800}, java_script_enabled=False)
     p3 = ctx3.new_page()
     p3.goto(BASE, wait_until="load")
     check("noscript 목록 42개 링크", p3.eval_on_selector_all('.noscript-list a[href^="/org/"]', "els => els.length") == 42)
@@ -1444,7 +1481,7 @@ def run_aeo(browser, errors):
     scj = next(o for o in orgs["orgs"] if o["id"] == "scj")
     first = re.match(r"^[\s\S]*?[.!?](?=\s|$)", scj["summary"].strip()).group(0).strip()
 
-    ctx = browser.new_context(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
+    ctx = new_context(browser, viewport={"width": 1280, "height": 800}, device_scale_factor=1)
     page = ctx.new_page()
 
     # ---------- llms.txt ----------
@@ -1512,7 +1549,7 @@ def run_aeo(browser, errors):
     ctx.close()
 
     # ---------- 모바일: 정의·고지·4문항이 접히지 않고 읽힌다 ----------
-    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
+    ctx2 = new_context(browser, viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True)
     p2 = ctx2.new_page()
     p2.goto(BASE + "org/scj/", wait_until="networkidle")
     check("[390] 정의·고지 보임", p2.is_visible(".org-def") and p2.is_visible(".org-def-note"))
