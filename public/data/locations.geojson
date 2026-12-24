@@ -3,7 +3,7 @@
  "name": "kult-archive-locations",
  "updated": "2026-12-13",
  "license": "CC BY 4.0 — 출처(kult-archive)를 밝히면 자유롭게 쓸 수 있습니다.",
- "attribution": "kult-archive · https://kult-archive.inkstone.workers.dev/",
+ "attribution": "kult-archive · https://kult.chukycheese.dev/",
  "scope": "언론·백과·공식 사이트에 공개된 공식 본부·연수원·역사적 거점만 수록했습니다. 개별 지부와 사적 주소는 넣지 않았습니다.",
  "disclaimer": "좌표는 공개된 도로명주소·보도를 바탕으로 한 근사값이며, 정밀도는 각 항목의 precision에 적었습니다. 단체 명칭과 주소는 각 단체·공개 자료의 것입니다.",
  "features": [

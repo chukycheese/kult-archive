@@ -383,8 +383,10 @@ test("개인정보 문자열이 공개 자산에 없음", async () => {
   for (const f of await walk(join(ROOT, "public"))) {
     if (!/\.(html|js|css|json|svg|txt)$/.test(f)) continue;
     const text = await readFile(f, "utf8");
-    for (const needle of forbidden) assert.ok(!text.includes(needle), `${f} contains ${needle}`);
-    assert.ok(!phoneRe.test(text), `${f} contains phone number`);
+    /* 정식 도메인 kult.chukycheese.dev는 공식 URL(#60)이므로 스캔에서 제외 — 도메인 밖 사용자명 노출은 계속 잡는다. */
+    const scanned = text.replaceAll("chukycheese.dev", "");
+    for (const needle of forbidden) assert.ok(!scanned.includes(needle), `${f} contains ${needle}`);
+    assert.ok(!phoneRe.test(scanned), `${f} contains phone number`);
   }
 });
 
@@ -1139,7 +1141,7 @@ const INDEX_HTML = await readFile(join(ROOT, "public/index.html"), "utf8");
 const NOT_FOUND_HTML = await readFile(join(ROOT, "public/404.html"), "utf8");
 const MANIFEST = await read("public/manifest.webmanifest");
 const WRANGLER = await readFile(join(ROOT, "wrangler.jsonc"), "utf8");
-const SITE = "https://kult-archive.inkstone.workers.dev/";
+const SITE = "https://kult.chukycheese.dev/";
 const png = async (rel) => {
   const buf = await readFile(join(ROOT, rel));
   assert.equal(buf.subarray(12, 16).toString("latin1"), "IHDR", rel);
@@ -1245,12 +1247,12 @@ test("정적 페이지: 제목·설명이 전체 단체 모두 유일하고 설�
 
 test("정적 페이지: 머리 — canonical·og:url·og:type·robots·og:image", () => {
   const html = pageHtmlOf("scj");
-  assert.match(html, /<link rel="canonical" href="https:\/\/kult-archive\.inkstone\.workers\.dev\/org\/scj\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/kult\.chukycheese\.dev\/org\/scj\/">/);
   assert.equal((html.match(/<link rel="canonical"/g) || []).length, 1);
-  assert.match(html, /<meta property="og:url" content="https:\/\/kult-archive\.inkstone\.workers\.dev\/org\/scj\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/kult\.chukycheese\.dev\/org\/scj\/">/);
   assert.match(html, /<meta property="og:type" content="article">/);
   assert.match(html, /<meta name="robots" content="index,follow/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/kult-archive\.inkstone\.workers\.dev\/og\.png">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/kult\.chukycheese\.dev\/og\.png">/);
   assert.match(html, /<html lang="ko">/);
 });
 
@@ -1321,8 +1323,8 @@ test("sitemap.xml: 홈 + 단체 전체, lastmod는 데이터 기준일 — 디�
   const xml = BP.sitemapXml(pageData);
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert.equal(locs.length, pageData.orgs.length + 1);
-  assert.equal(locs[0], "https://kult-archive.inkstone.workers.dev/");
-  assert.ok(locs.includes("https://kult-archive.inkstone.workers.dev/org/maum/"));
+  assert.equal(locs[0], "https://kult.chukycheese.dev/");
+  assert.ok(locs.includes("https://kult.chukycheese.dev/org/maum/"));
   assert.ok(!locs.some((u) => u.includes("#")), "해시 뷰는 넣지 않는다");
   const lastmods = new Set([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]));
   assert.deepEqual([...lastmods], [pageData.updated]);
@@ -1468,7 +1470,7 @@ test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList·FAQPage 4
     for (const n of nodes) {
       assert.equal(n["@context"], "https://schema.org", org.id);
     }
-    const url = `https://kult-archive.inkstone.workers.dev/org/${org.id}/`;
+    const url = `https://kult.chukycheese.dev/org/${org.id}/`;
     const o = ldNode(nodes, "Organization");
     const page = ldNode(nodes, "WebPage");
     const crumb = ldNode(nodes, "BreadcrumbList");
@@ -1488,14 +1490,14 @@ test("단체 페이지 JSON-LD: Organization·WebPage·BreadcrumbList·FAQPage 4
     assert.equal(page.description, BP.descriptionOf(org));
     assert.equal(page.inLanguage, "ko");
     assert.equal(page.dateModified, pageData.updated);
-    assert.deepEqual(page.isPartOf, { "@id": "https://kult-archive.inkstone.workers.dev/#website" });
+    assert.deepEqual(page.isPartOf, { "@id": "https://kult.chukycheese.dev/#website" });
     assert.deepEqual(page.mainEntity, { "@id": `${url}#organization` });
     assert.deepEqual(page.citation, [...new Set(org.sources.map((s) => s.url))]);
 
     assert.equal(crumb["@id"], `${url}#breadcrumb`);
     assert.deepEqual(crumb.itemListElement.map((i) => [i.position, i.item]), [
-      [1, "https://kult-archive.inkstone.workers.dev/"],
-      [2, "https://kult-archive.inkstone.workers.dev/#archive"],
+      [1, "https://kult.chukycheese.dev/"],
+      [2, "https://kult.chukycheese.dev/#archive"],
       [3, url],
     ]);
     assert.equal(crumb.itemListElement[2].name, org.short || org.name);
@@ -1529,16 +1531,16 @@ test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 전체·Dat
 
   const site = nodes[1];
   assert.equal(site.name, "kult-archive");
-  assert.equal(site.url, "https://kult-archive.inkstone.workers.dev/");
+  assert.equal(site.url, "https://kult.chukycheese.dev/");
   assert.equal(site.inLanguage, "ko");
   assert.equal(site.description, JL.siteDescriptionOf(pageData.orgs.length));
-  assert.deepEqual(site.publisher, { "@id": "https://kult-archive.inkstone.workers.dev/#publisher" });
+  assert.deepEqual(site.publisher, { "@id": "https://kult.chukycheese.dev/#publisher" });
 
   const list = nodes[2];
   assert.equal(list.numberOfItems, pageData.orgs.length);
   assert.equal(list.itemListElement.length, pageData.orgs.length);
   assert.deepEqual(list.itemListElement.map((i) => i.url).sort(),
-    pageData.orgs.map((o) => `https://kult-archive.inkstone.workers.dev/org/${o.id}/`).sort());
+    pageData.orgs.map((o) => `https://kult.chukycheese.dev/org/${o.id}/`).sort());
   assert.ok(list.itemListElement.every((i, k) => i.position === k + 1 && i.name));
 
   const ds = nodes[3];
@@ -1549,7 +1551,7 @@ test("첫 화면 JSON-LD: Organization(발행자)·WebSite·ItemList 전체·Dat
   for (const f of ["locations.geojson", "locations.csv", "orgs.json"]) {
     const d = ds.distribution.find((x) => x.name === f);
     assert.ok(d, f);
-    assert.equal(d.contentUrl, `https://kult-archive.inkstone.workers.dev/data/${f}`);
+    assert.equal(d.contentUrl, `https://kult.chukycheese.dev/data/${f}`);
     assert.ok(d.encodingFormat, f);
   }
 });

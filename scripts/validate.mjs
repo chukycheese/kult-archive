@@ -971,10 +971,12 @@ const leaks = [];
 for (const f of files) {
   if (![".html", ".js", ".css", ".json", ".svg", ".txt", ".geojson", ".csv"].includes(extname(f))) continue;
   const text = await readFile(f, "utf8");
+  /* 정식 도메인 kult.chukycheese.dev는 공식 URL(#60)이므로 스캔에서 제외 — 도메인 밖 사용자명 노출은 계속 잡는다. */
+  const scanned = text.replaceAll("chukycheese.dev", "");
   for (const needle of FORBIDDEN) {
-    if (text.includes(needle)) leaks.push(`${f.replace(ROOT + "/", "")} ← ${needle}`);
+    if (scanned.includes(needle)) leaks.push(`${f.replace(ROOT + "/", "")} ← ${needle}`);
   }
-  if (PHONE_RE.test(text)) leaks.push(`${f.replace(ROOT + "/", "")} ← 전화번호 패턴`);
+  if (PHONE_RE.test(scanned)) leaks.push(`${f.replace(ROOT + "/", "")} ← 전화번호 패턴`);
 }
 leaks.length === 0 ? ok(`개인정보 문자열 0 (public/ ${files.length}개 파일)`) : fail("개인정보 노출", leaks.join(" | "));
 
@@ -1008,8 +1010,8 @@ else fail("흐름 이름 연대 표기", mysticStream ? mysticStream.name : "mys
 const canonicalLinks = [...indexHtml.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
 canonicalLinks.length === 1 ? ok("canonical 1개") : fail("canonical 개수", `${canonicalLinks.length}개 (1개여야 함)`);
 const canonical = canonicalLinks[0] || "";
-const SITE_ORIGIN = "https://kult-archive.inkstone.workers.dev";
-/^https:\/\/kult-archive\.inkstone\.workers\.dev\/$/.test(canonical)
+const SITE_ORIGIN = "https://kult.chukycheese.dev";
+new RegExp(`^${SITE_ORIGIN.replaceAll(".", "\\.")}/$`).test(canonical)
   ? ok(`canonical = ${canonical}`)
   : fail("canonical URL", canonical || "없음 — 절대 URL·루트(끝 슬래시)여야 함");
 const ogUrl = (indexHtml.match(/<meta property="og:url" content="([^"]+)">/) || [])[1] || "";
@@ -1215,7 +1217,7 @@ for (const item of dataOrgs) {
   else if (!html.includes(`<h1>${escHtml(item.name)}</h1>`)) pageErrors.push(`h1 정식명 ${id}`);
   if (!/<meta property="og:type" content="article">/.test(html)) pageErrors.push(`og:type ${id}`);
   if (!/<meta property="og:site_name" content="kult-archive">/.test(html)) pageErrors.push(`og:site_name ${id}`);
-  if (!/<meta property="og:image" content="https:\/\/kult-archive\.inkstone\.workers\.dev\/og\.png">/.test(html)) pageErrors.push(`og:image ${id}`);
+  if (!new RegExp(`<meta property="og:image" content="${SITE_ORIGIN.replaceAll(".", "\\.")}/og\\.png">`).test(html)) pageErrors.push(`og:image ${id}`);
   if (!/<meta name="robots" content="index,follow/.test(html)) pageErrors.push(`robots ${id}`);
 
   /* 본문이 데이터에서 나왔는지 — 요약 첫 문장·사건 수·출처 수로 대조한다(생성물 동기 검사). */

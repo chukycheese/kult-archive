@@ -25,7 +25,7 @@
  * 제약: 민감 서술(교단 결의·판결·수사)은 Organization.description에 넣지 않는다.
  * 설명은 "무엇인가" 한 문장 + 고지 한 문장까지다. 나머지는 본문과 citation에 있다.
  */
-export const SITE = "https://kult-archive.inkstone.workers.dev";
+export const SITE = "https://kult.chukycheese.dev";
 export const DISCLAIMER = "교단의 신학적 판단이며 법적 유죄 판단이 아니다.";
 export const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
 export const JSONLD_START = "<!-- jsonld:start -->";

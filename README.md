@@ -4,7 +4,7 @@
 외부 폰트·CDN·지도 라이브러리·광고 추적 없이 HTML/CSS/JS + JSON만으로 동작하며(쿠키 없는 Umami 방문 통계 스크립트만 사용), Cloudflare Workers Static Assets로 그대로 배포할 수 있습니다.
 
 - 저장소: `chukycheese/kult-archive`
-- 배포 주소(Cloudflare 연결 후): https://kult-archive.inkstone.workers.dev/
+- 배포 주소(Cloudflare 연결 후): https://kult.chukycheese.dev/
 - 기록 기준일: 2026-12-13
 
 ## 보기 7개
@@ -38,12 +38,12 @@
 사이트 안의 **📍 거점 지도 → 데이터 내보내기**에서 파일로 받거나, 배포 후 아래 URL로 바로 가져다 쓸 수 있습니다.
 
 ```
-https://kult-archive.inkstone.workers.dev/data/locations.geojson
-https://kult-archive.inkstone.workers.dev/data/locations.csv
-https://kult-archive.inkstone.workers.dev/data/orgs.json
-https://kult-archive.inkstone.workers.dev/data/symbols.json
-https://kult-archive.inkstone.workers.dev/data/front-groups.json
-https://kult-archive.inkstone.workers.dev/data/tactics-by-group.json
+https://kult.chukycheese.dev/data/locations.geojson
+https://kult.chukycheese.dev/data/locations.csv
+https://kult.chukycheese.dev/data/orgs.json
+https://kult.chukycheese.dev/data/symbols.json
+https://kult.chukycheese.dev/data/front-groups.json
+https://kult.chukycheese.dev/data/tactics-by-group.json
 ```
 
 GeoJSON 머리말에 `license`(CC BY 4.0) · `attribution` · `scope` · `disclaimer`를 넣었습니다. 인용할 때 `출처: kult-archive`를 밝혀 주세요.
