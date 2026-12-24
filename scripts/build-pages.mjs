@@ -19,7 +19,7 @@ import {
   orgJsonLd, jsonLdHtml, siteJsonLdHtml, faqItemsOf, JSONLD_START, JSONLD_END,
 } from "./build-jsonld.mjs";
 
-export const SITE = "https://kult-archive.inkstone.workers.dev";
+export const SITE = "https://kult.chukycheese.dev";
 export const SITE_NAME = "kult-archive";
 export const TITLE_SUFFIX = "국내 사이비·이단 계보 아카이브";
 export const DISCLAIMER_SENTENCE = "교단의 신학적 판단이며 법적 유죄 판단이 아니다.";

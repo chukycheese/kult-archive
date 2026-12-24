@@ -1141,7 +1141,7 @@ def run_meta(browser, errors):
     m = page.evaluate(META_JS)
 
     check("canonical 1개", len(m["canonical"]) == 1, json.dumps(m["canonical"]))
-    check("canonical = 사이트 루트", m["canonical"] and m["canonical"][0] == "https://kult-archive.inkstone.workers.dev/", str(m["canonical"]))
+    check("canonical = 사이트 루트", m["canonical"] and m["canonical"][0] == "https://kult.chukycheese.dev/", str(m["canonical"]))
     check("og:url == canonical", m["ogUrl"] == (m["canonical"][0] if m["canonical"] else None), str(m["ogUrl"]))
     check("og:site_name", m["ogSiteName"] == "kult-archive", str(m["ogSiteName"]))
     check("og:locale", m["ogLocale"] == "ko_KR", str(m["ogLocale"]))
@@ -1159,14 +1159,14 @@ def run_meta(browser, errors):
     home_by_type = {n.get("@type"): n for n in ld_home}
     site_ld = home_by_type.get("WebSite", {})
     check("JSON-LD WebSite — name·url·inLanguage·description = meta",
-          site_ld.get("name") == "kult-archive" and site_ld.get("url") == "https://kult-archive.inkstone.workers.dev/"
+          site_ld.get("name") == "kult-archive" and site_ld.get("url") == "https://kult.chukycheese.dev/"
           and site_ld.get("inLanguage") == "ko" and site_ld.get("description") == m["desc"],
           f"{site_ld.get('name')} · {site_ld.get('inLanguage')}")
     list_ld = home_by_type.get("ItemList", {})
     list_urls = [i.get("url") for i in (list_ld.get("itemListElement") or [])]
     check("JSON-LD ItemList — 단체 42곳 URL",
           list_ld.get("numberOfItems") == 42 and len(list_urls) == 42 and len(set(list_urls)) == 42
-          and "https://kult-archive.inkstone.workers.dev/org/scj/" in list_urls,
+          and "https://kult.chukycheese.dev/org/scj/" in list_urls,
           str(len(list_urls)))
     ds_ld = home_by_type.get("Dataset", {})
     dist = ds_ld.get("distribution") or []
@@ -1257,7 +1257,7 @@ def run_meta(browser, errors):
 
 def run_static_pages(browser, errors):
     """이슈 #19 — 단체 전체 정적 페이지(/org/<id>/), 첫 화면 목록, sitemap"""
-    site = "https://kult-archive.inkstone.workers.dev"
+    site = "https://kult.chukycheese.dev"
 
     # ---------- 데스크톱: /org/scj/ ----------
     ctx = new_context(browser, viewport={"width": 1280, "height": 800}, device_scale_factor=1)
@@ -1327,9 +1327,9 @@ def run_static_pages(browser, errors):
     crumbs = bc_ld.get("itemListElement") or []
     check("JSON-LD BreadcrumbList — 홈 › 단체 아카이브 › 단체명",
           [c.get("position") for c in crumbs] == [1, 2, 3]
-          and crumbs[0].get("item") == "https://kult-archive.inkstone.workers.dev/"
-          and crumbs[1].get("item") == "https://kult-archive.inkstone.workers.dev/#archive"
-          and crumbs[2].get("item") == "https://kult-archive.inkstone.workers.dev/org/scj/"
+          and crumbs[0].get("item") == "https://kult.chukycheese.dev/"
+          and crumbs[1].get("item") == "https://kult.chukycheese.dev/#archive"
+          and crumbs[2].get("item") == "https://kult.chukycheese.dev/org/scj/"
           and crumbs[2].get("name") == "신천지",
           json.dumps(crumbs, ensure_ascii=False)[:200])
     # ---------- FAQPage (CKCZ-145) ----------
@@ -1473,7 +1473,7 @@ def run_static_pages(browser, errors):
 
 def run_aeo(browser, errors):
     """이슈 #22 — llms.txt·AI 크롤러 정책·상단 정의/고지·4문항"""
-    site = "https://kult-archive.inkstone.workers.dev"
+    site = "https://kult.chukycheese.dev"
     orgs = json.loads((PUBLIC / "data" / "orgs.json").read_text(encoding="utf-8"))
     updated = orgs["updated"]
     y, mo, d = updated.split("-")
