@@ -494,7 +494,7 @@
     var data = state.fronts;
     if (!data) {
       var g0 = $("#front-grid");
-      if (g0) g0.innerHTML = '<p class="empty">도감 데이터를 불러오지 못했습니다.</p>';
+      if (g0) g0.innerHTML = '<p class="empty">도감을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p>';
       return;
     }
     var groups = data.groups || [];
@@ -641,7 +641,7 @@
     if (!svg) return;
     if (!state.locations || !state.kmap) {
       svg.innerHTML = "";
-      $("#kmap-info").innerHTML = '<p class="empty-note">거점 데이터를 불러오지 못했습니다.</p>';
+      $("#kmap-info").innerHTML = '<p class="empty-note">거점 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p>';
       return;
     }
     var vb = state.kmap.viewBox;
@@ -833,7 +833,7 @@
         "곳 · 단체 " + Object.keys(orgIds).length + "곳</dd></div><div><dt>수록 기준</dt><dd>공식 본부·연수원·역사적 거점</dd></div>" +
         "<div><dt>제외</dt><dd>개별 지부·사적 주소</dd></div></dl>" +
         '<p class="ksrc">좌표 정밀도는 항목마다 다릅니다(건물 · 부지 · 동 · 일대). 각 거점의 정밀도와 출처는 핀을 누르거나 아래 목록에서 확인하세요.</p>' +
-        '<div class="kacts" style="margin-top:12px"><a href="#export-box">GeoJSON · CSV 내려받기 ↓</a></div>' +
+        '<div class="kacts" style="margin-top:12px"><a href="#export-box">거점 파일 내려받기 ↓</a></div>' +
         '<h4 class="kmore-h">지도에 넣지 않은 단체</h4>' +
         '<p class="ksrc">' + mapMissingNote() + "</p>" +
         '<h4 class="kmore-h">정밀도 표기</h4>' +
@@ -1337,7 +1337,7 @@
     var body = $("#quiz-body");
     if (!body) return;
     if (!state.tacticsByGroup) {
-      body.innerHTML = '<p class="empty">퀴즈 데이터를 불러오지 못했습니다. 포교 수법 화면은 그대로 볼 수 있습니다.</p>';
+      body.innerHTML = '<p class="empty">퀴즈를 불러오지 못했습니다. 포교 수법 화면은 그대로 볼 수 있습니다.</p>';
       $("#quiz-actions").innerHTML = '<button type="button" class="quiz-ghost" data-goto-view="tactics">포교 수법 · 예방으로 이동</button>';
       return;
     }
@@ -1450,7 +1450,7 @@
     var grid = $("#scenario-grid");
     if (!grid) return;
     if (!state.scenarios) {
-      grid.innerHTML = '<p class="empty">시나리오 데이터를 불러오지 않았습니다. 포교 수법 화면은 그대로 볼 수 있습니다.</p>';
+      grid.innerHTML = '<p class="empty">시나리오를 불러오지 못했습니다. 포교 수법 화면은 그대로 볼 수 있습니다.</p>';
       return;
     }
     grid.innerHTML = state.scenarios.scenarios.map(function (sc) {
@@ -2286,7 +2286,7 @@
       else setView(VIEWS.indexOf(v) !== -1 ? v : "archive", { silent: true });
       document.body.setAttribute("data-ready", "1");
     }).catch(function (err) {
-      $("main").innerHTML = '<p class="empty">데이터를 불러오지 못했습니다: ' + esc(err.message) + "</p>";
+      $("main").innerHTML = '<p class="empty">내용을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</p>';
       if (window.console) console.error(err);
     });
   }

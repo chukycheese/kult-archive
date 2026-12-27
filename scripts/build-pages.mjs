@@ -591,7 +591,7 @@ export function pageHtml(org, data) {
 
   out.push('<footer class="site-foot">');
   out.push('<div class="foot-grid"><div><h2>이 아카이브에 대하여</h2>' +
-    "<p>국내 사이비·이단 계보와 비기독교 신흥종교, 그 공적 기록을 정리한 정적 웹 아카이브입니다. " +
+    "<p>국내 사이비·이단 계보와 비기독교 신흥종교, 그 공적 기록을 정리한 아카이브입니다. " +
     "교리 판단과 법적 판단을 구분하고, 확인되지 않은 사안은 '미확인'으로 남겼습니다.</p></div>" +
     '<div><h2>주요 출처</h2><ul class="foot-links">' +
     '<li><a href="https://new.pck.or.kr/bbs/board.php?bo_table=SM02_18_06" target="_blank" rel="noopener">예장합동 총회 이단사이비대책위 자료실</a></li>' +
@@ -602,8 +602,8 @@ export function pageHtml(org, data) {
   out.push('<p class="disclaimer"><strong>고지</strong> — 이 문서는 연구·예방 목적의 정리이며 특정 개인을 공격할 목적이 아닙니다. \'' +
     "이단' 표기는 해당 교단의 신학적 판단이고, 비기독교 신흥종교에는 쓰지 않았습니다. 형사 사건은 확정 판결과 재판 중인 사건을 " +
     "구분했습니다. 재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다. 당사자 측 반론이 있는 경우 함께 적었습니다.</p>");
-  out.push(`<p class="colophon">기록 기준일 ${esc(dateLabel(data.updated))} · 데이터: 공개 보도·판결·교단 결의·공식 사이트 · ` +
-    "정적 웹 (쿠키 없는 Umami 방문 통계만 사용 · 외부 폰트·CDN·광고 추적 없음)</p>");
+  out.push(`<p class="colophon">기록 기준일 ${esc(dateLabel(data.updated))} · 데이터: 공개 보도·판결·교단 결의·공식 사이트 (` +
+    "쿠키 없는 Umami 방문 통계만 사용 · 외부 폰트·CDN·광고 추적 없음)</p>");
   out.push("</footer>");
   out.push("</body>");
   out.push("</html>");
@@ -649,8 +649,8 @@ export function indexBlock(data) {
     START_MARK,
     '<section class="org-index" id="org-index" aria-labelledby="org-index-title">',
     '  <div class="section-head tight">',
-    `    <h2 id="org-index-title">단체 전체 목록 <span class="section-sub">${data.orgs.length}곳 · 정적 페이지</span></h2>`,
-    "    <p>목록의 링크는 JavaScript 없이도 열리는 정적 페이지입니다. 카드에서 여는 상세와 같은 기록(교리·교단 결의·판결·출처)을 텍스트로 담았습니다.</p>",
+    `    <h2 id="org-index-title">단체 전체 목록 <span class="section-sub">${data.orgs.length}곳 · 단체별 기록</span></h2>`,
+    "    <p>목록의 링크를 누르면 단체마다 따로 정리한 기록 페이지가 열립니다. 카드에서 여는 상세와 같은 기록(교리·교단 결의·판결·출처)을 글로 담았습니다.</p>",
     "  </div>",
     '  <div class="org-index-groups">',
     body,
@@ -667,7 +667,7 @@ export function noscriptBlock(data) {
     `<a href="/org/${esc(o.id)}/">${esc(shortNameOf(o))}</a>`).join(" · ");
   return [
     NOSCRIPT_START,
-    `  <p class="noscript-list"><strong>단체 ${data.orgs.length}곳 — 정적 페이지</strong> ${links}</p>`,
+    `  <p class="noscript-list"><strong>단체 ${data.orgs.length}곳 — 단체별 기록</strong> ${links}</p>`,
     NOSCRIPT_END,
   ].join("\n");
 }
