@@ -588,7 +588,9 @@ def run_desktop(browser, errors):
 
     # ---- 표식 도식 ----
     open_view(page, "archive")
-    page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
+    check("표식 도식 기본 접힘(details)", page.eval_on_selector("#symbol-section", "e => e.tagName === 'DETAILS' && !e.open"))
+    check("표식 도식 제목·설명은 접힘 상태에서도 보임", page.is_visible("#symbol-section summary h2") and "구조 도식" in page.inner_text("#symbol-section summary"))
+    page.eval_on_selector("#symbol-section", "e => { if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({block: 'start'}); }")
     page.wait_for_timeout(250)
     syms = page.eval_on_selector_all(".sym-card", "els => els.length")
     check("표식 카드 42개", syms == 42, str(syms))
@@ -907,12 +909,19 @@ def run_mobile(browser, errors):
     check("모바일 탭 스크롤 가능", sw["sw"] >= sw["cw"], json.dumps(sw))
 
     open_view(page, "archive")
+    mc_default = page.eval_on_selector_all("#org-grid .card", "els => els.length")
+    check("모바일 기본 카드 12개", mc_default == 12, str(mc_default))
+    check("모바일 더 보기 버튼 = 남은 30곳", page.is_visible("#org-more") and page.inner_text("#org-more").strip() == "남은 30곳 더 보기", page.inner_text("#org-more"))
+    check("모바일 전체 목록 기본 접힘", page.eval_on_selector("#org-index details", "e => e.tagName === 'DETAILS' && !e.open"))
+    check("모바일 전체 목록 링크는 접혀서 안 보임", not page.is_visible('#org-index a[href="/org/scj/"]'))
     page.fill("#q", "구원파")
     page.wait_for_timeout(320)
     n = page.inner_text("#result-count").strip()
     check("모바일 검색 '구원파'", int(n) >= 3, n)
+    check("모바일 검색 중에는 12개 제한 없이 더 보기 숨김", page.eval_on_selector("#org-more-row", "e => e.hidden") and page.eval_on_selector_all("#org-grid .card", "els => els.length") == int(n))
     page.eval_on_selector("#q-clear", "e => e.click()")
     page.wait_for_timeout(250)
+    check("모바일 검색 지우면 다시 12개", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 12)
 
     page.eval_on_selector('#org-grid .card[data-org="scj"]', "e => e.click()")
     page.wait_for_timeout(250)
@@ -922,6 +931,11 @@ def run_mobile(browser, errors):
     page.screenshot(path=str(SHOTS / "mobile-390x844-detail.png"))
     page.click("#detail-close")
     page.wait_for_timeout(150)
+
+    page.eval_on_selector("#org-more", "e => e.click()")
+    page.wait_for_timeout(250)
+    check("모바일 더 보기 → 42개 전체 표시·버튼 숨김", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 42 and page.eval_on_selector("#org-more-row", "e => e.hidden"))
+    check("모바일 더 보기 후 13번째 카드로 포커스", page.evaluate("document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.org : null") == "cheonbu")
 
     page.fill("#q", "돌나라")
     page.wait_for_timeout(320)
@@ -1006,7 +1020,8 @@ def run_mobile(browser, errors):
     page.wait_for_timeout(180)
 
     open_view(page, "archive")
-    page.eval_on_selector("#symbol-section", "e => e.scrollIntoView({block: 'start'})")
+    check("모바일 표식 도식 기본 접힘", page.eval_on_selector("#symbol-section", "e => e.tagName === 'DETAILS' && !e.open"))
+    page.eval_on_selector("#symbol-section", "e => { if (e.tagName === 'DETAILS') e.open = true; e.scrollIntoView({block: 'start'}); }")
     page.wait_for_timeout(280)
     check("모바일 표식 카드 42", page.eval_on_selector_all(".sym-card", "els => els.length") == 42)
     check_overflow(page, "archive")
@@ -1398,7 +1413,11 @@ def run_static_pages(browser, errors):
     # 홈으로 돌아가기
     page.click('.org-breadcrumb a[href="/"]')
     page.wait_for_selector('body[data-ready="1"]', timeout=8000)
-    check("정적 페이지 → 홈 복귀(SPA 부팅)", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 42)
+    check("정적 페이지 → 홈 복귀(SPA 부팅) · 기본 카드 12개", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 12)
+    check("홈 기본 더 보기 = 남은 30곳", page.is_visible("#org-more") and page.inner_text("#org-more").strip() == "남은 30곳 더 보기", page.inner_text("#org-more"))
+    page.eval_on_selector("#org-more", "e => e.click()")
+    page.wait_for_timeout(250)
+    check("더 보기 → 42개 전체 표시·버튼 숨김", page.eval_on_selector_all("#org-grid .card", "els => els.length") == 42 and page.eval_on_selector("#org-more-row", "e => e.hidden"))
 
     # 후행 슬래시 없는 주소
     page.goto(BASE + "org/scj", wait_until="networkidle")
@@ -1411,6 +1430,12 @@ def run_static_pages(browser, errors):
     page.wait_for_timeout(250)
     n_links = page.eval_on_selector_all('#org-index a[href^="/org/"]', "els => els.length")
     check("첫 화면 단체 전체 목록 42개 링크", n_links == 42, str(n_links))
+    check("단체 전체 목록 기본 접힘(details)", page.eval_on_selector("#org-index details.org-index-details", "e => e.tagName === 'DETAILS' && !e.open"))
+    check("단체 전체 목록 요약·설명 보임", page.is_visible("#org-index summary h2") and "단체 전체 목록" in page.inner_text("#org-index summary"))
+    check("접힌 목록 링크는 화면에 안 보임", not page.is_visible('#org-index a[href="/org/scj/"]'))
+    page.eval_on_selector("#org-index summary", "e => e.click()")
+    page.wait_for_timeout(200)
+    check("전체 목록 펼침 → 링크 보임", page.eval_on_selector("#org-index details.org-index-details", "e => e.open") and page.is_visible('#org-index a[href="/org/scj/"]'))
     card = page.eval_on_selector("#org-grid .card", "e => e.tagName + ' ' + e.getAttribute('href')")
     check("카드는 /org/<id>/ 앵커", card.startswith("A /org/"), card)
     page.evaluate("document.documentElement.style.scrollBehavior = 'auto'")

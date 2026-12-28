@@ -506,15 +506,17 @@
     </div>
     <p class="result-line" aria-live="polite"><strong id="result-count">0</strong>개 단체 · <button type="button" class="linkish" id="reset-filters">필터 초기화</button></p>
     <div class="card-grid" id="org-grid"></div>
+    <div class="org-more-row" id="org-more-row" hidden><button type="button" class="org-more-btn" id="org-more" aria-controls="org-grid"></button></div>
     <p class="empty" id="org-empty" hidden>조건에 맞는 단체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>
 
     <!-- org-index:start -->
 <section class="org-index" id="org-index" aria-labelledby="org-index-title">
-  <div class="section-head tight">
-    <h2 id="org-index-title">단체 전체 목록 <span class="section-sub">42곳 · 단체별 기록</span></h2>
-    <p>목록의 링크를 누르면 단체마다 따로 정리한 기록 페이지가 열립니다. 카드에서 여는 상세와 같은 기록(교리·교단 결의·판결·출처)을 글로 담았습니다.</p>
-  </div>
-  <div class="org-index-groups">
+  <details class="org-index-details">
+    <summary>
+      <h2 id="org-index-title">단체 전체 목록 <span class="section-sub">42곳 · 단체별 기록</span></h2>
+      <span class="fold-hint">목록의 링크를 누르면 단체마다 따로 정리한 기록 페이지가 열립니다. 카드에서 여는 상세와 같은 기록(교리·교단 결의·판결·출처)을 글로 담았습니다.</span>
+    </summary>
+    <div class="org-index-groups">
 <div class="org-index-group" style="--s-color:#C48A5A"><h4>통일교 계열 <span class="n">2</span></h4><ul><li><a href="/org/jms/"><span class="nm">JMS</span><span class="full">기독교복음선교회</span></a></li><li><a href="/org/ffwpu/"><span class="nm">통일교</span><span class="full">세계평화통일가정연합</span></a></li></ul></div>
 <div class="org-index-group" style="--s-color:#B5797C"><h4>전도관·장막성전 계열 <span class="n">5</span></h4><ul><li><a href="/org/scj/"><span class="nm">신천지</span><span class="full">신천지예수교증거장막성전</span></a></li><li><a href="/org/yeongsaeng/"><span class="nm">영생교</span><span class="full">영생교 (승리재단)</span></a></li><li><a href="/org/cheonbu/"><span class="nm">천부교</span><span class="full">천부교 (한국예수교 전도관 · 신앙촌)</span></a></li><li><a href="/org/eden/"><span class="nm">에덴성회</span><span class="full">에덴성회 (한국기독교에덴성회)</span></a></li><li><a href="/org/segwang/"><span class="nm">세광중앙교회</span><span class="full">세광중앙교회 (구 실로등대중앙교회 · 김노아)</span></a></li></ul></div>
 <div class="org-index-group" style="--s-color:#7FA08B"><h4>구원파 계열 <span class="n">3</span></h4><ul><li><a href="/org/gbcc/"><span class="nm">구원파 · 권신찬·유병언</span><span class="full">기독교복음침례회</span></a></li><li><a href="/org/gnl/"><span class="nm">구원파 · 박옥수</span><span class="full">기쁜소식선교회 · IYF</span></a></li><li><a href="/org/lwm/"><span class="nm">구원파 · 이요한</span><span class="full">생명의말씀선교회 (대한예수교침례회)</span></a></li></ul></div>
@@ -526,19 +528,23 @@
 <div class="org-index-group" style="--s-color:#8E86C8"><h4>가톨릭 파생 <span class="n">2</span></h4><ul><li><a href="/org/naju/"><span class="nm">마리아의 구원방주</span><span class="full">마리아의 구원방주 (나주 성모동산)</span></a></li><li><a href="/org/bayside/"><span class="nm">베이사이드</span><span class="full">베이사이드 성모 발현 운동 (성 미카엘회)</span></a></li></ul></div>
 <div class="org-index-group" style="--s-color:#A8847A"><h4>마음치유·명상 수련 (비기독교) <span class="n">2</span></h4><ul><li><a href="/org/yeongche/"><span class="nm">영체마을</span><span class="full">지리산 영체마을 (구 자운선가)</span></a></li><li><a href="/org/maum/"><span class="nm">마음수련</span><span class="full">마음수련 (진리마음수련회)</span></a></li></ul></div>
 <div class="org-index-group" style="--s-color:#B8A06A"><h4>영성상품·신격화 (비기독교) <span class="n">1</span></h4><ul><li><a href="/org/haneulgung/"><span class="nm">하늘궁</span><span class="full">하늘궁 (초종교하늘궁) · 허경영</span></a></li></ul></div>
-  </div>
+    </div>
+  </details>
 </section>
 <!-- org-index:end -->
 
-    <div class="symbol-section" id="symbol-section">
-      <div class="section-head tight">
+    <details class="symbol-section symbol-details" id="symbol-section">
+      <summary>
         <h2>표식 · 식별 도식 <span class="section-sub" id="symbol-sub">구조 도식</span></h2>
-        <p>간판·출판물·성물에서 단체를 알아볼 때 쓰는 표식을 <strong>원·선·꽃잎의 모양과 배치만 새로 그린 구조 도식</strong>으로 정리했습니다. 공식 로고·등록상표를 복제하지 않았고, 색은 화면에서 본 근사값입니다. 확인 등급(A~D)과 공식 링크를 함께 적었습니다.</p>
+        <span class="fold-hint">간판·출판물·성물에서 단체를 알아볼 때 쓰는 표식을 <strong>원·선·꽃잎의 모양과 배치만 새로 그린 구조 도식</strong>으로 정리했습니다. 펼치면 단체별 도식과 확인 등급(A~D), 공식 링크를 볼 수 있습니다.</span>
+      </summary>
+      <div class="symbol-body">
+        <p class="symbol-lede">공식 로고·등록상표를 복제하지 않았고, 색은 화면에서 본 근사값입니다. 확인 등급(A~D)과 공식 링크를 함께 적었습니다.</p>
+        <div class="sym-notice" id="sym-notice"></div>
+        <div class="card-grid sym-grid" id="sym-grid"></div>
+        <p class="sym-foot" id="sym-foot"></p>
       </div>
-      <div class="sym-notice" id="sym-notice"></div>
-      <div class="card-grid sym-grid" id="sym-grid"></div>
-      <p class="sym-foot" id="sym-foot"></p>
-    </div>
+    </details>
   </section>
 
   <section class="view" id="view-fronts" role="tabpanel" aria-labelledby="tab-fronts" hidden>

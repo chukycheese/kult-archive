@@ -57,11 +57,14 @@
   - 정적 단체 페이지 `/org/<id>/` 의 '자주 묻는 질문' 항목(`.org-faq-item`) 클릭
   - '포교 수법 · 예방' 탭 내 포교 경로 상세(`<details class="route">`) 펼침 (`open === true`)
   - '위장·유관 도감' 안내 접힘(`<details id="front-notice">`) 펼침 (`open === true`)
+  - '단체 전체 목록' 접힘(`<details class="org-index-details">`) 펼침 (`open === true`)
+  - '표식 · 식별 도식' 접힘(`<details id="symbol-section">`) 펼침 (`open === true`)
+  - '단체 아카이브' 카드 목록 '더 보기' 버튼(`#org-more`) 클릭
 - **속성(Properties)**:
   - `org`: 단체 ID (정적 페이지 FAQ 클릭 시)
   - `index`: 문항 번호 `1`~`3` (정적 페이지 FAQ 클릭 시)
-  - `source`: `"tactics_route"` | `"front_notice"` (SPA `<details>` 펼침 시)
-  - `item`: 경로 ID 또는 `"front-notice"` (SPA `<details>` 펼침 시)
+  - `source`: `"tactics_route"` | `"front_notice"` | `"org_index"` | `"symbol_gallery"` | `"archive_more"` (SPA `<details>` 펼침·더 보기 시)
+  - `item`: 경로 ID 또는 `"front-notice"` | `"org-index"` | `"symbol-section"` | `"org-grid"` (SPA `<details>` 펼침·더 보기 시)
 
 ### 3.4 `prevention_click` — 예방·대응 콘텐츠 링크 클릭 및 실행
 - **발생 위치**: `public/app.js`, `scripts/build-pages.mjs`(`relatedSection`)

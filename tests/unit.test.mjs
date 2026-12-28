@@ -1342,6 +1342,18 @@ test("index.html: org-index 블록이 데이터와 같고 디스크와 동기", 
   assert.equal((html.match(/<!-- org-index:start -->/g) || []).length, 1);
 });
 
+test("모바일 간소화: 전체 목록·표식 도식은 기본 접힌 details, 카드 더 보기 버튼이 있다", async () => {
+  const html = await readFile(join(ROOT, "public/index.html"), "utf8");
+  const orgIndex = html.slice(html.indexOf("<!-- org-index:start -->"), html.indexOf("<!-- org-index:end -->"));
+  assert.match(orgIndex, /<details class="org-index-details">/, "단체 전체 목록은 details로 감싼다");
+  assert.ok(!/<details[^>]*\bopen\b/.test(orgIndex), "전체 목록 details는 기본 closed");
+  assert.match(html, /<details class="symbol-section symbol-details" id="symbol-section">/, "표식 도식은 details로 감싼다");
+  assert.ok(!/<details[^>]*id="symbol-section"[^>]*\bopen\b/.test(html), "표식 도식 details는 기본 closed");
+  assert.match(html, /id="org-more"/, "카드 더 보기 버튼");
+  const app = await readFile(join(ROOT, "public/app.js"), "utf8");
+  assert.match(app, /ARCHIVE_PAGE_SIZE = 12/, "기본 카드 12개");
+});
+
 test("index.html: count 마커가 데이터가 센 값과 같고 디스크와 동기", async () => {
   const values = BP.countValues(pageData);
   const html = await readFile(join(ROOT, "public/index.html"), "utf8");
