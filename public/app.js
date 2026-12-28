@@ -33,6 +33,7 @@
     tradition: "all",
     level: "all",
     court: "all",
+    archiveShowAll: false,
     courtFilter: "all",
     timelineKind: "all",
     map: null,
@@ -58,6 +59,7 @@
   };
 
   var LEVEL_TONE = { "이단": "high", "이단성": "mid", "예의주시": "low", "참여자제": "low", "미규정": "none" };
+  var ARCHIVE_PAGE_SIZE = 12;
 
   /* ---------- 위장·유관 도감: 관계 유형·분야 조회 ---------- */
   function frontLinkOf(id) {
@@ -326,13 +328,28 @@
     if (msel) msel.innerHTML = html;
   }
 
+  function archiveIsFiltered() {
+    return Boolean(state.q) || state.stream !== "all" || state.tradition !== "all" ||
+      state.level !== "all" || state.court !== "all";
+  }
+
   function renderArchive() {
     var items = C.filterItems(state.data.orgs, {
       q: state.q, stream: state.stream, tradition: state.tradition, level: state.level, court: state.court
     });
+    // 기본 화면은 12곳만 먼저 보여 주고 '더 보기'로 펼친다. 검색·필터 중에는 매칭되는 곳을 모두 보여 준다.
+    var all = archiveIsFiltered() || state.archiveShowAll;
+    var shown = all ? items : items.slice(0, ARCHIVE_PAGE_SIZE);
+    var rest = items.length - shown.length;
     $("#result-count").textContent = String(items.length);
-    $("#org-grid").innerHTML = items.map(cardHtml).join("");
+    $("#org-grid").innerHTML = shown.map(cardHtml).join("");
     $("#org-empty").hidden = items.length !== 0;
+    var row = $("#org-more-row");
+    if (row) {
+      row.hidden = rest <= 0;
+      var more = $("#org-more");
+      if (more) more.textContent = rest > 0 ? "남은 " + rest + "곳 더 보기" : "";
+    }
     return items.length;
   }
 
@@ -340,6 +357,7 @@
   function syncArchiveQuery(value) {
     var raw = String(value == null ? "" : value);
     state.q = raw.trim();
+    state.archiveShowAll = false;
     var q = $("#q");
     if (q && q.value !== raw) q.value = raw;
     var hero = $("#hero-q");
@@ -1953,16 +1971,26 @@
       setView("tactics");
       scrollToTactics(".checklist-wrap");
     });
-    $("#f-stream").addEventListener("change", function (e) { state.stream = e.target.value; renderArchive(); syncMapFilters(); });
-    $("#f-tradition").addEventListener("change", function (e) { state.tradition = e.target.value; renderArchive(); syncMapFilters(); });
-    $("#f-level").addEventListener("change", function (e) { state.level = e.target.value; renderArchive(); });
-    $("#f-court").addEventListener("change", function (e) { state.court = e.target.value; renderArchive(); });
+    $("#f-stream").addEventListener("change", function (e) { state.stream = e.target.value; state.archiveShowAll = false; renderArchive(); syncMapFilters(); });
+    $("#f-tradition").addEventListener("change", function (e) { state.tradition = e.target.value; state.archiveShowAll = false; renderArchive(); syncMapFilters(); });
+    $("#f-level").addEventListener("change", function (e) { state.level = e.target.value; state.archiveShowAll = false; renderArchive(); });
+    $("#f-court").addEventListener("change", function (e) { state.court = e.target.value; state.archiveShowAll = false; renderArchive(); });
     $("#reset-filters").addEventListener("click", function () {
       state.q = ""; state.stream = "all"; state.tradition = "all"; state.level = "all"; state.court = "all";
+      state.archiveShowAll = false;
       q.value = ""; $("#q-clear").hidden = true;
       var hero0 = $("#hero-q"); if (hero0) hero0.value = "";
       $("#f-stream").value = "all"; $("#f-tradition").value = "all"; $("#f-level").value = "all"; $("#f-court").value = "all";
       renderArchive();
+    });
+    var orgMore = $("#org-more");
+    if (orgMore) orgMore.addEventListener("click", function () {
+      var before = $$("#org-grid .card").length;
+      state.archiveShowAll = true;
+      renderArchive();
+      track("faq_expand", { source: "archive_more", item: "org-grid" });
+      var cards = $$("#org-grid .card");
+      if (cards[before]) cards[before].focus();
     });
 
     // 카드 열기 — 카드는 /org/<id>/ 로 가는 링크이고, JS가 있으면 다이얼로그로 연다.
@@ -2107,8 +2135,21 @@
         track("faq_expand", { source: "tactics_route", item: el.getAttribute("data-route") || "" });
       } else if (el.id === "front-notice") {
         track("faq_expand", { source: "front_notice", item: "front-notice" });
+      } else if (el.classList.contains("org-index-details")) {
+        track("faq_expand", { source: "org_index", item: "org-index" });
+      } else if (el.id === "symbol-section") {
+        track("faq_expand", { source: "symbol_gallery", item: "symbol-section" });
       }
     }, true);
+
+    // 단체 상세의 '표식 도식 모아보기' 링크 — 접힌 표식 섹션을 펼치고 상세 창을 닫는다.
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest ? e.target.closest('a[href="#symbol-section"]') : null;
+      if (!link) return;
+      var sym = $("#symbol-section");
+      if (sym && sym.tagName === "DETAILS") sym.open = true;
+      if ($("#detail") && $("#detail").open) closeDialog();
+    });
 
     // 다이얼로그
     $("#detail-close").addEventListener("click", closeDialog);
@@ -2160,6 +2201,7 @@
     });
     $("#map-stream").addEventListener("change", function (e) {
       state.stream = e.target.value;
+      state.archiveShowAll = false;
       state.mapSelected = null;
       $("#f-stream").value = state.stream;
       renderArchive();
@@ -2170,6 +2212,7 @@
     });
     $("#map-tradition").addEventListener("change", function (e) {
       state.tradition = e.target.value;
+      state.archiveShowAll = false;
       state.mapSelected = null;
       $("#f-tradition").value = state.tradition;
       renderArchive();
