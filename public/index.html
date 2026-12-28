@@ -38,7 +38,7 @@
  "@id": "https://kult.chukycheese.dev/#publisher",
  "name": "kult-archive",
  "url": "https://kult.chukycheese.dev/",
- "description": "국내 사이비·이단과 비기독교 신흥종교의 계보·공적 기록을 정리한 정적 웹 아카이브."
+ "description": "국내 사이비·이단과 비기독교 신흥종교의 계보·공적 기록을 정리한 아카이브."
 }
 </script>
 <script type="application/ld+json">
@@ -326,7 +326,7 @@
  "@type": "Dataset",
  "@id": "https://kult.chukycheese.dev/#dataset",
  "name": "kult-archive 거점·단체 데이터",
- "description": "언론·백과·공식 사이트에 공개된 단체 42곳의 공식 본부·연수원·역사적 거점 44곳과 단체 기록(교리·교단 결의·사건·출처)을 GeoJSON·CSV·JSON으로 제공합니다. 좌표는 공개 주소를 바탕으로 한 근사값이고 정밀도는 항목마다 표기했습니다.",
+ "description": "언론·백과·공식 사이트에 공개된 단체 42곳의 공식 본부·연수원·역사적 거점 44곳과 단체 기록(교리·교단 결의·사건·출처)을 파일로 내려받을 수 있습니다. 좌표는 공개 주소를 바탕으로 한 근사값이고 정밀도는 항목마다 표기했습니다.",
  "url": "https://kult.chukycheese.dev/#map",
  "license": "https://creativecommons.org/licenses/by/4.0/",
  "creator": {
@@ -511,8 +511,8 @@
     <!-- org-index:start -->
 <section class="org-index" id="org-index" aria-labelledby="org-index-title">
   <div class="section-head tight">
-    <h2 id="org-index-title">단체 전체 목록 <span class="section-sub">42곳 · 정적 페이지</span></h2>
-    <p>목록의 링크는 JavaScript 없이도 열리는 정적 페이지입니다. 카드에서 여는 상세와 같은 기록(교리·교단 결의·판결·출처)을 텍스트로 담았습니다.</p>
+    <h2 id="org-index-title">단체 전체 목록 <span class="section-sub">42곳 · 단체별 기록</span></h2>
+    <p>목록의 링크를 누르면 단체마다 따로 정리한 기록 페이지가 열립니다. 카드에서 여는 상세와 같은 기록(교리·교단 결의·판결·출처)을 글로 담았습니다.</p>
   </div>
   <div class="org-index-groups">
 <div class="org-index-group" style="--s-color:#C48A5A"><h4>통일교 계열 <span class="n">2</span></h4><ul><li><a href="/org/jms/"><span class="nm">JMS</span><span class="full">기독교복음선교회</span></a></li><li><a href="/org/ffwpu/"><span class="nm">통일교</span><span class="full">세계평화통일가정연합</span></a></li></ul></div>
@@ -533,7 +533,7 @@
     <div class="symbol-section" id="symbol-section">
       <div class="section-head tight">
         <h2>표식 · 식별 도식 <span class="section-sub" id="symbol-sub">구조 도식</span></h2>
-        <p>간판·출판물·성물에서 단체를 알아볼 때 쓰는 표식을 <strong>기하 구조만 새로 그린 도식</strong>으로 정리했습니다. 공식 로고·등록상표를 복제하지 않았고, 색은 화면에서 본 근사값입니다. 확인 등급(A~D)과 공식 링크를 함께 적었습니다.</p>
+        <p>간판·출판물·성물에서 단체를 알아볼 때 쓰는 표식을 <strong>원·선·꽃잎의 모양과 배치만 새로 그린 구조 도식</strong>으로 정리했습니다. 공식 로고·등록상표를 복제하지 않았고, 색은 화면에서 본 근사값입니다. 확인 등급(A~D)과 공식 링크를 함께 적었습니다.</p>
       </div>
       <div class="sym-notice" id="sym-notice"></div>
       <div class="card-grid sym-grid" id="sym-grid"></div>
@@ -580,7 +580,7 @@
   <section class="view" id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
     <div class="section-head">
       <h2>거점 지도 <span class="section-sub" id="map-sub">시도 윤곽</span></h2>
-      <p>언론·백과·공식 사이트에 공개된 <strong>공식 본부·연수원·역사적 거점</strong>만 표시했습니다. 개별 지부와 사적 주소는 넣지 않았습니다. 핀을 누르면 거점 요약과 외부 지도 링크가 열리고, 같은 데이터를 GeoJSON·CSV로 내려받을 수 있습니다.</p>
+      <p>언론·백과·공식 사이트에 공개된 <strong>공식 본부·연수원·역사적 거점</strong>만 표시했습니다. 개별 지부와 사적 주소는 넣지 않았습니다. 핀을 누르면 거점 요약과 외부 지도 링크가 열리고, 같은 거점 정보를 파일로 내려받을 수 있습니다.</p>
     </div>
 
     <div class="map-controls">
@@ -622,12 +622,12 @@
     <div class="kmap-list" id="kmap-list"></div>
 
     <div class="export-box" id="export-box">
-      <h3 class="block-title">데이터 내보내기 <span class="mini">GeoJSON · CSV · 단체 JSON</span></h3>
-      <p class="export-lede">거점 데이터는 표준 GeoJSON입니다. 파일로 받아 QGIS·Kepler.gl 같은 도구에 바로 올리거나, 배포 후 아래 URL로 직접 가져다 쓸 수 있습니다.</p>
+      <h3 class="block-title">데이터 내보내기 <span class="mini">거점 · 단체 · 표식 · 수법 파일</span></h3>
+      <p class="export-lede">거점 위치와 단체·표식·수법 기록을 파일로 내려받을 수 있습니다. 지도 제작 프로그램(QGIS·Kepler.gl 등)이나 스프레드시트에서 바로 열 수 있고, 아래 주소를 복사해 다른 프로그램에서 불러와도 됩니다.</p>
       <div class="export-grid">
         <a class="export-card" href="data/locations.geojson" download="kult-archive-locations.geojson">
           <span class="ext">.geojson</span><strong>locations.geojson</strong>
-          <span class="desc">표준 FeatureCollection · 좌표·단체 ID·출처 포함</span>
+          <span class="desc">지도 프로그램용 거점 좌표 · 단체·출처 포함</span>
         </a>
         <a class="export-card" href="data/locations.csv" download="kult-archive-locations.csv">
           <span class="ext">.csv</span><strong>locations.csv</strong>
@@ -651,11 +651,11 @@
         </a>
       </div>
       <div class="export-url">
-        <span class="lbl">라이브 URL</span>
+        <span class="lbl">파일 주소</span>
         <code id="live-url">/data/locations.geojson</code>
-        <button type="button" id="copy-url" aria-label="GeoJSON 주소 복사">주소 복사</button>
+        <button type="button" id="copy-url" aria-label="주소 복사">주소 복사</button>
       </div>
-      <p class="export-note">좌표는 공개된 도로명주소를 바탕으로 한 근사값이고, 정밀도는 각 항목의 <code>precision</code>에 적었습니다. 인용할 때는 <code>출처: kult-archive</code>를 밝혀 주세요(CC BY 4.0).</p>
+      <p class="export-note">좌표는 공개된 도로명주소를 바탕으로 한 근사값이고, 정밀도는 각 항목에 함께 적었습니다. 인용할 때는 <code>출처: kult-archive</code>를 밝혀 주세요(CC BY 4.0).</p>
     </div>
   </section>
 
@@ -767,7 +767,7 @@
           <li>정답은 <strong>단체별 고유 신호</strong>로만 만들었습니다. 여러 단체가 나눠 쓰는 방식은 '공통 수법' 보기로 뺐습니다.</li>
           <li>근거 등급은 A(복수 매체·교단 보고서)부터 D(추정)까지이며, C·D 항목에는 <strong>근거 낮음</strong> 표시가 붙습니다. 퀴즈에는 D를 쓰지 않습니다.</li>
           <li>설득 문구·모집 스크립트는 싣지 않습니다. 신호와 대응만 다룹니다.</li>
-          <li>응답은 어디에도 저장·전송되지 않고, 공유 링크에는 점수만 문자로 담깁니다.</li>
+          <li>응답은 어디에도 저장·전송되지 않고, 공유 문구에는 점수만 담깁니다.</li>
         </ul>
       </div>
     </div>
@@ -797,8 +797,8 @@
         <ul>
           <li>상황은 보도에 나온 사실을 <strong>관찰 형태</strong>로 적은 것입니다. 권유 대사나 교리 내용은 재현하지 않습니다.</li>
           <li>'계속 대화'를 골라도 실제 대화는 나오지 않습니다. 다음 단계로 넘어가며 <strong>신호만 쌓입니다</strong>.</li>
-          <li>각 단계의 신호와 출처는 <strong>단체별 감별 신호</strong> 데이터를 그대로 참조하며, 근거 등급 A~C만 씁니다.</li>
-          <li>응답은 어디에도 저장·전송되지 않고, 공유 링크에는 시나리오 이름만 담깁니다.</li>
+          <li>각 단계의 신호와 출처는 <strong>단체별 감별 신호</strong>에서 그대로 가져오며, 근거 등급 A~C만 씁니다.</li>
+          <li>응답은 어디에도 저장·전송되지 않고, 공유 문구에는 시나리오 이름만 담깁니다.</li>
         </ul>
       </div>
     </div>
@@ -809,7 +809,7 @@
   <div class="foot-grid">
     <div>
       <h2>이 아카이브에 대하여</h2>
-      <p>국내 사이비·이단 계보와 비기독교 신흥종교, 그 공적 기록을 정리한 정적 웹 아카이브입니다. 교리 판단과 법적 판단을 구분하고, 확인되지 않은 사안은 '미확인'으로 남겼습니다.</p>
+      <p>국내 사이비·이단 계보와 비기독교 신흥종교, 그 공적 기록을 정리한 아카이브입니다. 교리 판단과 법적 판단을 구분하고, 확인되지 않은 사안은 '미확인'으로 남겼습니다.</p>
     </div>
     <div>
       <h2>주요 출처</h2>
@@ -824,7 +824,7 @@
   <p class="disclaimer">
     <strong>고지</strong> — 이 문서는 연구·예방 목적의 정리이며 특정 개인을 공격할 목적이 아닙니다. '이단' 표기는 해당 교단의 신학적 판단이고, 비기독교 신흥종교에는 쓰지 않았습니다. 형사 사건은 확정 판결과 재판 중인 사건을 구분했습니다. 재판 중인 사건의 피고인은 유죄가 확정되지 않았습니다. 당사자 측 반론이 있는 경우 함께 적었습니다.
   </p>
-  <p class="colophon">기록 기준일 <!-- updated:start -->2026. 12. 13.<!-- updated:end --> · 데이터: 공개 보도·판결·교단 결의·공식 사이트 · 정적 웹 (쿠키 없는 Umami 방문 통계만 사용 · 외부 폰트·CDN·광고 추적 없음)</p>
+  <p class="colophon">기록 기준일 <!-- updated:start -->2026. 12. 13.<!-- updated:end --> · 데이터: 공개 보도·판결·교단 결의·공식 사이트 (쿠키 없는 Umami 방문 통계만 사용 · 외부 폰트·CDN·광고 추적 없음)</p>
 </footer>
 
 <dialog id="detail" aria-labelledby="detail-title" tabindex="-1">
@@ -839,9 +839,9 @@
 </dialog>
 
 <noscript><div class="noscript">
-  <p>이 아카이브는 JavaScript로 계보도·지도·검색·퀴즈를 그립니다. 스크립트를 켜면 모두 열립니다. 단체별 기록은 스크립트 없이도 열리는 정적 페이지로 따로 있습니다.</p>
+  <p>이 아카이브의 계보도·지도·검색·퀴즈는 브라우저에서 스크립트를 켜면 열립니다. 단체별 기록은 아래 목록에서 바로 볼 수 있습니다.</p>
   <!-- org-index-noscript:start -->
-  <p class="noscript-list"><strong>단체 42곳 — 정적 페이지</strong> <a href="/org/scj/">신천지</a> · <a href="/org/jms/">JMS</a> · <a href="/org/wmscog/">하나님의교회</a> · <a href="/org/ffwpu/">통일교</a> · <a href="/org/gbcc/">구원파 · 권신찬·유병언</a> · <a href="/org/gnl/">구원파 · 박옥수</a> · <a href="/org/lwm/">구원파 · 이요한</a> · <a href="/org/manmin/">만민중앙교회</a> · <a href="/org/grace/">은혜로교회</a> · <a href="/org/agadongsan/">아가동산</a> · <a href="/org/odaeyang/">오대양</a> · <a href="/org/yeongsaeng/">영생교</a> · <a href="/org/cheonbu/">천부교</a> · <a href="/org/darakbang/">다락방</a> · <a href="/org/intercop/">인터콥</a> · <a href="/org/sarangjeil/">사랑제일교회</a> · <a href="/org/naju/">마리아의 구원방주</a> · <a href="/org/bayside/">베이사이드</a> · <a href="/org/jw/">여호와의 증인</a> · <a href="/org/sda/">안식교</a> · <a href="/org/mormon/">몰몬교</a> · <a href="/org/jeonneung/">전능신교</a> · <a href="/org/sgi/">한국SGI</a> · <a href="/org/tenrikyo/">천리교</a> · <a href="/org/daesoon/">대순진리회</a> · <a href="/org/jeungsando/">증산도</a> · <a href="/org/danworld/">단월드</a> · <a href="/org/yeongche/">영체마을</a> · <a href="/org/damission/">다미선교회</a> · <a href="/org/choetaemin/">최태민·영세교</a> · <a href="/org/pyeonggang/">평강제일교회</a> · <a href="/org/berea/">베뢰아 · 김기동</a> · <a href="/org/bigfaith/">큰믿음·사랑하는교회</a> · <a href="/org/dolnara/">돌나라</a> · <a href="/org/jesuscenter/">예수중심교회</a> · <a href="/org/eden/">에덴성회</a> · <a href="/org/localchurch/">지방교회</a> · <a href="/org/segwang/">세광중앙교회</a> · <a href="/org/lovebaptist/">사랑침례교회</a> · <a href="/org/maum/">마음수련</a> · <a href="/org/ansany/">안산 Y교회</a> · <a href="/org/haneulgung/">하늘궁</a></p>
+  <p class="noscript-list"><strong>단체 42곳 — 단체별 기록</strong> <a href="/org/scj/">신천지</a> · <a href="/org/jms/">JMS</a> · <a href="/org/wmscog/">하나님의교회</a> · <a href="/org/ffwpu/">통일교</a> · <a href="/org/gbcc/">구원파 · 권신찬·유병언</a> · <a href="/org/gnl/">구원파 · 박옥수</a> · <a href="/org/lwm/">구원파 · 이요한</a> · <a href="/org/manmin/">만민중앙교회</a> · <a href="/org/grace/">은혜로교회</a> · <a href="/org/agadongsan/">아가동산</a> · <a href="/org/odaeyang/">오대양</a> · <a href="/org/yeongsaeng/">영생교</a> · <a href="/org/cheonbu/">천부교</a> · <a href="/org/darakbang/">다락방</a> · <a href="/org/intercop/">인터콥</a> · <a href="/org/sarangjeil/">사랑제일교회</a> · <a href="/org/naju/">마리아의 구원방주</a> · <a href="/org/bayside/">베이사이드</a> · <a href="/org/jw/">여호와의 증인</a> · <a href="/org/sda/">안식교</a> · <a href="/org/mormon/">몰몬교</a> · <a href="/org/jeonneung/">전능신교</a> · <a href="/org/sgi/">한국SGI</a> · <a href="/org/tenrikyo/">천리교</a> · <a href="/org/daesoon/">대순진리회</a> · <a href="/org/jeungsando/">증산도</a> · <a href="/org/danworld/">단월드</a> · <a href="/org/yeongche/">영체마을</a> · <a href="/org/damission/">다미선교회</a> · <a href="/org/choetaemin/">최태민·영세교</a> · <a href="/org/pyeonggang/">평강제일교회</a> · <a href="/org/berea/">베뢰아 · 김기동</a> · <a href="/org/bigfaith/">큰믿음·사랑하는교회</a> · <a href="/org/dolnara/">돌나라</a> · <a href="/org/jesuscenter/">예수중심교회</a> · <a href="/org/eden/">에덴성회</a> · <a href="/org/localchurch/">지방교회</a> · <a href="/org/segwang/">세광중앙교회</a> · <a href="/org/lovebaptist/">사랑침례교회</a> · <a href="/org/maum/">마음수련</a> · <a href="/org/ansany/">안산 Y교회</a> · <a href="/org/haneulgung/">하늘궁</a></p>
 <!-- org-index-noscript:end -->
 </div></noscript>
 

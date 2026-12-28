@@ -337,7 +337,7 @@ export function publisherNode() {
     "@id": PUBLISHER_ID,
     name: "kult-archive",
     url: `${SITE}/`,
-    description: "국내 사이비·이단과 비기독교 신흥종교의 계보·공적 기록을 정리한 정적 웹 아카이브.",
+    description: "국내 사이비·이단과 비기독교 신흥종교의 계보·공적 기록을 정리한 아카이브.",
   };
 }
 
@@ -379,7 +379,7 @@ export function datasetNode(data) {
     "@type": "Dataset",
     "@id": `${SITE}/#dataset`,
     name: "kult-archive 거점·단체 데이터",
-    description: `언론·백과·공식 사이트에 공개된 단체 ${data.orgs.length}곳의 공식 본부·연수원·역사적 거점 ${places}곳과 단체 기록(교리·교단 결의·사건·출처)을 GeoJSON·CSV·JSON으로 제공합니다. 좌표는 공개 주소를 바탕으로 한 근사값이고 정밀도는 항목마다 표기했습니다.`,
+    description: `언론·백과·공식 사이트에 공개된 단체 ${data.orgs.length}곳의 공식 본부·연수원·역사적 거점 ${places}곳과 단체 기록(교리·교단 결의·사건·출처)을 파일로 내려받을 수 있습니다. 좌표는 공개 주소를 바탕으로 한 근사값이고 정밀도는 항목마다 표기했습니다.`,
     url: `${SITE}/#map`,
     license: CC_BY,
     creator: { "@id": PUBLISHER_ID },
